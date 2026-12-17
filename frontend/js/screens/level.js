@@ -1,7 +1,7 @@
 /* ---------- Een level spelen (kaart) ----------
    startLevel(id): LEVEL_SIZE vragen en puzzels uit de les, drie levens, Stampy reageert op elk
    antwoord. Fout kost een leven (uitlegvragen en flashcards niet); zonder levens is het level mislukt.
-   Past er een minigame uit het ontwerp bij de les, dan volgt die (30 seconden, punten = XP).
+   Past er een minigame bij de les, dan volgt die (30 seconden, punten = XP).
    Daarna het resultaat met sterren, wat er open ging en de knoppen verder.
    startMinigame(key) speelt een minigame los, voor het oefen-overzicht.
    leaveLevel() ruimt alles op (timers, animatie, Stampy's). */
@@ -15,105 +15,94 @@ const GAME_MS = 30000;
  */
 
 /**
- * De minigames uit het ontwerp (frontend/spel), plus twee voor SQL en HTTP.
+ * De minigames: snelle rondjes met de stof van de week.
  * week: bij welke wereld hij hoort (voor het oefen-overzicht).
  * @type {Object<string, { name: string, how: string, week: number, gen: () => GameRound }>}
  */
 const GAMES = {
-  types: {
-    name: 'Sorteermachine', week: 1,
-    how: 'Welk type heeft deze waarde? Tik zo snel mogelijk op het goede type.',
+  deel: {
+    name: 'Deelrace', week: 1,
+    how: 'Hoeveel is de deling? Denk aan de tafels.',
     gen() {
-      const values = [['42', 'int'], ['3.14', 'float'], ['"hoi"', 'str'], ['True', 'bool'], ['[1, 2]', 'list'], ['None', 'NoneType'], ["{'a': 1}", 'dict'],
-        ['(1, 2)', 'tuple'], ['"42"', 'str'], ['0.5', 'float'], ['-7', 'int'], ['False', 'bool'], ['{3, 4}', 'set'], ['[]', 'list'], ['2.0', 'float']];
-      const [value, type] = randomOf(values);
-      const others = shuffle(['int', 'float', 'str', 'bool', 'list', 'dict', 'tuple', 'set', 'NoneType'].filter(x => x !== type)).slice(0, 3);
-      return { prompt: value, cap: 'Welk type?', options: shuffle([type, ...others]), answer: type };
+      const b = 2 + Math.floor(Math.random() * 9);
+      const c = 2 + Math.floor(Math.random() * 9);
+      const answer = String(c);
+      return { prompt: `${b * c} : ${b}`, cap: 'Wat is de uitkomst?', options: gameOptions(answer, [c + 1, c - 1, c + 2, b].filter(x => x > 0).map(String), 4), answer };
     },
   },
-  arith: {
-    name: 'Rekenrace', week: 1,
-    how: 'Reken het uit zoals Python het doet. Let op het verschil tussen `/`, `//` en `%`.',
+  breuk: {
+    name: 'Breukenjacht', week: 1,
+    how: 'Hoeveel is de breuk van het getal? Deel door de noemer, keer de teller.',
     gen() {
-      const ops = ['//', '%', '**', '/'];
-      const op = randomOf(ops);
-      const rnd = (/** @type {number} */ lo, /** @type {number} */ hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+      const noemer = randomOf([2, 3, 4, 5, 6, 8, 10]);
+      const teller = 1 + Math.floor(Math.random() * (noemer - 1));
+      const stuk = 2 + Math.floor(Math.random() * 8);
+      const n = noemer * stuk;
+      const answer = String(teller * stuk);
+      return { prompt: `${teller}/${noemer} van ${n}`, cap: 'Hoeveel is dat?', options: gameOptions(answer, [stuk, teller * stuk + stuk, teller * stuk - stuk, n - teller * stuk].filter(x => x > 0).map(String), 4), answer };
+    },
+  },
+  groter: {
+    name: 'Welke is groter?', week: 1,
+    how: 'Tik op de grootste breuk. Zelfde noemer: kijk naar de teller. Teller 1: hoe groter de noemer, hoe kleiner.',
+    gen() {
       let a, b;
-      if (op === '**') { a = rnd(2, 5); b = rnd(2, 3); }
-      else if (op === '/') { b = randomOf([2, 4]); a = b * rnd(1, 6) + rnd(0, b - 1); }
-      else { a = rnd(5, 20); b = rnd(2, 5); }
-      const calc = (/** @type {string} */ o) => o === '//' ? Math.floor(a / b) : o === '%' ? a % b : o === '**' ? a ** b : a / b;
-      // Python laat bij / altijd een float zien: 4 / 2 is 2.0.
-      const show = (/** @type {string} */ o) => { const v = calc(o); return o === '/' && Number.isInteger(v) ? v + '.0' : String(v); };
-      const answer = show(op);
-      return { prompt: `${a} ${op} ${b}`, cap: 'Wat is de uitkomst?', options: gameOptions(answer, ops.map(show), 3), answer };
+      if (Math.random() < .5) {
+        const n = randomOf([5, 6, 8, 10]);
+        const x = 1 + Math.floor(Math.random() * (n - 1));
+        let y = 1 + Math.floor(Math.random() * (n - 1));
+        if (y === x) y = x === 1 ? 2 : x - 1;
+        a = [x, n]; b = [y, n];
+      } else {
+        const [x, y] = shuffle([2, 3, 4, 5, 6, 8, 10]).slice(0, 2);
+        a = [1, x]; b = [1, y];
+      }
+      const big = a[0] / a[1] > b[0] / b[1] ? a : b;
+      const answer = `${big[0]}/${big[1]}`;
+      return { prompt: `${a[0]}/${a[1]}  of  ${b[0]}/${b[1]}`, cap: 'Welke is groter?', options: shuffle([`${a[0]}/${a[1]}`, `${b[0]}/${b[1]}`]), answer };
     },
   },
-  slice: {
-    name: 'Slice-shooter', week: 1,
-    how: '`w = "PYTHON"`. Welk stukje tekst geeft deze slice?',
+  kofschip: {
+    name: "'t Kofschip-sprint", week: 1,
+    how: "Voltooid deelwoord met een t of een d? Denk aan 't kofschip: t, k, f, s, ch, p.",
     gen() {
-      const w = 'PYTHON';
-      const rnd = (/** @type {number} */ lo, /** @type {number} */ hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-      const k = Math.random();
-      let a, b, label;
-      if (k < .2) { a = 0; b = rnd(2, 5); label = `w[:${b}]`; }
-      else if (k < .4) { a = rnd(1, 4); b = 6; label = `w[${a}:]`; }
-      else if (k < .5) { const n = rnd(2, 4); a = 6 - n; b = 6; label = `w[-${n}:]`; }
-      else { a = rnd(0, 3); b = rnd(a + 1, 6); label = `w[${a}:${b}]`; }
-      const q = (/** @type {string} */ s) => `'${s}'`;
-      const near = [[a, b + 1], [a + 1, b], [a - 1, b], [a, b - 1], [a + 1, b + 1]]
-        .filter(([x, y]) => x >= 0 && y <= 6 && y > x).map(([x, y]) => q(w.slice(x, y)));
-      const answer = q(w.slice(a, b));
-      return { prompt: label, cap: 'Wat geeft deze slice?', options: gameOptions(answer, near.concat([1, 2, 3, 4].map(n => q(w.slice(0, n)))), 3), answer };
+      const verbs = [['werken', 'gewerkt', 'gewerkd'], ['leren', 'geleerd', 'geleert'], ['fietsen', 'gefietst', 'gefietsd'], ['bouwen', 'gebouwd', 'gebouwt'],
+        ['hopen', 'gehoopt', 'gehoopd'], ['tekenen', 'getekend', 'getekent'], ['wandelen', 'gewandeld', 'gewandelt'], ['kloppen', 'geklopt', 'gekloppd'],
+        ['spelen', 'gespeeld', 'gespeelt'], ['dansen', 'gedanst', 'gedansd'], ['maken', 'gemaakt', 'gemaakd'], ['horen', 'gehoord', 'gehoort'],
+        ['blaffen', 'geblaft', 'geblafd'], ['groeien', 'gegroeid', 'gegroeit'], ['wassen', 'gewassen', 'gewast'], ['koken', 'gekookt', 'gekookd']];
+      const [inf, good, bad] = randomOf(verbs.filter(v => v[0] !== 'wassen'));
+      return { prompt: inf, cap: 'Ik heb ...', text: true, options: shuffle([good, bad]), answer: good };
     },
   },
-  loops: {
-    name: 'Loop-teller', week: 1,
-    how: 'Hoe vaak draait deze loop? Tel slim, niet op je vingers.',
+  amisare: {
+    name: 'am, is of are?', week: 1,
+    how: 'I am, he/she/it is, you/we/they are.',
     gen() {
-      const start = Math.floor(Math.random() * 4);
-      const step = 1 + Math.floor(Math.random() * 3);
-      const n = 1 + Math.floor(Math.random() * 6);
-      const stop = start + step * n - Math.floor(Math.random() * step);
-      const count = Math.max(0, Math.ceil((stop - start) / step));
-      const prompt = step > 1 ? `range(${start}, ${stop}, ${step})` : start === 0 ? `range(${stop})` : `range(${start}, ${stop})`;
-      const answer = String(count);
-      return { prompt, cap: 'Hoeveel rondjes?', options: gameOptions(answer, [count + 1, count - 1, count + 2].filter(x => x >= 0).map(String), 3), answer };
+      const who = [['I', 'am'], ['She', 'is'], ['He', 'is'], ['It', 'is'], ['We', 'are'], ['They', 'are'], ['You', 'are'], ['Sam', 'is'], ['My friends', 'are']];
+      const what = ['going to swim', 'going to read', 'going to visit China', 'going to play football', 'going to build a wall', 'going to learn Spanish'];
+      const [w, be] = randomOf(who);
+      return { prompt: `${w} ___ ${randomOf(what)}.`, cap: 'Welk woord?', text: true, options: ['am', 'is', 'are'], answer: be };
     },
   },
-  sql: {
-    name: 'Query-bouwer', week: 3,
-    how: 'Welk SQL-keyword heb je nodig? Kies het stukje query dat bij de opdracht past.',
+  spaans: {
+    name: 'Spaanse sprint', week: 1,
+    how: 'Wat betekent het Spaanse woord? Getallen, dagen, dieren en je eerste werkwoorden.',
     gen() {
-      const pairs = [
-        ['Alleen rijen waar de prijs boven 10 ligt', 'WHERE'], ['Sorteer de klanten op naam', 'ORDER BY'], ['Tel het aantal orders per klant', 'GROUP BY'],
-        ['Alleen groepen met meer dan 5 orders', 'HAVING'], ['Klanten en hun orders samen tonen', 'JOIN'], ['Maximaal 10 rijen teruggeven', 'LIMIT'],
-        ['Een nieuwe klant toevoegen', 'INSERT'], ['Het e-mailadres van een klant aanpassen', 'UPDATE'], ['Een order weghalen', 'DELETE'],
-        ['Kolommen kiezen die je wilt zien', 'SELECT'],
-      ];
-      const [prompt, answer] = randomOf(pairs);
-      return { prompt, cap: 'Welk keyword?', text: true, options: gameOptions(answer, shuffle(pairs.map(p => p[1])), 4), answer };
-    },
-  },
-  http: {
-    name: 'Statuscode-sprint', week: 4,
-    how: 'Welke HTTP-methode of statuscode past erbij? Denk aan REST en FastAPI.',
-    gen() {
-      const methods = [['Een lijst producten ophalen', 'GET'], ['Een nieuwe gebruiker aanmaken', 'POST'], ['Een resource helemaal vervangen', 'PUT'],
-        ['Een paar velden van een resource aanpassen', 'PATCH'], ['Een resource verwijderen', 'DELETE']];
-      const codes = [['Gelukt, hier is je data', '200'], ['Aangemaakt', '201'], ['Gelukt, zonder inhoud terug', '204'], ['Het verzoek klopt niet', '400'],
-        ['Niet ingelogd of token ongeldig', '401'], ['Ingelogd, maar geen toegang', '403'], ['Bestaat niet', '404'],
-        ['De body past niet bij het Pydantic-model', '422'], ['Fout in de server zelf', '500']];
-      const set = Math.random() < .4 ? methods : codes;
-      const [prompt, answer] = randomOf(set);
-      return { prompt, cap: set === methods ? 'Welke methode?' : 'Welke statuscode?', text: true, options: gameOptions(answer, shuffle(set.map(p => p[1])), 4), answer };
+      const words = [['siete', '7'], ['ocho', '8'], ['nueve', '9'], ['diez', '10'], ['once', '11'], ['doce', '12'], ['trece', '13'], ['catorce', '14'], ['quince', '15'],
+        ['dieciséis', '16'], ['veinte', '20'], ['lunes', 'maandag'], ['martes', 'dinsdag'], ['miércoles', 'woensdag'], ['jueves', 'donderdag'], ['viernes', 'vrijdag'],
+        ['sábado', 'zaterdag'], ['domingo', 'zondag'], ['un perro', 'een hond'], ['un gato', 'een kat'], ['un pájaro', 'een vogel'], ['un pez', 'een vis'],
+        ['un caballo', 'een paard'], ['soy', 'ik ben'], ['eres', 'jij bent'], ['es', 'hij / zij is'], ['tengo', 'ik heb'], ['tienes', 'jij hebt'], ['tiene', 'hij / zij heeft']];
+      const [es, nl] = randomOf(words);
+      // Foute antwoorden uit dezelfde soort: getal bij getal, dag bij dag, de rest door elkaar.
+      const kind = (/** @type {string} */ x) => /^\d+$/.test(x) ? 'n' : /dag$/.test(x) ? 'd' : 'w';
+      const same = shuffle(words.filter(w => w[1] !== nl && kind(w[1]) === kind(nl)).map(w => w[1]));
+      return { prompt: es, cap: 'Wat betekent het?', text: true, options: gameOptions(nl, same, 4), answer: nl };
     },
   },
 };
 
-/** Minigame per les: welke minigames passen bij een level. */
-const LEVEL_GAMES = { '1.2': ['types', 'arith', 'slice'], '1.3': ['loops'], '1.4': ['types'], '3.2': ['sql'], '4.1': ['http'] };
+/** Minigame per les (dag): welke minigames passen bij een level. */
+const LEVEL_GAMES = { '1.1': ['kofschip', 'deel'], '1.2': ['breuk', 'spaans'], '1.3': ['amisare', 'spaans'], '1.4': ['groter', 'spaans'], '1.5': ['breuk', 'kofschip'] };
 
 /** De minigames die bij een level horen (leeg als er geen is). @param {string} id @returns {string[]} */
 const levelGames = id => (LEVEL_GAMES[id] || []).filter(k => GAMES[k]);

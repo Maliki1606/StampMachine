@@ -2,7 +2,7 @@
    Alles staat alleen in localStorage van deze browser. Er is geen server. */
 
 /** Niet wijzigen: anders verliezen bestaande spelers hun voortgang. */
-const STORE_KEY = 'fayora-stamp-v1';
+const STORE_KEY = 'stampy-leerplan-v1';
 /** Na zoveel dagen zonder spelen wordt de voortgang gewist. */
 const KEEP_DAYS = 30;
 const KEEP_MS = KEEP_DAYS * 24 * 60 * 60 * 1000;
@@ -142,7 +142,7 @@ function mastery(pool) {
 
 /* ---------- XP en levels ---------- */
 
-const TITLES = ['Stagiair', 'Script-schrijver', 'Junior dev', 'Junior+ dev', 'Medior dev', 'Medior+ dev', 'Senior dev', 'Staff engineer', 'Principal engineer', 'CTO-materiaal'];
+const TITLES = ['Leerling', 'Speurder', 'Ontdekker', 'Reiziger', 'Kenner', 'Uitvinder', 'Geleerde', 'Meester', 'Wijze', 'Wereldwonder'];
 const XP_PER_LEVEL = 400;
 
 function levelInfo() {

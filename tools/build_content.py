@@ -42,9 +42,9 @@ def require(item: dict, field: str, kind: type | tuple[type, ...], where: str) -
 
 
 def check_section(item: dict, week: int, where: str) -> None:
-    """Elk item hoort bij een workbook-sectie van dezelfde week, bijvoorbeeld "3.2" of "3.A" (de eindopdracht)."""
+    """Elk item hoort bij een dag (les) van dezelfde wereld, bijvoorbeeld "1.2" voor dinsdag van wereld 1."""
     section = item.get("section")
-    if not isinstance(section, str) or not re.fullmatch(r"[1-6]\.(?:[1-9]|A)", section):
+    if not isinstance(section, str) or not re.fullmatch(r"\d+\.(?:[1-9]|A)", section):
         raise ContentError(f"{where}: veld 'section' ontbreekt of is ongeldig (verwacht bv. \"{week}.2\")")
     if int(section.split(".")[0]) != week:
         raise ContentError(f"{where}: sectie '{section}' hoort niet bij week {week}")

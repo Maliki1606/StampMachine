@@ -1,6 +1,6 @@
 /* ---------- Oefenen ----------
    Het oefen-overzicht: kies een week en een manier van oefenen (quiz, flashcards, speedrun,
-   typen), herhaal je zwakke plekken, neem de eindbaas op, speel een minigame of zoek iets op.
+   typen), herhaal je zwakke plekken, doe de grote toets, speel een minigame of zoek iets op.
    Oefenen staat los van de kaart: elke week is hier altijd te oefenen. Op de kaart gelden de
    sloten (een level pas na het vorige), en dat laat het overzicht ook zien. */
 
@@ -65,19 +65,19 @@ function openHub() {
     <header class="hub-head">
       <div class="grow">
         <h1>Oefenen</h1>
-        <p>Stampen in je eigen tempo. Kies een week en een manier van oefenen.</p>
+        <p>Stampen in je eigen tempo. Kies een wereld en een manier van oefenen.</p>
       </div>
       <div class="mascot right" id="hubBot"></div>
     </header>
     <div class="hub-tip" id="hubTip" aria-live="polite"></div>
-    <div class="wchips" id="hubChips" role="group" aria-label="Kies een week"></div>
+    <div class="wchips" id="hubChips" role="group" aria-label="Kies een wereld"></div>
     <div id="hubWeek"></div>
-    <div class="sechead"><h2 class="sec-t">Eindbaas</h2><span>alle weken door elkaar</span></div>
+    <div class="sechead"><h2 class="sec-t">De grote toets</h2><span>alle werelden door elkaar</span></div>
     ${bossCard()}
     ${minigames()}
     <div class="sechead"><h2 class="sec-t">Meer</h2></div>
     <div class="hub-tools">
-      <a class="hub-tool" href="#/speeltuin"><span class="qi" style="--qc:#FF5C86">${HUB_ICON.play}</span><span class="grow"><b>Speeltuin</b><small>Zelf Python uitproberen in de browser</small></span>${HUB_ICON.arrow}</a>
+      <a class="hub-tool" href="#/kennis/naslag"><span class="qi" style="--qc:#FF5C86">${HUB_ICON.play}</span><span class="grow"><b>Opzoeken</b><small>Werkwoorden, breuken en Spaanse woorden</small></span>${HUB_ICON.arrow}</a>
       <button class="hub-tool" type="button" data-open-search><span class="qi" style="--qc:#1F72D0">${HUB_ICON.search}</span><span class="grow"><b>Zoeken</b><small>Alle vragen, flashcards en lessen</small></span>${HUB_ICON.arrow}</button>
     </div>
   </div>`;
@@ -106,11 +106,11 @@ function weekPanel(week) {
   const pool = w ? w.questions.concat(w.typing) : ALLQ.concat(ALLT);
   const m = mastery(pool);
   const mastered = pool.filter(q => box(q.id) >= 2).length;
-  const title = w ? `Week ${week} · ${w.title}` : 'Alle weken';
+  const title = w ? `Wereld ${week} · ${w.title}` : 'Alle werelden';
   const topics = w ? w.topics : WEEKS.map(x => x.title).join(' · ');
   return `<section class="wk" style="--wc:${hue(week)}" aria-labelledby="wkTitle">
     <div class="wk-top">
-      <span class="wk-num" aria-hidden="true">${week || '1–6'}</span>
+      <span class="wk-num" aria-hidden="true">${week || (WEEKS.length > 1 ? '1–' + WEEKS.length : '★')}</span>
       <div class="grow"><h2 id="wkTitle">${esc(title)}</h2><p>${esc(topics)}</p></div>
     </div>
     <div class="wk-mast">
@@ -159,26 +159,26 @@ function modeCards(week) {
 /** Zwakke plekken: de vragen die je laatst fout had. Rustig als er niets te herhalen is. @param {number} week */
 function weakRow(week) {
   const n = hubWeak(week).length;
-  const scope = week ? `in week ${week}` : 'in alle weken';
+  const scope = week ? `in wereld ${week}` : 'in alle werelden';
   if (!n) {
     return `<div class="weak calm"><span class="qi" style="--qc:var(--green-d)">${HUB_ICON.check}</span><span class="grow"><b>Geen zwakke plekken ${scope}</b><small>Vragen die je fout hebt, komen hier vanzelf terug.</small></span></div>`;
   }
   return `<button class="weak" type="button" data-go="weak" data-week="${week}"><span class="qi" style="--qc:var(--red-d)">${HUB_ICON.weak}</span><span class="grow"><b>Zwakke plekken <span class="weak-n">${n}</span></b><small>${n === 1 ? 'Eén vraag' : n + ' vragen'} ${scope} die je laatst fout had. Herhaal ze nu.</small></span>${HUB_ICON.arrow}</button>`;
 }
 
-/** De eindbaas: Pager om 03:00, vragen uit alle weken. */
+/** De grote toets: vragen uit alle werelden, drie levens. */
 function bossCard() {
   const best = S.best.boss || 0;
   const wins = S.best.bossWins || 0;
   const m = mastery(ALLQ);
   const stats = [best ? `Record ${nl(best)}` : '', wins ? `${wins}× gewonnen` : ''].filter(Boolean).join(' · ');
   return `<section class="bosscard" aria-labelledby="bossTitle">
-    <div class="pager" aria-hidden="true"><span>03:00</span><i></i></div>
+    <div class="pager" aria-hidden="true"><span>20 s</span><i></i></div>
     <div class="grow">
-      <h3 id="bossTitle">Pager om 03:00</h3>
-      <p>Productie ligt eruit. Vragen uit alle zes weken, drie levens en 20 seconden per vraag. Sla 25 keer raak; vijf op rij doet dubbele schade.</p>
+      <h3 id="bossTitle">De grote toets</h3>
+      <p>Vragen uit alle werelden door elkaar, drie levens en 20 seconden per vraag. Sla 25 keer raak; vijf op rij doet dubbele schade.</p>
       <p class="boss-stats">${pct(m)}% van alles beheerst${stats ? ' · ' + stats : ''}</p>
-      <button class="cta" type="button" data-go="boss" data-week="0">Neem de pager op</button>
+      <button class="cta" type="button" data-go="boss" data-week="0">Start de grote toets</button>
     </div>
   </section>`;
 }
@@ -198,7 +198,7 @@ function minigames() {
 
 /** Een tip die past bij waar je staat. @param {number} week */
 function hubTip(week) {
-  const scope = week ? `week ${week}` : 'alle weken';
+  const scope = week ? `wereld ${week}` : 'alle werelden';
   if (typeof progressWasCleared !== 'undefined' && progressWasCleared) {
     return 'Je had meer dan 30 dagen niet geoefend, dus je voortgang is opnieuw begonnen. Begin rustig met de flashcards.';
   }
@@ -211,7 +211,7 @@ function hubTip(week) {
   if (m < .5) return `Doe de quiz van ${scope}. Na elke vraag krijg je uitleg, en foute vragen komen aan het eind terug.`;
   if (mastery(poolFor('type', week)) < .5) return 'Typen is lastiger dan kiezen. Probeer de typ-modus: zonder klok, en een kleine typfout mag.';
   if (!S.best['s' + week]) return `Dit gaat goed. Zet een record neer met de speedrun van ${scope}.`;
-  return 'Je bent er klaar voor. Neem de pager op en versla de eindbaas.';
+  return 'Je bent er klaar voor. Start de grote toets!';
 }
 
 /* ---------- klikken ---------- */

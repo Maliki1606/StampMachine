@@ -398,13 +398,6 @@ body.no-scroll { overflow: hidden; }
 .cb-btn svg { width: 14px; height: 14px; flex: none; }
 .cb-btn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .cb-btn.done { color: #7EE7A8; }
-/* "Probeer het zelf" is de gouden 3D-knop uit het ontwerp, in het klein. */
-.cb-btn.cb-try {
-  color: #1A1450; font-family: var(--f-display); font-weight: 600; font-size: 14px;
-  background: linear-gradient(180deg, #FFE27A, var(--gold)); box-shadow: 0 3px 0 var(--gold-d), inset 0 1px 0 rgba(255, 255, 255, .6);
-}
-.cb-btn.cb-try:hover { color: #1A1450; filter: brightness(1.05); background: linear-gradient(180deg, #FFE27A, var(--gold)); }
-.cb-btn.cb-try:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--gold-d); }
 #kb .code-block :focus-visible { outline-color: var(--gold); }
 @media (hover: none) and (pointer: coarse) { .cb-btn { min-height: 40px; } }
 .cb-code { margin: 0; padding: 16px; overflow-x: auto; white-space: pre; font-family: var(--f-mono); font-size: 14.5px; line-height: 1.6; tab-size: 4; }
@@ -429,41 +422,10 @@ body.no-scroll { overflow: hidden; }
 .tk-var { color: #7FDBFF; }
 .tk-prompt { color: #9C9AC8; user-select: none; }
 
-/* Editor voor "Probeer het zelf". */
-.cb-editor { padding: 12px 12px 14px; }
-.cb-input {
-  display: block; width: 100%; min-height: 120px; resize: vertical; margin: 0; padding: 12px 14px;
-  font-family: var(--f-mono); font-size: 14.5px; line-height: 1.6; tab-size: 4; white-space: pre; overflow: auto;
-  color: var(--kb-code-ink); background: var(--kb-code-field); border: 1px solid var(--kb-code-line); border-radius: 14px; caret-color: var(--gold);
-}
-#kb .cb-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-.cb-run-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-.cb-run {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 18px; border-radius: 13px;
-  font-family: var(--f-display); font-weight: 700; font-size: 16px; color: #05261A;
-  background: linear-gradient(180deg, #6BF2B8, #2FBF71); box-shadow: 0 4px 0 #1E7F4E, inset 0 1px 0 rgba(255, 255, 255, .5);
-  transition: transform .1s, box-shadow .1s;
-}
-.cb-run svg { width: 15px; height: 15px; }
-.cb-run:active { transform: translateY(3px); box-shadow: 0 1px 0 #1E7F4E; }
-.cb-run[disabled] { filter: grayscale(.6) brightness(.8); cursor: default; transform: none; }
-.cb-reset { min-height: 40px; padding: 0 14px; border-radius: 13px; color: var(--kb-code-ink); font-weight: 800; font-size: 14px; border: 1px solid var(--kb-code-line); }
-.cb-reset:hover { background: rgba(255, 255, 255, .08); }
-.cb-run-bar .hint { color: var(--kb-code-muted); margin-left: auto; font-size: 12.5px; font-weight: 700; }
-.cb-result:not(:empty) { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--kb-code-field); border: 1px solid var(--kb-code-line); }
-.cb-stderr { color: #FFB3C3; }
-.cb-status { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--kb-code-muted); }
-.cb-status:first-child { margin-top: 0; }
-.cb-status.ok { color: #7EE7A8; }
-.cb-status.err { color: #FFB3C3; }
-#kb .cb-status code { background: rgba(255, 255, 255, .1); color: var(--kb-code-ink); }
-.spinner {
-  width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .2); border-top-color: var(--gold);
-  animation: kb-spin .8s linear infinite; flex: none;
-}
-@keyframes kb-spin { to { transform: rotate(360deg); } }
-/* In de editor telt jouw eigen uitvoer; de voorbeelduitvoer van het origineel verdwijnt dan. */
-.code-block.editing .cb-out { display: none; }
+/* Illustraties uit het werkboek: wit vlak, zodat ze ook in het donkere thema goed leesbaar zijn. */
+.kb-figure { margin: 22px 0; }
+.kb-figure img { display: block; width: 100%; height: auto; border-radius: 18px; background: #fff; border: 1px solid var(--line, rgba(0, 0, 0, .08)); box-shadow: 0 4px 0 rgba(0, 0, 0, .06); }
+.kb-figure figcaption { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--muted, inherit); text-align: center; }
 
 /* ---------- tabellen ---------- */
 .table-wrap {
@@ -648,6 +610,11 @@ body.no-scroll { overflow: hidden; }
   .cb-code { font-size: 13.5px; padding: 14px; }
   .cb-lang::before { display: none; }
   .table-wrap { margin-inline: -6px; }
+  /* Korte woorden in de tabellen: kolommen mogen smal worden, zodat drie kolommen zonder schuiven passen. */
+  .table-wrap table { font-size: 13.5px; }
+  .table-wrap th, .table-wrap td { padding-inline: 8px; }
+  .table-wrap td { min-width: 0; hyphens: auto; }
+  .table-wrap th { white-space: normal; }
   .kb-box { padding: 16px; }
   .kb-practice { padding: 18px 16px; }
   .kb-practice-btns { width: 100%; }

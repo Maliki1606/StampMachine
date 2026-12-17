@@ -34,13 +34,13 @@ const HOME_CATS = [
   { href: '#/kaart', label: 'Kaart', main: true, icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9l7-3 10 3 7-3v17l-7 3-10-3-7 3z" fill="#8A6BFF"/><path d="M11 6v17M21 9v17" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="15" r="2.4" fill="#FFC93D"/></svg>' },
   { href: '#/oefenen', label: 'Oefenen', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="5" width="16" height="21" rx="3" fill="#3AA8FF" transform="rotate(10 17 15)"/><rect x="6" y="7" width="16" height="21" rx="3" fill="#FFC93D"/><path d="M11 17l3 3 6-7" stroke="#1A1450" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
   { href: '#/kennis', label: 'Kennisbank', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7c4-2 8-2 11 1v18c-3-3-7-3-11-1z" fill="#3DDC97"/><path d="M27 7c-4-2-8-2-11 1v18c3-3 7-3 11-1z" fill="#2FB57C"/></svg>' },
-  { href: '#/speeltuin', label: 'Speeltuin', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="4" fill="#FF5C86"/><path d="M8 13l4 3-4 3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="18" width="8" height="2.4" rx="1.2" fill="#fff"/></svg>' },
+  { href: '#/kennis/naslag', label: 'Opzoeken', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="20" rx="4" fill="#FF5C86"/><path d="M4 13h24M4 19.5h24M13 6v20" stroke="#fff" stroke-width="2"/></svg>' },
 ];
 
-/** Zwevende code-stukjes op de kaart van je huidige wereld, per week. */
+/** Zwevende tekentjes op de kaart van je huidige wereld, per wereld. */
 const HOME_FLOATS = {
-  1: ['print()', 'int', '"str"'], 2: ['def', 'try:', 'json'], 3: ['SELECT', 'docker', 'JOIN'],
-  4: ['@app.get', 'redis', '200 OK'], 5: ['prompt', 'LLM', 'tokens'], 6: ['pytest', 'deploy', 'logs'],
+  1: ['3/4', '¡Hola!', '龍'], 2: ['★', '0,5', 'can'], 3: ['≈', '1/2', 'hola'],
+  4: ['⌛', '12:00', 'will'], 5: ['✦', '3 × 4', 'sí'], 6: ['✿', '%', 'ok'],
 };
 
 /** Is het nu Nacht (donker)? Volgt de eigen keuze, anders het systeem. */
@@ -87,7 +87,7 @@ function openHome() {
     <header class="hello">
       <div class="grow">
         <button class="theme hm-theme" type="button" id="hmTheme"></button>
-        <h1>Hoi, stagiair</h1>
+        <h1>Hoi, ontdekker!</h1>
         <p id="hmLevel"></p>
         <div class="xpbar" id="hmXpBar" role="progressbar" aria-label="XP tot het volgende speler-level" aria-valuemin="0" aria-valuemax="100"><i id="hmXp"></i></div>
       </div>
@@ -114,7 +114,7 @@ function openHome() {
     <label class="hm-search">
       ${HOME_ICONS.search}
       <span class="sr-only">Zoeken</span>
-      <input type="search" data-search-field autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Zoek een begrip, commando of vraag">
+      <input type="search" data-search-field autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Zoek een woord, begrip of vraag">
       <span class="keycap kbd" aria-hidden="true">/</span>
     </label>
     <section class="hm-sec" aria-labelledby="hmQuickTitle">
@@ -217,13 +217,13 @@ function paintHome() {
   const weak = weakItems().length;
   const flash = w ? w.flashcards.length : 0;
   const quick = [
-    { kind: 'quiz', title: 'Quiz', sub: `12 vragen uit week ${week}`, color: '#1F72D0', icon: HOME_ICONS.quiz },
+    { kind: 'quiz', title: 'Quiz', sub: `12 vragen uit wereld ${week}`, color: '#1F72D0', icon: HOME_ICONS.quiz },
     { kind: 'cards', title: 'Flashcards', sub: `${flash} kaarten om te stampen`, color: '#1E9E66', icon: HOME_ICONS.cards },
     { kind: 'speed', title: 'Speedrun', sub: 'Zoveel mogelijk in 60 s', color: '#D63A68', icon: HOME_ICONS.speed },
-    { kind: 'boss', title: 'Eindbaas', sub: 'Pager om 03:00, alle weken', color: '#6A4BEF', icon: HOME_ICONS.boss },
+    { kind: 'boss', title: 'De grote toets', sub: 'Drie levens, alle werelden', color: '#6A4BEF', icon: HOME_ICONS.boss },
   ];
   if (weak) quick.splice(1, 0, { kind: 'retry', title: 'Zwakke plekken', sub: `${weak} ${weak === 1 ? 'vraag' : 'vragen'} die je fout had`, color: '#C2304F', icon: HOME_ICONS.retry });
-  $('#hmQuickWeek').textContent = `Week ${week}`;
+  $('#hmQuickWeek').textContent = `Wereld ${week}`;
   $('#hmQuick').innerHTML = quick.map(q => `<button class="qcard" type="button" data-quick="${q.kind}">
       <span class="qi" style="background:${q.color}">${q.icon}</span><b>${q.title}</b><small>${esc(q.sub)}</small></button>`).join('');
 

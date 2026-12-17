@@ -19,14 +19,15 @@ describe('inhoud', () => {
   const cards = weeks.flatMap(w => w.flashcards.map(c => ({ ...c, week: w.week })));
   const allQ = questions.concat(typing);
 
-  test('zes weken, op volgorde', () => {
-    assert.deepEqual(weeks.map(w => w.week), [1, 2, 3, 4, 5, 6]);
+  test('werelden op volgorde, vanaf 1', () => {
+    assert.ok(weeks.length >= 1);
+    assert.deepEqual(weeks.map(w => w.week), weeks.map((_, i) => i + 1));
   });
 
   test('aantallen kloppen met de README', () => {
-    assert.equal(questions.length, 228);
-    assert.equal(typing.length, 60);
-    assert.equal(cards.length, 112);
+    assert.equal(questions.length, 203);
+    assert.equal(typing.length, 26);
+    assert.equal(cards.length, 29);
   });
 
   test('elke id is uniek', () => {
@@ -51,7 +52,7 @@ describe('inhoud', () => {
     for (const q of questions.filter(q => q.type === 'choice')) {
       const opts = [q.correct, ...q.wrong].map(o => o.trim().toLowerCase());
       assert.equal(new Set(opts).size, opts.length, `${q.id}: dubbele optie`);
-      assert.ok(q.wrong.length >= 2, `${q.id}: te weinig foute opties`);
+      assert.ok(q.wrong.length >= 1, `${q.id}: geen foute optie`);
     }
   });
 
@@ -128,11 +129,11 @@ describe('hulpfuncties', () => {
 });
 
 describe('typvragen nakijken', () => {
-  const q = { id: 'x', type: 'type', answers: ['git status'] };
+  const q = { id: 'x', type: 'type', answers: ['Gele Rivier'] };
   const check = (answer, raw) => get(`matchTyped(${JSON.stringify(answer)}, ${JSON.stringify(raw)})`);
 
-  test('hoofdletters, spaties, quotes en een $ vooraan tellen niet', () => {
-    for (const raw of ['git status', 'GIT STATUS', '  git   status ', '$ git status', '`git status`', '"git status"']) {
+  test('hoofdletters, spaties, quotes en een punt aan het eind tellen niet', () => {
+    for (const raw of ['Gele Rivier', 'gele rivier', 'GELE RIVIER', '  gele   rivier ', '"gele rivier"', 'gele rivier.']) {
       assert.equal(check(q, raw).ok, true, raw);
     }
   });
@@ -142,21 +143,32 @@ describe('typvragen nakijken', () => {
   });
 
   test('één typfout mag bij antwoorden vanaf 6 tekens, en dan wordt de juiste spelling getoond', () => {
-    assert.deepEqual(check(q, 'git statsu'), { ok: false });
-    assert.deepEqual(check(q, 'git statu'), { ok: true, spelling: 'git status' });
+    assert.deepEqual(check(q, 'gele rvir'), { ok: false });
+    assert.deepEqual(check(q, 'gele rivir'), { ok: true, spelling: 'Gele Rivier' });
   });
 
   test('geen typfout bij korte antwoorden', () => {
-    assert.equal(check({ answers: ['ls'] }, 'la').ok, false);
+    assert.equal(check({ answers: ['soy'] }, 'sol').ok, false);
   });
 
-  test('exact: geen typfouten, zodat json.load niet goed is voor json.loads', () => {
-    assert.equal(check({ answers: ['json.loads'], exact: true }, 'json.load').ok, false);
-    assert.equal(check({ answers: ['json.loads'] }, 'json.load').ok, true);
+  test('exact: geen typfouten, zodat gefietsd niet goed is voor gefietst', () => {
+    assert.equal(check({ answers: ['gefietst'], exact: true }, 'gefietsd').ok, false);
+    assert.equal(check({ answers: ['gefietst'] }, 'gefietsd').ok, true);
   });
 
-  test('extra argumenten na het antwoord zijn goed', () => {
-    assert.equal(check(q, 'git status -s').ok, true);
+  test('extra woorden na het antwoord zijn goed', () => {
+    assert.equal(check(q, 'gele rivier en de yangtze').ok, true);
+  });
+
+  test('telefoon-apostrof, Spaanse ¿ ¡ en spaties rond een breukstreep tellen niet', () => {
+    assert.equal(check({ answers: ["I'll"], exact: true }, 'I’ll').ok, true);
+    assert.equal(check({ answers: ['tienes un perro'] }, '¿Tienes un perro?').ok, true);
+    assert.equal(check({ answers: ['3/4'] }, '3 / 4').ok, true);
+    assert.equal(check({ answers: ['3/4'] }, '4/3').ok, false);
+  });
+
+  test('gat invullen: hoofdletters en spaties tellen niet', () => {
+    assert.equal(app.run(`fillNorm(' Quince ') === fillNorm('quince')`), true);
   });
 });
 
@@ -199,15 +211,15 @@ describe('bakjes en beheersing', () => {
 
   test('levels: elke 400 XP een level, de titel blijft op de hoogste staan', () => {
     const at = xp => get(`(() => { S.xp = ${xp}; return levelInfo(); })()`);
-    assert.deepEqual(at(0), { number: 1, title: 'Stagiair', progress: 0 });
-    assert.deepEqual(at(399), { number: 1, title: 'Stagiair', progress: 399 / 400 });
+    assert.deepEqual(at(0), { number: 1, title: 'Leerling', progress: 0 });
+    assert.deepEqual(at(399), { number: 1, title: 'Leerling', progress: 399 / 400 });
     assert.equal(at(400).number, 2);
-    assert.equal(at(1e6).title, 'CTO-materiaal');
+    assert.equal(at(1e6).title, 'Wereldwonder');
   });
 });
 
 describe('dagen op rij en bewaren', () => {
-  const key = 'fayora-stamp-v1';
+  const key = 'stampy-leerplan-v1';
 
   test('vandaag twee keer spelen telt één dag, morgen +1, een dag overslaan begint opnieuw', () => {
     const today = loadApp({ now: NOON });
@@ -273,7 +285,7 @@ describe('spelregels', () => {
   });
 
   test('typ-modus: typvragen uit de quiz plus de extra typvragen', () => {
-    for (let w = 1; w <= 6; w++) {
+    for (const w of get('WEEKS.map(w => w.week)')) {
       const r = get(`(() => { const w = weekOf(${w}); return {
         pool: poolFor('type', ${w}).length,
         expected: w.questions.filter(q => q.type === 'type').length + w.typing.length,
@@ -298,13 +310,13 @@ describe('zoeken', () => {
   });
 
   test('elk resultaat bevat alle zoekwoorden', () => {
-    const hits = get(`findHits(termsOf('session commit')).map(h => h.hay.join(' '))`);
+    const hits = get(`findHits(termsOf('teller noemer')).map(h => h.hay.join(' '))`);
     assert.ok(hits.length > 0);
-    for (const hay of hits) assert.ok(hay.includes('session') && hay.includes('commit'));
+    for (const hay of hits) assert.ok(hay.includes('teller') && hay.includes('noemer'));
   });
 
   test('treffer in de vraag zelf staat boven een treffer alleen in de uitleg', () => {
-    const hits = get(`findHits(termsOf('dataclass')).map(h => h.hay[0].includes('dataclass'))`);
+    const hits = get(`findHits(termsOf('kompas')).map(h => h.hay[0].includes('kompas'))`);
     const firstMiss = hits.indexOf(false);
     if (firstMiss !== -1) assert.ok(!hits.slice(firstMiss).includes(true), 'titel-treffers horen bovenaan');
   });
@@ -315,7 +327,7 @@ describe('zoeken', () => {
   });
 
   test('zoeken vindt quizvragen, typvragen en flashcards', () => {
-    const kinds = get(`[...new Set(findHits(termsOf('docker')).map(h => h.kind))].sort()`);
+    const kinds = get(`[...new Set(findHits(termsOf('zijde')).map(h => h.kind))].sort()`);
     assert.deepEqual(kinds, ['f', 'q', 't']);
   });
 

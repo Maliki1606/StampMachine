@@ -1,5 +1,5 @@
-/* Home, profiel en speeltuin, plus wat Stampy uit het robot-ontwerp nodig heeft en niet in app.css staat.
-   Klassen met hm- horen bij de home, pf- bij het profiel en pg- bij de speeltuin. */
+/* Home en profiel, plus wat Stampy uit het robot-ontwerp nodig heeft en niet in app.css staat.
+   Klassen met hm- horen bij de home, pf- bij het profiel. */
 
 :root {
   /* Tekst op de wereldkleuren (--w1..--w6). */
@@ -62,7 +62,7 @@
 .hm-go svg { width: 18px; height: 18px; }
 
 /* Links op mijn schermen krijgen dezelfde focusring als knoppen. */
-#home a:focus-visible, #profiel a:focus-visible, #speeltuin a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+#home a:focus-visible, #profiel a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 #home .sechead span, #profiel .sechead span { color: var(--good); }
 
 /* ================= home ================= */
@@ -137,7 +137,7 @@
 .hm-wbar i { display: block; height: 100%; border-radius: 99px; background: var(--wc); }
 
 /* ================= profiel ================= */
-.pf-head h1, .pg-head h1 { font-size: 30px; font-weight: 700; }
+.pf-head h1 { font-size: 30px; font-weight: 700; }
 .pf-head p { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: 14px; }
 #profiel section { display: grid; gap: 10px; }
 
@@ -244,53 +244,3 @@ fieldset.pf-theme { margin: 0; min-width: 0; border: 0; border-top: 1px solid va
 .pf-switch .state { min-width: 2.4em; text-align: left; }
 .pf-privacy { margin: 4px 0 0; padding-top: 12px; border-top: 1px solid var(--stroke); font-size: 13px; color: var(--muted); }
 
-/* ================= speeltuin ================= */
-.pg-head p { max-width: 46ch; }
-.pg-examples { display: flex; flex-wrap: wrap; gap: 8px; }
-.pg-chip {
-  min-height: 40px; padding: 6px 14px; border-radius: 99px; background: var(--glass2); border: 1px solid var(--stroke);
-  font-weight: 800; font-size: 14px; color: var(--ink); transition: transform .12s, background .15s;
-}
-.pg-chip:hover { transform: translateY(-1px); background: var(--glass3); }
-.pg-chip[aria-pressed="true"] { background: linear-gradient(180deg, #6D5BEA, #4733B8); color: #fff; border-color: transparent; }
-
-.pg-editor { border-radius: 22px; overflow: hidden; background: #0F1030; border: 1px solid var(--stroke); box-shadow: var(--shadow-md); }
-.pg-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 10px 14px; background: #1A1B47; color: #C9C6F0; font-size: 12px; font-weight: 700; }
-.pg-file { font-family: var(--f-mono); color: #EDEBFF; }
-.pg-keys .keycap { color: #DCD9FF; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); }
-.pg-code {
-  display: block; width: 100%; min-height: 280px; resize: vertical; border: 0; margin: 0; padding: 14px 16px;
-  background: #0F1030; color: #EDEBFF; caret-color: #FFC93D; font-family: var(--f-mono); font-size: 14.5px; line-height: 1.6;
-  tab-size: 4; white-space: pre; overflow: auto;
-}
-.pg-code:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-.pg-code::selection { background: rgba(123, 92, 255, .55); }
-.pg-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; background: #1A1B47; }
-.pg-run { min-width: 120px; }
-.pg-stop, .pg-reset {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 14px;
-  color: #EDEBFF; border: 1.5px solid rgba(255, 255, 255, .25); font-weight: 800; transition: background .15s;
-}
-.pg-stop:hover, .pg-reset:hover { background: rgba(255, 255, 255, .08); }
-.pg-stop { color: #FFC2CD; border-color: #FF7A93; }
-.pg-stop svg, .pg-reset svg { width: 16px; height: 16px; }
-.pg-reset { margin-left: auto; }
-
-.pg-out { display: grid; gap: 8px; }
-.pg-out-title { font-size: 19px; font-weight: 600; }
-.pg-result { min-height: 84px; border-radius: 18px; padding: 14px 16px; background: var(--glass2); border: 1px solid var(--stroke); display: grid; gap: 10px; align-content: start; }
-.pg-stdout, .pg-stderr {
-  margin: 0; padding: 12px 14px; border-radius: 12px; background: #0F1030; color: #EDEBFF;
-  font-family: var(--f-mono); font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto;
-}
-.pg-stderr { color: #FFC2CD; border-left: 4px solid #FF5C7A; }
-.pg-errline { color: #FFFFFF; font-weight: 700; }
-.pg-status { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--muted); }
-.pg-status.ok { color: var(--good); }
-.pg-status.err { color: var(--bad); }
-.pg-status code, .pg-tip code { font-size: .92em; background: var(--chipbg); color: var(--ink); padding: 1px 6px; border-radius: 6px; }
-.pg-hint { margin: 0; font-size: 14px; line-height: 1.45; }
-.pg-spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2.5px solid var(--track); border-top-color: var(--violet); animation: pg-spin .8s linear infinite; }
-@keyframes pg-spin { to { transform: rotate(360deg); } }
-.pg-tip { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.pg-tip b { color: var(--ink); }

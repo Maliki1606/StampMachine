@@ -208,7 +208,7 @@ function paintProfile() {
     <h3 class="pf-sub">Beheersing per week</h3>
     <ul class="pf-mastery">${WEEKS.map(w => {
       const pct = Math.round(mastery([...w.questions, ...w.typing]) * 100);
-      return `<li style="--wc:${hue(w.week)}"><span class="pf-mlabel"><b>Week ${w.week}</b> ${esc(w.title)}</span>
+      return `<li style="--wc:${hue(w.week)}"><span class="pf-mlabel"><b>Wereld ${w.week}</b> ${esc(w.title)}</span>
         <span class="pf-mbar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="pf-mpct">${pct}%</span></li>`;
     }).join('')}</ul>
     <p class="pf-note">Beheersing groeit als je vragen vaker goed hebt: na drie keer goed zit een vraag erin.</p>`;

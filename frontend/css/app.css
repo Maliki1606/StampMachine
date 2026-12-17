@@ -297,7 +297,7 @@ html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--st
 /* Breedte van de app per scherm: spelschermen als een telefoon, lezen en zoeken breder. */
 body[data-screen="kb"] { --app-w: 1180px; }
 body[data-screen="search"] { --app-w: 760px; }
-body[data-screen="oefenen"], body[data-screen="profiel"], body[data-screen="speeltuin"] { --app-w: 720px; }
+body[data-screen="oefenen"], body[data-screen="profiel"] { --app-w: 720px; }
 
 /* De tabbalk: alleen op schermen waar je navigeert, niet midden in een spel. */
 body[data-screen="play"] .nav, body[data-screen="cards"] .nav, body[data-screen="level"] .nav,

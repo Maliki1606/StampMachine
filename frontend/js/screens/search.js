@@ -140,7 +140,7 @@ function statusChip(it) {
 function kbResultCard(it, terms, i) {
   const label = { l: 'Les', b: 'Begrip', n: 'Naslag' }[it.kind] + (it.sub ? ' · ' + esc(it.sub) : '');
   return `<article class="sr sr-kb" style="--wc:${hue(it.week)};--i:${Math.min(i, 8)}">
-    <div class="sr-meta">${it.week ? `<span class="wchip">Week ${it.week}</span>` : ''}<span class="sr-kind">${label}</span>
+    <div class="sr-meta">${it.week ? `<span class="wchip">Wereld ${it.week}</span>` : ''}<span class="sr-kind">${label}</span>
       <a class="btn sm" href="${esc(it.href || '#/kennis')}">Open</a></div>
     <h2 class="sr-title"><a href="${esc(it.href || '#/kennis')}">${highlight(fmt(it.title), terms)}</a></h2>
     ${it.answer ? `<p class="sr-answer">${highlight(fmt(it.answer), terms)}</p>` : ''}
@@ -160,7 +160,7 @@ function resultCard(it, terms, i) {
   if (q.points && q.points.length) more += `<div class="sr-block"><span class="lbl">Moet erin staan</span><ul>${q.points.map(p => `<li>${highlight(fmt(p), terms)}</li>`).join('')}</ul></div>`;
 
   return `<article class="sr" style="--wc:${hue(it.week)};--i:${Math.min(i, 8)}">
-    <div class="sr-meta"><span class="wchip">Week ${it.week}</span><span class="sr-kind">${kind}</span>${statusChip(it)}
+    <div class="sr-meta"><span class="wchip">Wereld ${it.week}</span><span class="sr-kind">${kind}</span>${statusChip(it)}
       ${it.kind !== 'f' ? `<button class="btn sm" type="button" data-practice="${esc(it.item.id)}">Oefen</button>` : ''}</div>
     <h2 class="sr-title">${highlight(fmt(it.title), terms)}</h2>
     <p class="sr-answer"><span class="lbl">Antwoord</span>${highlight(fmt(it.answer), terms)}</p>
@@ -171,7 +171,7 @@ function resultCard(it, terms, i) {
 /** Wat je ziet als je nog niets hebt ingetypt: de onderwerpen van elke week als snelle zoektermen. */
 function emptyState() {
   return `<div class="sr-empty">
-    <p>Typ een begrip, commando of foutmelding. Of begin bij een onderwerp:</p>
+    <p>Typ een woord, begrip of vraag. Of begin bij een onderwerp:</p>
     ${WEEKS.map(w => `<div class="topic-row" style="--wc:${hue(w.week)}">
       <span class="t-num">W${w.week}</span>
       <div class="topic-chips">${w.topics.split(/,\s*/).map(t => `<button class="topic" type="button" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div>
@@ -241,7 +241,7 @@ function openSearch(prefill) {
 }
 
 /** True op schermen waar je kunt gaan zoeken zonder een lopend spel te verliezen. */
-const canOpenSearch = () => ['home', 'map', 'oefenen', 'profiel', 'speeltuin', 'result', 'search', 'kb'].includes(document.body.dataset.screen || '');
+const canOpenSearch = () => ['home', 'map', 'oefenen', 'profiel', 'result', 'search', 'kb'].includes(document.body.dataset.screen || '');
 
 /* ---------- invoer ---------- */
 

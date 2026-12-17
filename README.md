@@ -1,8 +1,8 @@
-# NTS Stampmachine
+# Stampy Leereiland
 
-Leergame voor het Fayora AI-workbook "Python for Software & AI Engineering" (6 weken).
+Een leergame bij een thuisleerplan voor de basisschool: elke themaweek uit het werkboek wordt een wereld op de kaart. Je speelt de levels, leest de uitleg na in de kennisbank en verslaat aan het eind van de week de draak.
 
-Speel online via GitHub Pages: **https://nts-ai.github.io/StampMachine/**
+De eerste wereld is **Het oude China** (leerplan week 5): de voltooide tijd, breuken, *going to* en *will*, de eerste Spaanse werkwoorden, papier, de Muur en de Zijderoute.
 
 Lokaal draaien: start een webserver in de map `frontend/` en open http://localhost:8000:
 
@@ -15,192 +15,149 @@ Er is geen build-stap en er zijn geen dependencies. Een webserver is wel nodig: 
 
 ## Wat erin zit
 
-- 228 quizvragen, 60 extra typvragen en 112 flashcards, verdeeld over de zes weken.
-- Per week vier modi:
-  - **Quiz**: 12 vragen; foute antwoorden komen aan het eind terug.
-  - **Flashcards**: op een touchscreen kun je vegen, links voor "nog niet" en rechts voor "zit erin".
-  - **Speedrun**: 60 seconden.
-  - **Typen**: 10 vragen waarop je het antwoord zelf typt (zie hieronder).
-- **Pager om 03:00**: een eindbaas met vragen uit alle weken, drie levens en 20 seconden per vraag.
-- Bij elke vraag een uitleg **Simpel gezegd**, per fout antwoord waarom het niet klopt, en de technische uitleg uit het workbook.
-- XP, levels, combo's, records en een teller voor dagen op rij.
+- **Kaart**: een eiland per wereld met vijf levels, één per dag (maandag tot en met vrijdag).
+  - Een level heeft 8 vragen. Haal je minstens één ster, dan gaat het volgende level open.
+  - Na de vijf levels wordt de draak wakker. Hij heeft 12 HP en stelt vragen uit de hele week.
+  - Bij elk level hoort een minigame van 30 seconden, zoals de *Kofschip-sprint*, *Breukenjacht* en de *Spaanse sprint*.
+- **Oefenen**:
+  - Quiz (12 vragen; foute antwoorden komen aan het eind terug), Flashcards, Speedrun (60 seconden) en Typen (10 vragen).
+  - **De grote toets**: vragen uit alle werelden, drie levens en 20 seconden per vraag.
+- Bij elke vraag een uitleg **Simpel gezegd**, per fout antwoord waarom het niet klopt, en een link naar de les.
+- XP, levels, sterren en een teller voor dagen op rij.
 - Een themaknop met drie standen: Systeem, Licht en Donker.
-- Een bevestiging als je midden in een ronde stopt. De klok staat stil zolang die vraag open staat.
+
+Wereld 1 heeft 203 vragen (waarvan 9 puzzels), 26 extra typvragen en 29 flashcards.
 
 ### Kennisbank
 
-Een tweede tabblad naast **Oefenen**, opgezet zoals W3Schools: links een zijbalk met alle onderwerpen, in het midden de les, rechts "Op deze pagina".
-
-- **35 lessen**: 1.1 t/m 6.5 en de eindopdracht van elke week. Per les:
-  - uitleg in gewone taal en een blok **Simpel gezegd**;
-  - codevoorbeelden met kleuring en een kopieerknop;
-  - tabellen en de kernpunten;
-  - links naar W3Schools en de documentatie;
-  - knoppen om precies die les te oefenen, met vragen of flashcards.
-- **Probeer het zelf**: 86 Python-voorbeelden draaien echt in je browser (Pyodide, in een Web Worker). Je kunt de code aanpassen en opnieuw uitvoeren. Na 8 seconden stopt een run, zodat een oneindige lus de pagina niet bevriest. Python (ongeveer 10 MB) wordt pas geladen als je op de knop drukt.
-- **Naslag**: 88 opzoektabellen, zoals string-methodes, Git- en Docker-commando's, de uitvoervolgorde van SQL, HTTP-statuscodes en de RAG-pijplijn.
-- **Begrippen A–Z**: 261 begrippen. Elk begrip krijgt één zin uitleg en een uitleg in gewone taal, met een link naar de les.
-- **Inleverlijsten** bij de eindopdrachten, om af te vinken. Ze worden alleen in je browser bewaard, onder `nts-kb-checks`.
-- **Zoeken** (`/` of Ctrl+K) vindt ook lessen, naslag en begrippen.
-- Elke vraag en flashcard is gekoppeld aan een les. In de feedback staat daarom een link **Lees de les hierover**.
-- Directe links werken ook: `#/kennis/3.2`, `#/kennis/naslag/sql` en `#/kennis/begrippen`.
-- Op de telefoon staan Oefenen, Zoeken en Kennisbank in een tabbalk onderaan, en de zijbalk wordt een lade.
-
-De inhoud is in eigen woorden geschreven op basis van het workbook; er zijn geen passages letterlijk overgenomen.
-
-### Typvragen
-
-Er zijn twee soorten:
-
-- **Kort antwoord** (`"type": "type"`): een commando, functienaam of begrip. De app kijkt zelf na.
-  - Hoofdletters, spaties, aanhalingstekens en een `$` vooraan tellen niet mee.
-  - Bij antwoorden van 6 tekens of meer mag er één typfout in zitten. Met `"exact": true` zet je dat uit, bijvoorbeeld bij `json.loads` tegenover `json.load`.
-- **Korte zin** (`"type": "sentence"`): je schrijft een uitleg in een paar zinnen. Daarna toont de app het modelantwoord en de punten die erin horen, en beoordeel je jezelf met *Fout*, *Bijna* of *Goed*.
-  - *Bijna* geeft 50 punten en laat het bakje van de vraag staan.
+- **Eén les per dag**, met:
+  - de uitleg van taal, rekenen, Engels, Spaans en het thema;
+  - plaatjes uit het werkboek, tabellen en tips;
+  - een lijst **Op papier** om af te vinken wat je in je schrift hebt gedaan.
+- **Naslag**: opzoektabellen voor taal, rekenen, Engels, Spaans, het thema (met een tijdlijn) en Scratch.
+- **Begrippen A–Z**: elk begrip in één zin, plus een uitleg in gewone taal.
+- **Zoeken** (`/` of Ctrl+K) vindt vragen, lessen, naslag en begrippen.
+- Directe links werken ook: `#/kennis/1.2`, `#/kennis/naslag` en `#/kennis/begrippen`.
 
 ## Voortgang en privacy
 
-- De voortgang staat alleen in de `localStorage` van je eigen browser, onder de sleutel `fayora-stamp-v1`. Er is geen server en geen database.
-- Speel je 30 dagen niet, dan wordt de voortgang bij het volgende bezoek automatisch gewist. Op het startscherm staat ook een knop **Wis mijn voortgang**.
-- Van de dagen op rij bewaart de app alleen het aantal en de laatste speeldag, geen lijst met datums.
-- Je themakeuze staat apart onder `nts-stamp-theme` en wordt niet gewist met je voortgang.
+- De voortgang staat alleen in de `localStorage` van je eigen browser, onder de sleutel `stampy-leerplan-v1`. Er is geen server en geen database.
+- Speel je 30 dagen niet, dan wordt de voortgang bij het volgende bezoek gewist. Op het profiel staat ook een knop **Wis mijn voortgang**.
+- Afgevinkte punten uit **Op papier** staan apart onder `nts-kb-checks`, en de themakeuze onder `nts-stamp-theme`.
+
+Deze repo is openbaar. Er staat daarom alleen leerstof in, niets over de leerling of het gezin:
+
+- geen namen, leeftijd, woonplaats of persoonlijke notities;
+- de oefenzinnen gebruiken verzonnen namen, zoals Sam en Lucía;
+- de werkboeken zelf (`.docx` en `.pdf`) staan in `.gitignore` en blijven op je eigen computer.
+
+`tests/kb.test.mjs` controleert dit: de tests falen als er in de inhoud, de frontend of deze README een persoonlijk gegeven staat, of als er een `.docx` of `.pdf` in `frontend/` terechtkomt. Staat er een nieuw persoonlijk woord in een volgend werkboek, voeg het dan toe aan `FORBIDDEN` in die test.
 
 ## Hoe het werkt
 
 Elke vraag zit in een bakje van 0 tot 3:
 
-- Goed beantwoord gaat hij één bakje omhoog. Fout gaat hij terug naar 0. *Bijna* laat het bakje staan.
+- Goed beantwoord gaat hij één bakje omhoog. Fout gaat hij terug naar 0.
 - De app kiest vooral vragen uit lage bakjes, met wat toeval erbij.
-- Een vraag telt als "beheerst" vanaf bakje 2.
-- Vragen in bakje 0 verschijnen onder **Herhaal mijn zwakke plekken**.
+- Vragen in bakje 0 verschijnen onder **Zwakke plekken**.
 
-Punten en levels:
+Typvragen worden soepel nagekeken:
 
-- Per goed antwoord krijg je 100 punten.
-- In de quiz en bij de eindbaas komt daar een snelheidsbonus van maximaal 50 punten bij.
-- Een combo vermenigvuldigt de punten: ×2 vanaf 3 goed op rij, ×3 vanaf 6 en ×4 vanaf 10.
-- Je XP is je score gedeeld door 10. Elke 400 XP is een level.
+- Hoofdletters, spaties, aanhalingstekens, ¿ en ¡ vooraan en een punt aan het eind tellen niet mee.
+- Bij antwoorden van 6 tekens of meer mag er één typfout in zitten. Met `"exact": true` zet je dat uit. Doe dat waar één letter het verschil is, zoals bij *gefietst* tegenover *gefietsd*.
+
+Je XP is je score gedeeld door 10. Elke 400 XP is een speler-level.
 
 ## Mappen
 
 ```
-content/            Bron van alle inhoud: één JSON-bestand per week
+content/            Bron van alle vragen: één JSON-bestand per wereld
 tools/              build_content.py maakt de data voor de frontend
 frontend/           Alles wat de browser laadt (dit wordt gepubliceerd)
   index.html
-  favicon.svg
-  jsconfig.json     Typecontrole in VS Code via JSDoc
-  css/
-    base.css        Kleuren, lettertypes, reset en hulpklassen
-    layout.css      HUD, startscherm, speelscherm
-    components.css  Knoppen, tickets, vraagkaart, feedback, flashcards, dialoog
-    kb.css          Kennisbank: tabbladen, zijbalk, lessen, codeblokken, tabellen
-  data/kb/          Kennisbank-inhoud (wordt pas geladen als je hem opent)
-    lessons/w1-6.json  Lessen per week
-    reference.json  Naslag-tabellen
-    glossary.json   Begrippen A–Z
+  css/              app, practice, home, map, boss, kb
+  data/kb/          Kennisbank (wordt pas geladen als je hem opent)
+    lessons/wN.json   Lessen per wereld
+    reference.json    Naslag
+    glossary.json     Begrippen A–Z
+    img/wN/           Plaatjes uit het werkboek
   js/
     theme.js        Thema, geladen in <head> zodat er geen flits is
     data/content.js Gegenereerd uit content/: niet met de hand aanpassen
-    core/           utils.js · content.js (types en indexen) · state.js (voortgang)
-    fx/             sound.js · confetti.js
-    ui/             dialog.js (bevestiging) · hud.js (level, thema, geluid)
-    screens/        results.js · home.js · game.js · cards.js · search.js
-    kb/             kb.js (routing en pagina's) · highlight.js (codekleuring) · py-worker.js (Python)
-    main.js         Sneltoetsen en opstarten
+    core/           utils · content (types en indexen) · state (opslag) · progress (kaart) · router
+    play/           question.js: de vraag-motor voor levels en de draak
+    screens/        home · map · level (en minigames) · boss · hub · game · cards · search · profile · results
+    stampy/         bot.js (Stampy) · dragon.js (de draken)
+    kb/             kb.js (kennisbank) · highlight.js
+    fx/ ui/         geluid, confetti, dialoog en HUD
 tests/              Unit tests (Node, geen dependencies)
 .github/workflows/  pages.yml publiceert frontend/ op GitHub Pages
 ```
 
+De scripts in `frontend/index.html` worden in een vaste volgorde geladen en delen hun globale variabelen. Houd die volgorde aan als je een bestand toevoegt.
+
 ## Testen
 
 ```
-node --test tests/*.test.mjs          # unit tests: inhoud, nakijken, bakjes, reeksen, zoeken, kennisbank
-python tools/build_content.py --check  # inhoud geldig en content.js up-to-date
+node --test tests/*.test.mjs          # inhoud, nakijken, kaart, kennisbank, privacy
+python tools/build_content.py --check  # vragen geldig en content.js up-to-date
 ```
 
-De unit tests laden de echte frontend-scripts in Node met een nagebootste DOM. Ze controleren onder meer:
+## Een nieuwe week toevoegen
 
-- dat elke id uniek is;
-- dat elk goedgekeurd typ-antwoord ook echt goed wordt gerekend;
-- dat oude opslag (met een lijst speeldagen) netjes wordt omgezet;
-- dat elke vraag naar een bestaande les verwijst;
-- dat de kennisbank-data compleet en geldig is;
-- dat de codekleuring nooit HTML doorlaat en elk codeblok letter voor letter intact laat.
+Een nieuwe themaweek wordt de volgende wereld. Voor wereld 2:
 
-De scripts in `frontend/index.html` worden in een vaste volgorde geladen en delen hun globale variabelen. Houd die volgorde aan als je een bestand toevoegt.
+1. Maak `content/w2.json`. Kopieer de opzet van `content/w1.json`. Alle velden zijn verplicht, een lijst mag leeg zijn:
+   - `week`: `2`;
+   - `title`: het thema;
+   - `level`: bijvoorbeeld `"Leerplan week 6"`;
+   - `topics`: één zin over wat erin zit;
+   - `questions`: voor de levels, de quiz, de speedrun en de draak;
+   - `typing`: extra typvragen;
+   - `flashcards`: de kaarten;
+   - `puzzles`: `fill` (gat invullen) of `parsons` (op volgorde zetten).
+2. Geef elke vraag een `section`: `"2.1"` voor maandag tot en met `"2.5"` voor vrijdag. Elke sectie wordt een level.
+3. Geef elke vraag een eigen, nieuwe `id`. Verander nooit een bestaande id: de voortgang hangt eraan.
+4. Maak `frontend/data/kb/lessons/w2.json` met vijf lessen, `2.1` tot en met `2.5`. Zet de plaatjes in `frontend/data/kb/img/w2/`.
+5. Draai `python tools/build_content.py` en daarna de tests.
 
-## Vragen aanpassen of toevoegen
-
-1. Pas het weekbestand aan in `content/`, bijvoorbeeld `content/w3.json`:
-   - `questions` is voor de quiz, de speedrun en de eindbaas.
-   - `typing` bevat de extra typvragen.
-   - `flashcards` bevat de kaarten.
-2. Geef elke nieuwe vraag een eigen, nieuwe `id`. Verander nooit een bestaande id: de voortgang van spelers hangt eraan.
-3. Draai:
-
-   ```
-   python tools/build_content.py
-   ```
-
-   Het script controleert alle vragen en schrijft `frontend/js/data/content.js` opnieuw. Bij een fout noemt het het bestand en de id.
-
-Elke vraag en flashcard heeft ook een `section`: de workbook-sectie waar hij bij hoort, zoals `"3.2"` of `"3.A"` voor de eindopdracht. Daarmee werken de knop **Oefen deze les** en de link **Lees de les hierover**. De sectie moet bij dezelfde week horen.
+De draak, kleuren en eilanddecoratie voor wereld 2 tot en met 6 staan al klaar in `dragon.js` en `map.js`. Geef de draak een naam en zinnen die bij het nieuwe thema passen.
 
 Velden per soort vraag:
 
-| `type`      | Verplicht                                  | Optioneel                    |
-|-------------|--------------------------------------------|------------------------------|
-| `choice`    | `question`, `correct`, `wrong`, `explanation` | `code`, `simple`, `why_wrong` |
-| `truefalse` | `question`, `answer`, `explanation`        | `code`, `simple`             |
-| `type`      | `question`, `answers`, `explanation`       | `code`, `simple`, `exact`    |
-| `sentence`  | `question`, `model`, `points`              | `code`                       |
+| `type`      | Verplicht                                     | Optioneel                     |
+|-------------|-----------------------------------------------|-------------------------------|
+| `choice`    | `question`, `correct`, `wrong`, `explanation` | `simple`, `why_wrong`         |
+| `truefalse` | `question`, `answer`, `explanation`           | `simple`                      |
+| `type`      | `question`, `answers`, `explanation`          | `simple`, `exact`             |
+| `sentence`  | `question`, `model`, `points`                 |                               |
 
 `why_wrong` geeft per fout antwoord uit `wrong`, in dezelfde volgorde, uitleg waarom het niet klopt.
 
-## Kennisbank aanpassen
-
-De lessen staan in `frontend/data/kb/lessons/w<N>.json`. Na een wijziging draai je `node --test tests/*.test.mjs`; de tests controleren de data.
-
-Velden per les:
+### Velden van een les
 
 | Veld | Wat |
 |------|-----|
-| `id`, `title`, `summary`, `simple` | Sectienummer (`"3.2"`), titel, één zin samenvatting en de uitleg "Simpel gezegd" |
-| `blocks` | De les zelf, in volgorde. Typen: `h` (kopje), `p` (alinea), `code`, `table`, `list` en `note` |
+| `id`, `title`, `summary`, `simple` | Dagnummer (`"2.1"`), titel, één zin samenvatting en de uitleg "Simpel gezegd" |
+| `blocks` | De les zelf, in volgorde: `h`, `p`, `list`, `note`, `table`, `img` en `code` |
 | `takeaways` | Kernpunten onder "Onthoud" |
-| `links` | `{ "label", "url" }`, alleen https |
-| `minutes`, `exercise`, `tags` | Optioneel |
-| `kind`, `checklist` | Bij een eindopdracht: `"assessment"` en de punten om af te vinken |
+| `checklist` | Wat er op papier moet gebeuren, om af te vinken |
+| `minutes`, `tags`, `links` | Optioneel |
 
 Velden per bloktype:
 
 | Bloktype | Velden |
 |----------|--------|
-| `code` | `lang` (`python`, `bash`, `sql`, `json`, `yaml`, `toml`, `dockerfile`, `ini`, `text` of `http`), `code`, en optioneel `output` en `caption` |
+| `img` | `src` (`data/kb/img/...`), `alt` en optioneel `caption` |
 | `table` | `head` en `rows` (elke rij evenveel cellen als `head`) |
 | `list` | `items` en optioneel `ordered` |
 | `note` | `tone` (`tip`, `info` of `warn`) en `text` |
+| `code` | `lang` (`scratch` of `text`) en `code`, bijvoorbeeld voor Scratch-blokken |
 
-Zet `"run": true` alleen bij Python-code die zelfstandig draait met de standaardbibliotheek: geen bestanden van buiten, geen netwerk, geen `input()` en geen pip-pakketten.
-
-In alle tekstvelden mag je `` `code` `` en `**vet**` gebruiken. Andere opmaak of HTML wordt niet uitgevoerd: alles wordt ge-escaped.
-
-## Typecontrole
-
-De JavaScript heeft JSDoc-commentaren. Met `frontend/jsconfig.json` controleert VS Code daarmee automatisch de typen. Er is geen TypeScript-build nodig. Wil je het zelf draaien:
-
-```
-npx -p typescript tsc -p frontend/jsconfig.json
-```
+In alle tekstvelden mag je `**vet**` gebruiken. Andere opmaak of HTML wordt niet uitgevoerd: alles wordt ge-escaped.
 
 ## GitHub Pages
 
-De workflow `.github/workflows/pages.yml` publiceert de map `frontend/` bij elke push naar `main`. Vooraf doet hij twee controles:
+De workflow `.github/workflows/pages.yml` publiceert de map `frontend/` bij elke push naar `main`. Vooraf controleert hij met `build_content.py --check` of `content.js` klopt, en of alle tests slagen. Faalt er een van de twee, dan gaat er niets online.
 
-- met `build_content.py --check` of `content.js` klopt met `content/`;
-- of alle unit tests slagen.
-
-Faalt er een van de twee, dan gaat er niets online.
-
-Dit moet je één keer instellen: ga op GitHub naar **Settings → Pages** en kies bij **Source** voor **GitHub Actions**.
+Eén keer instellen: ga op GitHub naar **Settings → Pages** en kies bij **Source** voor **GitHub Actions**.

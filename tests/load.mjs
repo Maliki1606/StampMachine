@@ -33,7 +33,6 @@ const SCRIPTS = [
   'js/screens/boss.js',
   'js/screens/hub.js',
   'js/screens/profile.js',
-  'js/screens/playground.js',
   'js/kb/highlight.js',
   'js/kb/kb.js',
   'js/core/router.js',

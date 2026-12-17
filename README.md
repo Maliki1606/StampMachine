@@ -41,7 +41,8 @@ Wereld 1 heeft 203 vragen (waarvan 9 puzzels), 26 extra typvragen en 29 flashcar
 
 ## Voortgang en privacy
 
-- De voortgang staat alleen in de `localStorage` van je eigen browser, onder de sleutel `stampy-leerplan-v1`. Er is geen server en geen database.
+- Zonder server (`frontend/js/config.js` leeg) staat de voortgang alleen in de `localStorage` van je eigen browser, onder de sleutel `stampy-leerplan-v1`.
+- Met het ouderdeel aan (zie **Ouders en AI** hieronder) heeft elk kind op een gekoppeld apparaat een eigen opslag (`stampy-leerplan-v1:<kind-id>`), en gaan de antwoorden ook naar de database van de ouder. Naar de AI gaan alleen vragen en antwoorden, nooit een naam.
 - Speel je 30 dagen niet, dan wordt de voortgang bij het volgende bezoek gewist. Op het profiel staat ook een knop **Wis mijn voortgang**.
 - Afgevinkte punten uit **Op papier** staan apart onder `nts-kb-checks`, en de themakeuze onder `nts-stamp-theme`.
 
@@ -96,11 +97,44 @@ tests/              Unit tests (Node, geen dependencies)
 
 De scripts in `frontend/index.html` worden in een vaste volgorde geladen en delen hun globale variabelen. Houd die volgorde aan als je een bestand toevoegt.
 
+## Ouders en AI
+
+Optioneel: een server (Supabase) met een ouderdeel en oefenstof die de AI (Claude) steeds bijmaakt.
+
+- **Ouderdeel** (`#/ouder`): account maken met toestemming, kinderen toevoegen, het apparaat van een kind koppelen, per kind de stand per vaardigheid en de laatste fouten, alle AI-oefenstof met een knop **Weghalen**, het AI-budget, en alles downloaden of wissen.
+- **Kind**: geen account. Op een gekoppeld apparaat kiest het zijn naam (met een plaatjescode als de ouder die instelt). Elk antwoord gaat met de vaardigheid (`skill`) naar de server.
+- **Extra oefening**: is een vaardigheid *lastig* (van de laatste 6 antwoorden minder dan 60% goed), dan maakt Claude 8 vragen die precies die fout aanpakken. Een tweede Claude-ronde keurt twijfelgevallen af. Nog steeds lastig na het spelen? Dan een nieuwe ronde met een andere aanpak, tot de vaardigheid *beheerst* is.
+- **Themaweken**: uit `content/themes.json` maakt Claude steeds een volgende week van vijf dagen (les + vragen), via de Batches-API (halve prijs). Ook die wordt nagekeken.
+- **Budget**: hooguit € 10 per maand (instelbaar in de tabel `app_settings`). Vóór elke aanroep legt de database de hoogst mogelijke kosten vast; past dat niet, dan wacht de AI tot volgende maand.
+- Alles wat de AI maakt, heeft het label **Gemaakt door AI**.
+
+De code staat in `supabase/`: de database met rechten per rij in `migrations/`, de serverfuncties `kind` (apparaat van het kind) en `ouder` in `functions/`, en de gedeelde logica (beheersing, budget, prompts, controle van AI-items) in `functions/_shared/`. De Anthropic-sleutel staat alleen in de geheimen van Supabase, nooit in de site.
+
+### Online zetten
+
+1. Maak een project op [supabase.com](https://supabase.com), in een EU-regio.
+2. Koppel en zet de database klaar: `npx supabase link --project-ref <ref>` en `npx supabase db push`.
+3. Geheimen: `npx supabase secrets set ANTHROPIC_API_KEY=... KID_SESSION_SECRET=<minstens 32 willekeurige tekens> ALLOWED_ORIGINS=<adres van de site, zonder / aan het eind>`.
+4. Functies: `npx supabase functions deploy kind --no-verify-jwt` en `npx supabase functions deploy ouder`.
+5. In het dashboard bij **Authentication → URL Configuration**: zet de **Site URL** op het adres van de site; laat **Confirm email** aan.
+6. Vul in `frontend/js/config.js` de Project URL en de publishable key in (die is openbaar).
+
+### Lokaal testen (zonder kosten)
+
+```
+npx supabase start
+npx supabase functions serve --env-file <bestand met AI_MOCK=1, WEEK_POLL_MS=0 en KID_SESSION_SECRET=...>
+python -m http.server 8765 --bind 127.0.0.1 -d frontend
+```
+
+Met `AI_MOCK=1` antwoordt een nep-Claude: geen sleutel nodig. In de browser: `localStorage.setItem('stampy-cloud-dev', JSON.stringify({ url: 'http://127.0.0.1:54321', anonKey: '<publishable key>' }))` en herladen.
+
 ## Testen
 
 ```
-node --test tests/*.test.mjs          # inhoud, nakijken, kaart, kennisbank, privacy
+node --test tests/*.test.mjs          # inhoud, nakijken, kaart, kennisbank, privacy, serverlogica
 python tools/build_content.py --check  # vragen geldig en content.js up-to-date
+SB_ANON=... SB_SECRET=... node --test tests/integration/supabase.itest.mjs   # tegen een lokale Supabase
 ```
 
 ## Een nieuwe week toevoegen

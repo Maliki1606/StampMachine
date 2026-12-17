@@ -1,0 +1,210 @@
+{
+  "about": "Vaardigheden van het leerplan. Elke vraag, typvraag, flashcard en puzzel verwijst met 'skill' naar een id hieronder. De AI gebruikt 'goal' en 'mistakes' om gerichte extra oefening te maken.",
+  "subjects": {
+    "nl": "Taal",
+    "rek": "Rekenen",
+    "en": "Engels",
+    "es": "Spaans",
+    "th": "Thema",
+    "fil": "Filosofie",
+    "ict": "Scratch"
+  },
+  "skills": [
+    {
+      "id": "nl.vd-zwak",
+      "subject": "nl",
+      "title": "Voltooide tijd van zwakke werkwoorden",
+      "goal": "Het voltooid deelwoord van een zwak werkwoord maken: ge + stam + t of d, waarbij 't kofschip (t, k, f, s, ch, p) bepaalt of het -t of -d wordt. Eindigt de stam al op t of d, dan komt er niets bij (gepraat, geland).",
+      "mistakes": ["-d en -t verwisselen (gebouwt, geblafd)", "de verleden tijd geven in plaats van het voltooid deelwoord (bouwde)", "een dubbele t of d schrijven (gepraatt)", "ge- vergeten"]
+    },
+    {
+      "id": "nl.vd-sterk",
+      "subject": "nl",
+      "title": "Voltooide tijd van sterke werkwoorden",
+      "goal": "Het voltooid deelwoord van sterke werkwoorden kennen (ge- ... -en, vaak met klankverandering: geschreven, gedronken) en sterke van zwakke werkwoorden onderscheiden.",
+      "mistakes": ["'t kofschip toepassen op een sterk werkwoord (geschrijft)", "de klankverandering vergeten (gedrinkt)", "sterk en zwak door elkaar halen"]
+    },
+    {
+      "id": "nl.hebben-zijn",
+      "subject": "nl",
+      "title": "Hebben of zijn",
+      "goal": "Het goede hulpwerkwoord kiezen in de voltooide tijd: meestal hebben, maar zijn bij een beweging naar een plek of een verandering (ik ben gegaan, de vaas is gevallen).",
+      "mistakes": ["altijd hebben gebruiken (ik heb gegaan)", "de vorm niet aanpassen aan het onderwerp (wij is, ik zijn)"]
+    },
+    {
+      "id": "nl.vd-voorvoegsel",
+      "subject": "nl",
+      "title": "Geen extra ge- bij be-, ge-, her-, er-, ver-, ont-",
+      "goal": "Weten dat werkwoorden die beginnen met be-, ge-, her-, er-, ver- of ont- geen extra ge- krijgen (betaald, verteld, ontdekt), en de t of d nog steeds met 't kofschip bepalen, ook bij de z/v-val (verhuisd).",
+      "mistakes": ["toch ge- ervoor zetten (geverteld)", "de t/d fout kiezen na de z/v-val (verhuist)"]
+    },
+    {
+      "id": "nl.woordenschat",
+      "subject": "nl",
+      "title": "Woordenschat uit de leesteksten",
+      "goal": "Moeilijke woorden uit de themateksten begrijpen en in een eigen zin gebruiken (vezels, ambtenaar, estafette).",
+      "mistakes": ["een woord raden op klank in plaats van op de zin eromheen"]
+    },
+    {
+      "id": "nl.schrijven",
+      "subject": "nl",
+      "title": "Zelf zinnen schrijven",
+      "goal": "Een paar zinnen schrijven die antwoord geven op de vraag, met een hoofdletter en een punt, en met de juiste werkwoordsvormen.",
+      "mistakes": ["geen 'waarom' geven", "zinnen zonder hoofdletter of punt"]
+    },
+    {
+      "id": "rek.delen",
+      "subject": "rek",
+      "title": "Delen, ook met rest",
+      "goal": "Delen met de tafels, grotere getallen in handige happen delen (216 : 6 = 180 : 6 + 36 : 6) en een deling met rest opschrijven (47 : 6 = 7 rest 5).",
+      "mistakes": ["de rest vergeten of verkeerd uitrekenen", "een te grote hap nemen", "tafels door elkaar halen"]
+    },
+    {
+      "id": "rek.breuk-begrip",
+      "subject": "rek",
+      "title": "Wat is een breuk",
+      "goal": "Begrijpen dat een breuk een deel van een geheel in gelijke stukken is; teller (boven: hoeveel stukken je hebt) en noemer (onder: in hoeveel stukken het geheel verdeeld is) kunnen benoemen en een situatie als breuk opschrijven.",
+      "mistakes": ["teller en noemer omdraaien (8/3)", "het deel dat over is geven in plaats van het gevraagde deel", "vergeten dat de stukken even groot moeten zijn"]
+    },
+    {
+      "id": "rek.breuk-vergelijken",
+      "subject": "rek",
+      "title": "Breuken vergelijken",
+      "goal": "Zeggen welke breuk groter is: bij gelijke teller is de breuk met de kleinste noemer het grootst (1/3 > 1/4); bij gelijke noemer kijk je naar de teller; breuken op volgorde zetten.",
+      "mistakes": ["denken dat een grotere noemer een groter stuk is (1/10 > 1/6)"]
+    },
+    {
+      "id": "rek.breuk-van",
+      "subject": "rek",
+      "title": "Breuk van een hoeveelheid",
+      "goal": "Een breuk van een hoeveelheid uitrekenen: delen door de noemer en keer de teller (3/4 van 28 = 21), ook in verhaaltjessommen en met tijd (3/4 uur = 45 minuten).",
+      "mistakes": ["alleen delen en de teller vergeten", "delen door de teller in plaats van de noemer", "in een verhaaltjessom het verkeerde deel geven"]
+    },
+    {
+      "id": "rek.breuk-gelijkwaardig",
+      "subject": "rek",
+      "title": "Gelijkwaardige breuken en vereenvoudigen",
+      "goal": "Gelijkwaardige breuken maken door teller en noemer met hetzelfde getal te vermenigvuldigen (1/2 = 4/8), en vereenvoudigen door ze door hetzelfde getal te delen (6/8 = 3/4).",
+      "mistakes": ["alleen de teller of alleen de noemer veranderen", "optellen in plaats van vermenigvuldigen (1/2 = 3/4)", "niet ver genoeg vereenvoudigen"]
+    },
+    {
+      "id": "rek.breuk-optellen",
+      "subject": "rek",
+      "title": "Breuken optellen en aftrekken",
+      "goal": "Breuken met dezelfde noemer optellen en aftrekken (alleen de tellers; de noemer blijft), en bij eenvoudige verschillende noemers eerst gelijkmaken (1/2 + 1/4 = 3/4).",
+      "mistakes": ["de noemers ook optellen (2/8 + 3/8 = 5/16)", "verschillende noemers niet eerst gelijkmaken"]
+    },
+    {
+      "id": "en.going-to",
+      "subject": "en",
+      "title": "Plannen met going to",
+      "goal": "Over plannen praten met am/is/are + going to + werkwoord, en het juiste vorm van be kiezen bij elk onderwerp.",
+      "mistakes": ["de vorm van be verkeerd kiezen (she are going to)", "be weglaten (I going to)"]
+    },
+    {
+      "id": "en.will",
+      "subject": "en",
+      "title": "Voorspellingen en beloftes met will",
+      "goal": "Will + kaal werkwoord gebruiken voor voorspellingen en beloftes, en de korte vormen (I'll, he'll) kennen.",
+      "mistakes": ["een -s of -ed na will (she will helps)", "will met een -s (she wills)"]
+    },
+    {
+      "id": "en.not-questions",
+      "subject": "en",
+      "title": "Ontkennen en vragen met will en going to",
+      "goal": "Zinnen met will en going to ontkennend maken (won't, am not going to) en er een vraag van maken door will of am/is/are naar voren te zetten.",
+      "mistakes": ["do/does toevoegen (does he will help?)", "not op de verkeerde plek (I not am)", "de woordvolgorde niet omdraaien bij een vraag"]
+    },
+    {
+      "id": "en.sequence",
+      "subject": "en",
+      "title": "Volgordewoorden",
+      "goal": "Stappen in de goede volgorde beschrijven met first, then, next, after that en finally.",
+      "mistakes": ["finally in het midden gebruiken", "de stappen in een onlogische volgorde zetten"]
+    },
+    {
+      "id": "es.ser",
+      "subject": "es",
+      "title": "ser: soy, eres, es",
+      "goal": "De vormen van ser (zijn) kennen en gebruiken: soy, eres, es, en Soy de ... (ik kom uit ...).",
+      "mistakes": ["soy en es verwisselen", "eres gebruiken voor iemand anders"]
+    },
+    {
+      "id": "es.tener",
+      "subject": "es",
+      "title": "tener: tengo, tienes, tiene",
+      "goal": "De vormen van tener (hebben) kennen, ontkennen met no (No, no tengo perro) en een vraag stellen (¿Tienes un perro?). Leeftijd zeg je met tener (Tengo diez años).",
+      "mistakes": ["tengo en tiene verwisselen", "het tweede no vergeten bij ontkennen"]
+    },
+    {
+      "id": "es.dieren",
+      "subject": "es",
+      "title": "Dieren in het Spaans",
+      "goal": "Huisdieren en bekende dieren in het Spaans kennen, met un of una ervoor.",
+      "mistakes": ["dieren met een gelijkende klank verwisselen"]
+    },
+    {
+      "id": "es.dagen",
+      "subject": "es",
+      "title": "De dagen van de week",
+      "goal": "De dagen van de week in het Spaans kennen (met een kleine letter) en vragen welke dag het is (¿Qué día es hoy?).",
+      "mistakes": ["martes en miércoles verwisselen", "dagen met een hoofdletter schrijven"]
+    },
+    {
+      "id": "es.getallen",
+      "subject": "es",
+      "title": "Tellen tot twintig",
+      "goal": "De getallen tot twintig in het Spaans lezen en schrijven, en eenvoudige sommen zeggen (siete más ocho son quince).",
+      "mistakes": ["once tot quince door elkaar halen", "het patroon dieci + getal niet zien"]
+    },
+    {
+      "id": "es.lezen",
+      "subject": "es",
+      "title": "Een korte Spaanse tekst lezen",
+      "goal": "Een korte Spaanse tekst over iemand begrijpen en vragen erover beantwoorden, en de vragen ¿Cómo te llamas? en ¿Cuántos años tienes? begrijpen.",
+      "mistakes": ["gokken op een woord dat erop lijkt", "hermano en hermana verwisselen"]
+    },
+    {
+      "id": "th.china.begin",
+      "subject": "th",
+      "title": "China: rivieren, de eerste keizer en de Muur",
+      "goal": "Weten dat de eerste Chinese steden langs de Gele Rivier en de Yangtze ontstonden, wie Qin Shi Huang was en wat hij gelijk maakte, waarom de Muur gebouwd werd en wat het leger van klei is.",
+      "mistakes": ["de rivieren van Egypte of Mesopotamië noemen", "denken dat de Muur vanaf de maan te zien is"]
+    },
+    {
+      "id": "th.china.papier",
+      "subject": "th",
+      "title": "China: hoe papier de wereld veranderde",
+      "goal": "Weten waarop men vóór papier schreef, hoe Cai Lun papier maakte (de stappen) en hoe papier volgens een oud verhaal naar het westen reisde.",
+      "mistakes": ["de stappen in de verkeerde volgorde zetten", "een oud verhaal als vaststaand feit brengen"]
+    },
+    {
+      "id": "th.china.zijderoute",
+      "subject": "th",
+      "title": "China: de Zijderoute",
+      "goal": "Uitleggen wat de Zijderoute was, wat er naar het westen en naar het oosten ging, wat er onzichtbaar meereisde en waarom het op een estafette leek.",
+      "mistakes": ["denken dat handelaars de hele weg liepen", "de richtingen van de handel omdraaien"]
+    },
+    {
+      "id": "th.china.uitvindingen",
+      "subject": "th",
+      "title": "China: schrift, kompas en uitvindingen",
+      "goal": "Het verschil tussen Chinese tekens en ons alfabet kennen, een paar tekens herkennen en combineren, uitleggen hoe een kompas werkt en de vier grote uitvindingen noemen.",
+      "mistakes": ["denken dat Chinees letters heeft", "de vier uitvindingen niet compleet hebben"]
+    },
+    {
+      "id": "fil.gulden-regel",
+      "subject": "fil",
+      "title": "De gulden regel",
+      "goal": "De gulden regel van Confucius uitleggen en er kritisch over nadenken: wat als iemand iets anders wil dan jij?",
+      "mistakes": ["de regel verwarren met 'oog om oog'"]
+    },
+    {
+      "id": "ict.scratch",
+      "subject": "ict",
+      "title": "Scratch: variabelen en een timer",
+      "goal": "Weten wat een variabele is, het verschil tussen 'maak' en 'verander' kennen en de blokken voor een timer in de goede volgorde zetten.",
+      "mistakes": ["maak en verander verwisselen", "de timer laten aftellen zonder te wachten"]
+    }
+  ]
+}

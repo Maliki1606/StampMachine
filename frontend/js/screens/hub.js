@@ -70,6 +70,7 @@ function openHub() {
       <div class="mascot right" id="hubBot"></div>
     </header>
     <div class="hub-tip" id="hubTip" aria-live="polite"></div>
+    <div id="hubAi">${aiSection()}</div>
     <div class="wchips" id="hubChips" role="group" aria-label="Kies een wereld"></div>
     <div id="hubWeek"></div>
     <div class="sechead"><h2 class="sec-t">De grote toets</h2><span>alle werelden door elkaar</span></div>

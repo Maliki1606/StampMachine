@@ -1,8 +1,9 @@
 /* ---------- voortgang: opslaan, automatisch wissen, bakjes en levels ----------
-   Alles staat alleen in localStorage van deze browser. Er is geen server. */
+   De voortgang staat in localStorage van deze browser. Op een gekoppeld apparaat heeft elk kind
+   een eigen opslag, en gaan de antwoorden ook naar de server (zie cloud/sync.js). */
 
-/** Niet wijzigen: anders verliezen bestaande spelers hun voortgang. */
-const STORE_KEY = 'stampy-leerplan-v1';
+/** De basis niet wijzigen: anders verliezen bestaande spelers hun voortgang. */
+const STORE_KEY = kidStoreKey('stampy-leerplan-v1');
 /** Na zoveel dagen zonder spelen wordt de voortgang gewist. */
 const KEEP_DAYS = 30;
 const KEEP_MS = KEEP_DAYS * 24 * 60 * 60 * 1000;
@@ -109,16 +110,18 @@ const box = id => (S.m[id] && S.m[id].b) || 0;
 const isWeak = q => !!S.m[q.id] && S.m[q.id].b === 0;
 
 /**
- * Werkt het bakje van een vraag bij.
+ * Werkt het bakje van een vraag bij, en geeft het antwoord door aan de server (als het apparaat gekoppeld is).
  * @param {string} id
  * @param {'right' | 'almost' | 'wrong'} outcome
+ * @param {string} [given]  Wat het kind antwoordde, zodat de AI kan zien welke fout het maakt.
  */
-function recordAnswer(id, outcome) {
+function recordAnswer(id, outcome, given) {
   const stat = S.m[id] || { b: 0, s: 0 };
   stat.s++;
   if (outcome === 'right') stat.b = Math.min(3, stat.b + 1);
   if (outcome === 'wrong') stat.b = 0;
   S.m[id] = stat;
+  if (typeof cloudRecord === 'function') cloudRecord(id, outcome, given);
 }
 
 /**

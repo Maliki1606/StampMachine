@@ -78,11 +78,12 @@ function openProfile() {
         <div><b id="pfSoundLbl">Geluid</b><p>Piepjes bij goede en foute antwoorden.</p></div>
         <button class="pf-switch" type="button" role="switch" id="pfSound" aria-labelledby="pfSoundLbl"><span class="knob" aria-hidden="true"></span><span class="state"></span></button>
       </div>
+      ${cloudProfileRows()}
       <div class="pf-row">
         <div><b>Voortgang wissen</b><p>Begin opnieuw: XP, sterren, levels, draken en je streak gaan weg.</p></div>
         <button class="btn danger" type="button" id="pfReset">Wis mijn voortgang</button>
       </div>
-      <p class="pf-privacy">Je voortgang staat alleen in deze browser, niet op een server. Speel je 30 dagen niet, dan wordt hij vanzelf gewist.</p>
+      <p class="pf-privacy">${esc(privacyNote())}</p>
     </section>`;
 
   // Stampy groot in het midden, met zijn upgrade; de vuur-aura doet het canvas.

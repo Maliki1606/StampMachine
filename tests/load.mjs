@@ -11,6 +11,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'f
 
 /** Scripts in dezelfde volgorde als in index.html, zonder main.js (die start de app). */
 const SCRIPTS = [
+  'js/config.js',
+  'js/cloud/identity.js',
   'js/data/content.js',
   'js/core/utils.js',
   'js/core/content.js',
@@ -35,6 +37,10 @@ const SCRIPTS = [
   'js/screens/profile.js',
   'js/kb/highlight.js',
   'js/kb/kb.js',
+  'js/cloud/sync.js',
+  'js/screens/ai.js',
+  'js/screens/kids.js',
+  'js/screens/ouder.js',
   'js/core/router.js',
 ];
 

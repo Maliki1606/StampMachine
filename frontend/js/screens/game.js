@@ -2,7 +2,7 @@
    In de stijl van het ontwerp: vraag als titel, antwoorden als dikke 3D-tegels, feedback als
    groen/rood paneel en Stampy in de hoek die meeleeft met goed, fout en combo's. */
 
-/** @typedef {'quiz' | 'speed' | 'boss' | 'retry' | 'type'} GameMode */
+/** @typedef {'quiz' | 'speed' | 'boss' | 'retry' | 'type' | 'ai'} GameMode */
 /** @typedef {'right' | 'almost' | 'wrong'} Outcome */
 
 /**
@@ -36,9 +36,13 @@
  * @property {number} end           Speedrun: eindtijd.
  * @property {number} pausedAt      0 = loopt; anders het moment van pauzeren.
  * @property {Option[]} opts
+ * @property {string} [given]     Wat het kind antwoordde (gekozen tegel of getypte tekst).
+ * @property {AiRound} [ai]       Bij AI-oefenstof: welke set (en welke dag van een themaweek).
  */
 
-const MODES = { quiz: 'Quiz', speed: 'Speedrun · 60 s', boss: 'De grote toets', retry: 'Zwakke plekken', type: 'Typen' };
+/** @typedef {{ setId: string, title: string, day?: number, days?: number }} AiRound */
+
+const MODES = { quiz: 'Quiz', speed: 'Speedrun · 60 s', boss: 'De grote toets', retry: 'Zwakke plekken', type: 'Typen', ai: 'Extra oefening' };
 const Q_TIME = 20000;
 const SPEED_TIME = 60000;
 const BOSS_HP = 25;
@@ -52,6 +56,7 @@ const MODE_INTRO = {
   type: 'Typ het antwoord. Een kleine typfout mag.',
   retry: 'Je zwakke plekken. Nu gaan ze erin.',
   boss: 'De grote toets! Drie levens, 25 keer raak.',
+  ai: 'Deze vragen heb ik speciaal voor jou gemaakt. Geen klok!',
 };
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.7-8 11-8 11z" fill="currentColor"/></svg>';
@@ -79,9 +84,9 @@ function poolFor(mode, week) {
 }
 
 /** In de typ-modus is er geen tijdsdruk. @param {GameMode} mode */
-const hasTimer = mode => mode !== 'type';
+const hasTimer = mode => mode !== 'type' && mode !== 'ai';
 /** Foute vragen komen aan het eind van de ronde nog één keer terug. @param {GameMode} mode */
-const requeues = mode => mode === 'quiz' || mode === 'retry' || mode === 'type';
+const requeues = mode => mode === 'quiz' || mode === 'retry' || mode === 'type' || mode === 'ai';
 /** @param {GameMode} mode @param {Question} q */
 const usesSpeedBonus = (mode, q) => (mode === 'quiz' || mode === 'retry' || mode === 'boss') && q.type !== 'sentence';
 
@@ -102,8 +107,9 @@ function cheer(kind, text) {
  * @param {GameMode} mode
  * @param {number} week   0 = alle weken
  * @param {Question[]} [list]  Vaste lijst, bijvoorbeeld je fouten.
+ * @param {AiRound} [ai]        Bij AI-oefenstof.
  */
-function startGame(mode, week, list) {
+function startGame(mode, week, list, ai) {
   const pool = poolFor(mode, week);
   let queue;
   if (list) queue = list;
@@ -115,10 +121,10 @@ function startGame(mode, week, list) {
     mode, week, queue, idx: 0, firstLen: queue.length,
     score: 0, streak: 0, best: 0, correct: 0, almost: 0, answered: 0,
     mistakes: [], requeued: new Set(), hearts: 3, hp: BOSS_HP,
-    locked: false, revealed: false, qStart: 0, end: 0, pausedAt: 0, opts: [],
+    locked: false, revealed: false, qStart: 0, end: 0, pausedAt: 0, opts: [], ai,
   };
 
-  $('#modeTag').textContent = MODES[mode] + (week ? ' · Wereld ' + week : mode === 'retry' ? '' : ' · alle werelden');
+  $('#modeTag').textContent = ai ? ai.title : MODES[mode] + (week ? ' · Wereld ' + week : mode === 'retry' ? '' : ' · alle werelden');
   $('#hearts').hidden = mode !== 'boss';
   $('#bossbar').hidden = mode !== 'boss';
   $('#timer').hidden = !hasTimer(mode);
@@ -204,7 +210,7 @@ function renderQuestion() {
   const isRetry = G.requeued.has(q.id) && G.idx >= G.firstLen;
   const counter = G.mode === 'quiz' || G.mode === 'retry' || G.mode === 'type'
     ? `<span class="q-count">${G.idx + 1} / ${G.queue.length}</span>` : '';
-  let h = `<div class="q-meta"><span class="wchip">Wereld ${q.week}</span>${isRetry ? '<span class="wchip retry">Herkansing</span>' : ''}<span class="qtype">${Q_LABEL[q.type] || ''}</span>${counter}</div>`;
+  let h = `<div class="q-meta">${/** @type {any} */ (q).ai ? AI_BADGE : `<span class="wchip">Wereld ${q.week}</span>`}${isRetry ? '<span class="wchip retry">Herkansing</span>' : ''}<span class="qtype">${Q_LABEL[q.type] || ''}</span>${counter}</div>`;
   h += `<h2 class="qtitle" id="qTitle" tabindex="-1">${fmt(q.question)}</h2>`;
   if (q.code) h += `<pre class="code">${typeof playCode === 'function' ? playCode(q.code) : esc(q.code)}</pre>`;
   h += answerArea(q);
@@ -293,6 +299,7 @@ function pick(i) {
     else if (j === i) b.classList.add('no');
     else b.classList.add('dim');
   });
+  G.given = chosen.text;
   answer(chosen.ok ? 'right' : 'wrong', { chosen: chosen.index });
 }
 
@@ -330,6 +337,7 @@ function checkTyped() {
   const q = G.queue[G.idx];
   const input = /** @type {HTMLInputElement} */ ($('#typeIn'));
   const result = matchTyped(q, input.value);
+  G.given = input.value;
   input.classList.add(result.ok ? 'ok' : 'no');
   answer(result.ok ? 'right' : 'wrong', { spelling: result.spelling });
 }
@@ -400,7 +408,8 @@ function answer(outcome, info = {}) {
   if (field && q.type !== 'sentence' && !field.classList.contains('ok')) field.classList.add('no');
   disableTyping();
 
-  recordAnswer(q.id, outcome);
+  recordAnswer(q.id, outcome, G.given);
+  G.given = undefined;
   markPlayed();
   G.answered++;
 
@@ -604,7 +613,8 @@ function finish() {
   const won = g.mode === 'boss' && g.hp <= 0;
   const xp = Math.round(g.score / 10) + (won ? 500 : 0);
   S.xp += xp;
-  const key = { quiz: 'q' + g.week, speed: 's' + g.week, boss: 'boss', type: 't' + g.week, retry: null }[g.mode];
+  const key = { quiz: 'q' + g.week, speed: 's' + g.week, boss: 'boss', type: 't' + g.week, retry: null, ai: null }[g.mode];
+  if (g.ai && typeof aiRoundDone === 'function') aiRoundDone(g.ai);
   const record = !!key && g.score > (S.best[key] || 0);
   if (record) S.best[key] = g.score;
   if (won) S.best.bossWins = (S.best.bossWins || 0) + 1;
@@ -635,8 +645,9 @@ function finish() {
     : '';
 
   /** @type {ResultButton[]} */
-  const buttons = [{ label: 'Nog een ronde', primary: true, onClick: () => startGame(g.mode === 'retry' ? 'quiz' : g.mode, g.week) }];
-  if (misses.length) buttons.push({ label: 'Alleen mijn fouten', onClick: () => startGame('retry', g.week, shuffle(misses)) });
+  const again = g.ai ? () => startGame('ai', 0, shuffle(g.queue.slice(0, g.firstLen)), g.ai) : () => startGame(g.mode === 'retry' ? 'quiz' : g.mode, g.week);
+  const buttons = [{ label: 'Nog een ronde', primary: true, onClick: again }];
+  if (misses.length) buttons.push({ label: 'Alleen mijn fouten', onClick: () => startGame(g.ai ? 'ai' : 'retry', g.week, shuffle(misses), g.ai) });
   buttons.push({ label: 'Naar overzicht', onClick: goHome });
 
   const goodRound = won || (g.mode !== 'boss' && g.mode !== 'speed' && acc >= 80) || (g.mode === 'speed' && g.correct >= 15);

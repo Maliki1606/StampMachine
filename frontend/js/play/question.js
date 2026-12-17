@@ -20,15 +20,15 @@ const PLAY_TYPE_LABEL = {
   type: 'Typ het antwoord',
   sentence: 'Leg het uit in je eigen woorden',
   fill: 'Vul het gat in',
-  parsons: 'Puzzel de code',
+  parsons: 'Zet op volgorde',
   card: 'Weet je dit nog?',
 };
 
-/** Code licht kleuren met de kleuring van de kennisbank (veilig: alles wordt ge-escaped). @param {string} code */
-const playCode = code => (typeof highlightCode === 'function' ? highlightCode(code, 'python') : esc(code));
+/** Tekst van een puzzel, veilig ge-escaped (de leerstof is geen code, dus geen kleuring). @param {string} code */
+const playCode = code => esc(code);
 
-/** Antwoorden bij gaten invullen: spaties en aanhalingstekens tellen niet. @param {string} s */
-const fillNorm = s => String(s).trim().replace(/^['"`]|['"`]$/g, '').replace(/\s+/g, '');
+/** Antwoorden bij gaten invullen: hoofdletters, spaties en aanhalingstekens tellen niet. @param {string} s */
+const fillNorm = s => String(s).trim().toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/^['"`]|['"`]$/g, '').replace(/\s+/g, '');
 
 /** De vraag die nu op het scherm staat, voor het toetsenbord. */
 let PQ = null;
@@ -54,8 +54,12 @@ function renderPlayItem(box, item, opts) {
       : [{ text: 'Waar', ok: q.answer === true, index: -1 }, { text: 'Niet waar', ok: q.answer === false, index: -1 }];
     state.order = opts2;
     // Lange antwoorden (zinnen of code) onder elkaar, korte naast elkaar als dikke tegels.
-    const long = opts2.some(o => o.text.length > 18);
-    const cols = long ? 1 : opts2.length === 4 ? 2 : opts2.length;
+    // Op een telefoon past in een derde van de breedte zo'n 4 letters en in de helft zo'n 9 (dikke letter van 26px),
+    // dus woorden als 'Zaterdag' gaan onder elkaar in plaats van midden in het woord af te breken.
+    const maxLen = Math.max(...opts2.map(o => o.text.replace(/`/g, '').length));
+    const wide = opts2.length === 4 ? 2 : opts2.length;
+    const long = maxLen > 18 || (wide >= 3 && maxLen > 4) || (wide === 2 && maxLen > 9);
+    const cols = long ? 1 : wide;
     h += `<div class="tiles${long ? ' long' : ''}" style="--cols:${cols}">${opts2.map((o, k) => {
       const mono = /`/.test(o.text) || /^[\[\]{}()'"0-9.\-]/.test(o.text);
       return `<button class="tile${mono ? ' mono' : ''}" type="button" data-k="${k}"><span class="tkey" aria-hidden="true">${k + 1}</span><span>${fmt(o.text)}</span></button>`;
@@ -71,8 +75,8 @@ function renderPlayItem(box, item, opts) {
     state.pool = shuffle(q.lines.map((l, k) => ({ l, k })));
     if (state.pool.every((x, k) => x.k === k)) state.pool.reverse();
     state.picked = [];
-    h += `<div class="parsons"><span class="plabel">Jouw code</span><div class="pzone" id="pqAnsZone" aria-live="polite"></div>
-      <span class="plabel">Tik op een regel om hem toe te voegen</span><div class="parsons" id="pqPool"></div></div>
+    h += `<div class="parsons"><span class="plabel">Jouw volgorde</span><div class="pzone" id="pqAnsZone" aria-live="polite"></div>
+      <span class="plabel">Tik op een stukje om het toe te voegen</span><div class="parsons" id="pqPool"></div></div>
       <button class="cta" type="button" id="pqCheck" disabled>Controleer</button>`;
   } else if (q.type === 'card') {
     h += `<div class="pcard" id="pqCard"><div class="pcard-back" id="pqBack" hidden>${fmt(q.back)}</div></div>
@@ -235,7 +239,7 @@ function showSheet({ item, result, nextLabel = 'Verder', title, onNext }) {
   if (!ok && q.type === 'choice' && q.why_wrong && result.chosen > 0 && q.why_wrong[result.chosen - 1]) {
     h += `<p class="simple"><b>Waarom niet</b>${fmt(q.why_wrong[result.chosen - 1])}</p>`;
   }
-  if (q.explanation) h += `<details class="sheet-more"><summary>Technische uitleg</summary><p>${fmt(q.explanation)}</p></details>`;
+  if (q.explanation) h += `<details class="sheet-more"><summary>Meer uitleg</summary><p>${fmt(q.explanation)}</p></details>`;
   if (q.section) h += `<a class="sheet-les" href="#/kennis/${esc(q.section)}" target="_blank" rel="noopener">Lees de les hierover (${esc(q.section)})<span class="sr-only">, opent in een nieuw tabblad</span></a>`;
   h += `<button class="cta" type="button" id="sheetNext">${esc(nextLabel)}</button>`;
   sheet.innerHTML = h;

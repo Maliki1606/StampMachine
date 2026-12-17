@@ -46,7 +46,6 @@
 .btn.danger.primary { background: linear-gradient(180deg, var(--no-1), var(--no-2)); box-shadow: 0 4px 0 var(--no-sh); }
 @media (hover: none) and (pointer: coarse) { .btn { min-height: 44px; } }
 /* De kennisbank geeft zijn Run-knop een eigen kleur via --hue. */
-.cb-run-bar .btn.primary { background: var(--hue); }
 
 .chip {
   display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
@@ -171,7 +170,7 @@ a.wk-map:hover { background: color-mix(in srgb, var(--wc) 14%, transparent); }
 .mode-rec svg { width: 14px; height: 14px; flex: none; }
 .mode-rec span:only-child { color: var(--muted); }
 
-/* Zwakke plekken en de extra's (speeltuin, zoeken) als brede rijen. */
+/* Zwakke plekken en de extra's (opzoeken, zoeken) als brede rijen. */
 .weak, .hub-tool {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px;
   border-radius: 20px; background: var(--glass2); border: 1px solid var(--stroke); box-shadow: 0 5px 0 var(--tile-d);

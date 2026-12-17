@@ -19,8 +19,8 @@ const esc = s => String(s)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-/** Zoals esc, maar zet `backticks` om naar <code>. @param {unknown} s */
-const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+/** Zoals esc, maar zet `backticks` om naar <code> en **sterretjes** naar vet. @param {unknown} s */
+const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 /** Een willekeurig element uit een lijst. @template T @param {T[]} list @returns {T} */
 const randomOf = list => list[Math.floor(Math.random() * list.length)];
@@ -104,10 +104,10 @@ function editDistance(a, b) {
   return prev[b.length];
 }
 
-/** @typedef {'home' | 'map' | 'level' | 'boss' | 'oefenen' | 'profiel' | 'speeltuin' | 'play' | 'cards' | 'result' | 'search' | 'kb'} ScreenId */
+/** @typedef {'home' | 'map' | 'level' | 'boss' | 'oefenen' | 'profiel' | 'play' | 'cards' | 'result' | 'search' | 'kb'} ScreenId */
 
 /** Alle schermen van de app; elk is een <section> met dat id. */
-const SCREENS = ['home', 'map', 'level', 'boss', 'oefenen', 'profiel', 'speeltuin', 'play', 'cards', 'result', 'search', 'kb'];
+const SCREENS = ['home', 'map', 'level', 'boss', 'oefenen', 'profiel', 'play', 'cards', 'result', 'search', 'kb'];
 
 /** Toont één scherm en verbergt de rest. @param {ScreenId} id */
 function showScreen(id) {

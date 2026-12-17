@@ -75,7 +75,7 @@ const MAPV = {
 
 /** Korte naam van een les: het stuk voor de dubbele punt. @param {string} title */
 const shortTitle = title => String(title).split(/:\s/)[0];
-/** Korte naam van een wereld, bijvoorbeeld "Python basis". @param {number} week */
+/** Korte naam van een wereld, bijvoorbeeld "Het oude China". @param {number} week */
 const worldName = week => String((weekOf(week) || { title: '' }).title).split(/ & |: /)[0];
 /** Naam en titel van de draak (DRAGONS van werkstroom DRAAK, als die er is). @param {number} week */
 function dragonInfo(week) {
@@ -425,12 +425,6 @@ function islFlowers(x, y, colors = ['#FF5C86', '#FFC93D', '#fff']) {
   return [[-10, -2], [6, -5], [12, 3], [-2, 5]].map(([dx, dy], i) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="2.4" fill="${colors[i % colors.length]}"/><circle cx="${cx + dx}" cy="${cy + dy}" r=".9" fill="#8A5A00"/>`).join('');
 }
 
-/** Terminal met een prompt (uit het ontwerp). */
-function islTerminal(x, y) {
-  const [cx, cy] = mapAt(x, y);
-  return `<path d="M${cx - 14} ${cy - 2} L${cx} ${cy + 6} L${cx + 14} ${cy - 2} L${cx} ${cy - 10}Z" fill="#2A2A55"/><path d="M${cx - 12} ${cy - 26} L${cx + 10} ${cy - 34} L${cx + 10} ${cy - 14} L${cx - 12} ${cy - 6}Z" fill="#1A1A3A" stroke="#8A6BFF" stroke-width="2"/><text x="${cx - 6}" y="${cy - 15}" font-family="JetBrains Mono, monospace" font-size="9" fill="#7EE7A8" transform="translate(${cx} ${cy}) skewY(-20) translate(${-cx} ${-cy})">&gt;_</text>`;
-}
-
 /** Een pakket (doos met tape). */
 function islPackage(cx, cy, a = 9, h = 12) {
   return islBox(cx, cy, a, h, '#E2B178', '#C08A4E', '#A4723C') + `<path d="M${cx - a / 2} ${cy - h - a * 17 / 60} L${cx + a / 2} ${cy - h + a * 17 / 60}" stroke="#F7E3B5" stroke-width="2.5"/>`;
@@ -552,7 +546,7 @@ function islRocks(x, y, c = ['#8A90B0', '#6A708E', '#565B78']) {
   return islBox(cx - 6, cy + 2, 6, 6, c[0], c[1], c[2]) + islBox(cx + 6, cy - 1, 4, 4, c[0], c[1], c[2]);
 }
 
-/** Houten bordje met een stukje code. */
+/** Houten bordje met een kort woord. */
 function islSign(x, y, text) {
   const [cx, cy] = mapAt(x, y);
   return `<rect x="${cx - 1.5}" y="${cy - 20}" width="3" height="20" fill="#7A4E2E"/><path d="M${cx - 15} ${cy - 30} L${cx + 15} ${cy - 36} L${cx + 15} ${cy - 22} L${cx - 15} ${cy - 16}Z" fill="#C89A5E" stroke="#7A4E2E" stroke-width="1.5"/>
@@ -570,8 +564,8 @@ function islSnowman(x, y) {
 /* Decor per wereld; vakjes zijn gekozen zodat niets het pad of de sterren bedekt. Van achter naar voor. */
 
 function decorMeadow() {
-  return islTree(4, 0, 1.1) + islTree(0, 3, .95) + islTree(5, 0, .8) + islTree(0, 4, .85) + islTerminal(4, 2) + islTree(5, 1, .75)
-    + islTree(1, 5, .8) + islFlowers(4, 4) + islSign(5, 5, 'print()') + islFlowers(6, 5) + islFlowers(2, 6, ['#fff', '#FFC93D']) + islTree(1, 6, .7) + islFlowers(6, 6, ['#B58CFF', '#fff']);
+  return islTree(4, 0, 1.1) + islTree(0, 3, .95) + islTree(5, 0, .8) + islTree(0, 4, .85) + islBooks(4, 2) + islTree(5, 1, .75)
+    + islTree(1, 5, .8) + islFlowers(4, 4) + islSign(5, 5, '3/4') + islFlowers(6, 5) + islFlowers(2, 6, ['#fff', '#FFC93D']) + islTree(1, 6, .7) + islFlowers(6, 6, ['#B58CFF', '#fff']);
 }
 
 function decorForest() {
@@ -589,7 +583,7 @@ function decorIce() {
 function decorDesert() {
   const [rx, ry] = mapAt(4, 2);
   return islTower(4, 0, ['#C6CCE0', '#8A93B8', '#6A7396'], 1.1) + islCactus(0, 3) + islTower(5, 0, ['#C6CCE0', '#8A93B8', '#6A7396'], .7) + islCactus(0, 4, .8)
-    + islBox(rx, ry, 11, 10, '#FF7A7A', '#D8323F', '#B0222F') + islBox(rx, ry - 12, 8, 9, '#FF9A9A', '#E04450', '#B82A38') + islDish(5, 1) + islPalm(1, 5) + islCactus(4, 4, .6) + islSign(5, 5, 'GET /') + islPalm(1, 6) + islRocks(6, 5, ['#E8C88A', '#C49A5A', '#A8804A']);
+    + islBox(rx, ry, 11, 10, '#FF7A7A', '#D8323F', '#B0222F') + islBox(rx, ry - 12, 8, 9, '#FF9A9A', '#E04450', '#B82A38') + islDish(5, 1) + islPalm(1, 5) + islCactus(4, 4, .6) + islSign(5, 5, '→') + islPalm(1, 6) + islRocks(6, 5, ['#E8C88A', '#C49A5A', '#A8804A']);
 }
 
 function decorVolcano() {

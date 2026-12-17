@@ -29,7 +29,7 @@ function startCards(week, list) {
   const unknown = deck.filter(c => !S.fc[c.id]);
   const known = deck.filter(c => S.fc[c.id]);
   F = { week, list: shuffle(unknown).concat(shuffle(known)), total: deck.length, done: 0, rated: 0, flipped: false };
-  $('#fcTag').textContent = 'Flashcards · ' + (week ? 'Week ' + week : 'alle weken');
+  $('#fcTag').textContent = 'Flashcards · ' + (week ? 'Wereld ' + week : 'alle werelden');
   showScreen('cards');
   if (!cardsBot && typeof mountBot === 'function') cardsBot = mountBot($('#fcBot'));
   if (cardsBot) {
@@ -48,7 +48,7 @@ function renderCard() {
   showFace(false);
   $('#fcFoot').hidden = true;
   $('#fcWrap').style.setProperty('--wc', hue(c.week));
-  $('#fcChip').textContent = 'Week ' + c.week + (S.fc[c.id] ? ' · kende je al' : '');
+  $('#fcChip').textContent = 'Wereld ' + c.week + (S.fc[c.id] ? ' · kende je al' : '');
   $('#fcFront').innerHTML = fmt(c.front);
   $('#fcBack').innerHTML = fmt(c.back);
   $('#fcJip').hidden = !c.simple;
@@ -113,7 +113,7 @@ function finishCards() {
       { value: xp, label: 'XP verdiend', prefix: '+', tone: 'gold' },
     ],
     buttons: [
-      { label: f.week ? 'Nu de quiz van week ' + f.week : 'Nu de eindbaas', primary: true, onClick: () => startGame(f.week ? 'quiz' : 'boss', f.week) },
+      { label: f.week ? 'Nu de quiz van wereld ' + f.week : 'Nu de grote toets', primary: true, onClick: () => startGame(f.week ? 'quiz' : 'boss', f.week) },
       { label: 'Kaarten opnieuw', onClick: () => startCards(f.week) },
       { label: 'Naar overzicht', onClick: goHome },
     ],

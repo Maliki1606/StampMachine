@@ -151,3 +151,8 @@ vite.config.ts.timestamp-*
 # lokale previews
 _live/
 _preview/
+
+# Werkboeken en posters van het leerplan: persoonlijk, nooit in deze openbare repo
+*.docx
+*.doc
+*.pdf

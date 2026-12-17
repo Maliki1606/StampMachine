@@ -51,9 +51,9 @@ const BOT_LINES = {
   encourage: ['Lees de uitleg even, dan zit hij er zo in.', 'Fout is goed: nu onthoud je hem beter.'],
   worried: ['Je streak staat op het spel. Eén rondje?', 'Nog niet geoefend vandaag… vijf minuutjes?'],
   sleep: ['Zzz… begin een streak om me wakker te maken.'],
-  alarm: ['Productie ligt eruit! Pak de pager!'],
+  alarm: ['De grote toets begint! Ben je er klaar voor?'],
   power: ['Hnnngh… bijna…', 'Kracht verzamelen…'],
-  poke: ['Hé, dat kietelt! Nog een rondje?', 'Boop! Ik ben er klaar voor.', 'Python? Ik spreek het vloeiend.'],
+  poke: ['Hé, dat kietelt! Nog een rondje?', 'Boop! Ik ben er klaar voor.', '¡Hola! Ik spreek al een beetje Spaans.'],
 };
 
 /** De romp van Stampy; het gezicht komt in <g class="face">. */

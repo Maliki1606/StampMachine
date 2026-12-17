@@ -3,7 +3,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { loadApp } from './load.mjs';
@@ -11,26 +11,28 @@ import { loadApp } from './load.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
 
-const lessons = [1, 2, 3, 4, 5, 6].map(w => read(`frontend/data/kb/lessons/w${w}.json`));
+/** Weeknummers uit de bestanden zelf (w1.json, w2.json …), zodat een nieuwe wereld vanzelf meetelt. */
+const weekFiles = dir => readdirSync(path.join(ROOT, dir)).filter(f => /^w\d+\.json$/.test(f)).map(f => Number(f.slice(1, -5))).sort((a, b) => a - b);
+const lessons = weekFiles('frontend/data/kb/lessons').map(w => read(`frontend/data/kb/lessons/w${w}.json`));
 const sections = lessons.flatMap(l => l.sections.map(s => ({ ...s, week: l.week })));
 const sectionIds = new Set(sections.map(s => s.id));
 const glossary = read('frontend/data/kb/glossary.json');
 const reference = read('frontend/data/kb/reference.json');
-const content = [1, 2, 3, 4, 5, 6].map(w => read(`content/w${w}.json`));
+const content = weekFiles('content').map(w => read(`content/w${w}.json`));
 
-const BLOCK_TYPES = new Set(['h', 'p', 'code', 'table', 'list', 'note']);
-const LANGS = new Set(['python', 'bash', 'sql', 'json', 'yaml', 'toml', 'dockerfile', 'ini', 'text', 'http']);
+const BLOCK_TYPES = new Set(['h', 'p', 'code', 'table', 'list', 'note', 'img']);
+const LANGS = new Set(['scratch', 'text']);
 const evenTicks = s => ((s || '').match(/`/g) || []).length % 2 === 0;
 
 const app = loadApp();
 
 describe('lessen', () => {
-  test('elke week heeft de secties uit het workbook, in volgorde', () => {
+  test('elke wereld heeft vijf dagen, maandag tot en met vrijdag, in volgorde', () => {
+    assert.deepEqual(lessons.map(l => l.week), content.map(w => w.week));
     for (const l of lessons) {
-      const ids = l.sections.map(s => s.id);
-      const expected = l.week === 6 ? ['6.1', '6.2', '6.3', '6.4', '6.5'] : [1, 2, 3, 4, 5].map(n => `${l.week}.${n}`).concat(`${l.week}.A`);
-      assert.deepEqual(ids, expected, `week ${l.week}`);
-      assert.ok(l.title, `week ${l.week}: titel`);
+      assert.deepEqual(l.sections.map(s => s.id), [1, 2, 3, 4, 5].map(n => `${l.week}.${n}`), `wereld ${l.week}`);
+      assert.deepEqual(l.sections.map(s => s.title.split(' ')[0]), ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'], `wereld ${l.week}`);
+      assert.ok(l.title, `wereld ${l.week}: titel`);
     }
   });
 
@@ -43,11 +45,8 @@ describe('lessen', () => {
     }
   });
 
-  test('eindopdrachten hebben een inleverlijst', () => {
-    for (const s of sections.filter(s => s.kind === 'assessment')) {
-      assert.ok(s.checklist && s.checklist.length >= 5, `${s.id}: checklist`);
-    }
-    assert.equal(sections.filter(s => s.kind === 'assessment').length, 6);
+  test('elke dag heeft een afvinklijst voor wat op papier of thuis gebeurt', () => {
+    for (const s of sections) assert.ok(s.checklist && s.checklist.length >= 3, `${s.id}: checklist`);
   });
 
   test('blokken hebben een bekend type en geldige velden', () => {
@@ -58,7 +57,7 @@ describe('lessen', () => {
         if (b.type === 'code') {
           assert.ok(LANGS.has(b.lang), `${where}: taal ${b.lang}`);
           assert.ok(b.code && b.code.trim(), `${where}: lege code`);
-          if (b.run) assert.equal(b.lang, 'python', `${where}: alleen Python kan draaien`);
+          assert.ok(!b.run, `${where}: er is geen Python meer om code uit te voeren`);
         }
         if (b.type === 'table') {
           assert.ok(b.head.length >= 2, `${where}: kop`);
@@ -66,6 +65,11 @@ describe('lessen', () => {
         }
         if (b.type === 'list') assert.ok(b.items.length, `${where}: lege lijst`);
         if (b.type === 'note') assert.ok(['tip', 'info', 'warn'].includes(b.tone), `${where}: tone ${b.tone}`);
+        if (b.type === 'img') {
+          assert.match(b.src, /^data\/kb\/img\/[\w/.-]+\.(png|jpe?g|webp|svg)$/, `${where}: pad ${b.src}`);
+          assert.ok(existsSync(path.join(ROOT, 'frontend', b.src)), `${where}: ${b.src} bestaat niet`);
+          assert.ok(b.alt && b.alt.trim().length > 15, `${where}: alt-tekst`);
+        }
       }
     }
   });
@@ -89,15 +93,17 @@ describe('lessen', () => {
     }
   });
 
-  test('geen echte API-keys of secrets in codevoorbeelden', () => {
-    const secret = /(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY)/;
-    for (const s of sections) for (const b of s.blocks) if (b.code) assert.doesNotMatch(b.code, secret, s.id);
+  test('een plaatje in de kennisbank kan alleen uit data/kb/img komen', () => {
+    assert.match(app.run(`imgHtml({ type: 'img', src: 'data/kb/img/w1/breuk.png', alt: 'a "b"' })`), /<img src="data\/kb\/img\/w1\/breuk.png" alt="a &quot;b&quot;"/);
+    for (const src of ['https://example.com/x.png', 'data/kb/img/../../x.png', 'javascript:alert(1)', 'data/kb/img/x.png" onerror="alert(1)']) {
+      assert.equal(app.run(`imgHtml({ type: 'img', src: ${JSON.stringify(src)}, alt: 'x' })`), '', src);
+    }
   });
 });
 
 describe('begrippen en naslag', () => {
-  test('minstens 120 unieke begrippen, elk met uitleg en een bestaande les', () => {
-    assert.ok(glossary.length >= 120, `${glossary.length} begrippen`);
+  test('minstens 40 unieke begrippen, elk met uitleg en een bestaande les', () => {
+    assert.ok(glossary.length >= 40, `${glossary.length} begrippen`);
     const seen = new Set();
     for (const t of glossary) {
       const key = t.term.toLowerCase();
@@ -120,7 +126,7 @@ describe('begrippen en naslag', () => {
         for (const c of t.rows.flat()) assert.ok(evenTicks(c), `${t.id}: backticks in "${c}"`);
       }
     }
-    assert.ok(ids.size >= 35, `${ids.size} tabellen`);
+    assert.ok(ids.size >= 15, `${ids.size} tabellen`);
   });
 
   test('elke vraag en flashcard verwijst naar een les die bestaat', () => {
@@ -186,5 +192,34 @@ describe('kennisbank: routes en tekst', () => {
     assert.equal(app.run('firstLetter(".dockerignore")'), 'D');
     assert.equal(app.run('firstLetter("__init__")'), 'I');
     assert.equal(app.run('firstLetter("200 OK")'), '#');
+  });
+});
+
+describe('privacy: de site is openbaar', () => {
+  // De leerstof komt uit een persoonlijk leerplan. Op de openbare site staat alleen de leerstof:
+  // geen namen, leeftijd, familie, herkomst of het Koranplan. Zie README, "Privacy".
+  const FORBIDDEN = /moricire|maliki|fofana|\bmori\b|belgi|bélgica|holanda|koran|qur.?an|soera|surah|ayah|ayat|murāja|nueve años|negen jaar oud/i;
+  const files = [
+    ...weekFiles('content').map(w => `content/w${w}.json`),
+    ...weekFiles('frontend/data/kb/lessons').map(w => `frontend/data/kb/lessons/w${w}.json`),
+    'frontend/data/kb/glossary.json', 'frontend/data/kb/reference.json', 'frontend/index.html', 'README.md',
+  ];
+  /** Alle bestanden onder een map waarvan de naam bij het patroon past. */
+  const walk = (dir, re = /\.(js|css|html|json)$/) => readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .flatMap(e => e.isDirectory() ? walk(`${dir}/${e.name}`, re) : re.test(e.name) ? [`${dir}/${e.name}`] : []);
+
+  test('geen persoonlijke gegevens in de inhoud of de code', () => {
+    const hits = [];
+    for (const f of new Set([...files, ...walk('frontend')])) {
+      const text = readFileSync(path.join(ROOT, f), 'utf8');
+      const m = text.match(FORBIDDEN);
+      if (m) hits.push(`${f}: "${m[0]}"`);
+    }
+    assert.deepEqual(hits, []);
+  });
+
+  test('geen Word- of PDF-bestanden van het werkboek in de site', () => {
+    const docs = walk('frontend', /\.(docx?|pdf)$/i);
+    assert.deepEqual(docs, []);
   });
 });

@@ -401,7 +401,7 @@ function bossWon() {
   const last = B.week >= WEEKS.length;
   const nextWeek = weekOf(B.week + 1);
   const news = last
-    ? 'Alle zes draken zijn verslagen. Het hele eiland is bevrijd: je bent klaar voor productie!'
+    ? 'Alle draken zijn verslagen. Het hele eiland is bevrijd: knap werk!'
     : first ? `Wereld ${B.week + 1} is open: ${nextWeek.title}.` : `Je versloeg de ${d.name} opnieuw. Wereld ${B.week + 1} wacht op je: ${nextWeek.title}.`;
   $('#bossPanel').innerHTML = `<div class="boss-end">
       <span class="badge win">Draak verslagen</span>

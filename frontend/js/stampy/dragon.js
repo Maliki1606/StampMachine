@@ -33,94 +33,94 @@
  * @property {string} color      Hoofdkleur (hex), voor wie de draak buiten de SVG wil tonen.
  * @property {string} trait      Het kenmerk in gewone taal.
  * @property {DragonColors} colors
- * @property {string[]} glyphs   Code-flarden die in de arena zweven.
+ * @property {string[]} glyphs   Tekentjes die in de arena zweven.
  * @property {Object<string, string[]>} lines  Zinnetjes per moment.
  */
 
 /** @type {Dragon[]} */
 const DRAGONS = [
   {
-    week: 1, name: 'Syntaxdraak', title: 'Bewaker van Python basis',
-    color: '#5B76F2', trait: 'Accolades als hoorns en >>> op zijn buik',
-    colors: { body: '#5B76F2', dark: '#3A50C8', belly: '#FFE6A8', wing: '#A9B8FF', wingDark: '#7F91EA', horn: '#FFC93D', accent: '#FFC93D' },
-    glyphs: ['print()', 'def', 'if x:'],
+    week: 1, name: 'Zijdedraak', title: 'Bewaker van het oude China',
+    color: '#D9433B', trait: 'Een gouden 龍 (draak) op zijn buik',
+    colors: { body: '#D9433B', dark: '#A82A24', belly: '#FFE6A8', wing: '#FF9F80', wingDark: '#E9765E', horn: '#FFC93D', accent: '#FFC93D' },
+    glyphs: ['3/4', '¡Hola!', '龍'],
     lines: {
-      intro: ['Wie komt mijn eiland op zonder dubbele punt?', 'SyntaxError! Jij komt er niet langs.', 'Ik eet vergeten haakjes als ontbijt.'],
-      hit: ['Au! Geldige Python doet pijn.', 'Hé, die inspringing klopte!', 'Nee, niet nog een nette functie!'],
-      miss: ['Ha! IndentationError voor jou.', 'Haakje vergeten? Vuur!', 'NameError! Wie ben jij ook alweer?'],
-      low: ['Mijn accolades trillen...', 'Dit is niet... syntactisch correct...'],
-      win: ['Kom terug als je je dubbele punten kent.'],
-      lose: ['Oké, oké. Je spreekt Python.'],
+      intro: ['Wie wil er over mijn Zijderoute? Eerst mijn vragen!', 'Ik bewaak het geheim van het papier.', 'Ik ben ouder dan de Muur. Nou ja, bijna.'],
+      hit: ['Au! Dat wist je goed.', 'Hé, jij kent je breuken!', 'Nee, niet nog een goed antwoord!'],
+      miss: ['Ha! Dat was mis.', 'Gebouwt met een t? Vuur!', 'Fout! Ik neem een hap uit je pizza.'],
+      low: ['Mijn zijde... raakt op...', 'Ik word... een papieren draakje...'],
+      win: ["Kom terug als je 't kofschip kent."],
+      lose: ['Oké, oké. Je mag over de Zijderoute.'],
     },
   },
   {
-    week: 2, name: 'Bugdraak', title: "Bewaker van echte programma's",
-    color: '#8C57E3', trait: 'Een bug-antenne en stippen als een kever',
+    week: 2, name: 'Sterrendraak', title: 'Bewaker van wereld 2',
+    color: '#8C57E3', trait: 'Stippen als sterren op zijn rug',
     colors: { body: '#8C57E3', dark: '#6538B8', belly: '#DDF7AE', wing: '#CDB0FF', wingDark: '#A786EC', horn: '#7FE05A', accent: '#7FE05A' },
-    glyphs: ['pytest', 'try:', 'pip install'],
+    glyphs: ['★', '0,5', 'can'],
     lines: {
-      intro: ['Ik zit in elke regel die je niet test.', 'Zonder pytest vind je mij nooit.', 'Works on my machine. Niet op de jouwe.'],
-      hit: ['Nee! Een test die slaagt!', 'Wie heeft die except geschreven?', 'Au, een type hint!'],
-      miss: ['Traceback! Lees hem maar eens.', 'Ik verstop me in je venv.', 'KeyError! Hihi.'],
-      low: ['Ik word... gerefactord...', 'Mijn antennes... vangen niks meer...'],
-      win: ['Ik blijf gewoon in productie zitten.'],
-      lose: ['Gefixt. En nog met een test erbij ook.'],
+      intro: ['Nieuwe wereld, nieuwe vragen. Ben je er klaar voor?', 'Ik heb het hele werkboek gelezen. Jij ook?', 'Eerst mijn vragen, dan mag je verder.'],
+      hit: ['Au! Die wist je.', 'Hé, goed geleerd!', 'Nee, niet nog een goed antwoord!'],
+      miss: ['Ha! Dat was mis.', 'Fout! Vuur!', 'Lees de les nog maar eens.'],
+      low: ['Ik word... moe...', 'Nog één vraag en ik val om...'],
+      win: ['Kom terug als je beter geoefend hebt.'],
+      lose: ['Oké, oké. Je mag erlangs.'],
     },
   },
   {
-    week: 3, name: 'Querydraak', title: 'Bewaker van de databases',
-    color: '#2E8BEA', trait: 'Database-schubben op zijn rug',
+    week: 3, name: 'Golfdraak', title: 'Bewaker van wereld 3',
+    color: '#2E8BEA', trait: 'Ronde schubben op zijn rug',
     colors: { body: '#2E8BEA', dark: '#1A62BD', belly: '#C4F1FF', wing: '#95CDFF', wingDark: '#6AAEF0', horn: '#F2F6FF', accent: '#FFC93D' },
-    glyphs: ['SELECT *', 'JOIN', 'id PK'],
+    glyphs: ['≈', '1/2', 'hola'],
     lines: {
-      intro: ['SELECT moed FROM jou. Nul rijen.', 'Mijn schubben zijn genormaliseerd.', 'Jouw query loopt vast op mij.'],
-      hit: ['Au! Een index op mijn zwakke plek.', 'Die JOIN kwam aan.', 'Een foreign key? Gemeen!'],
-      miss: ['WHERE vergeten? Alles weg!', 'Deadlock! Jouw beurt is voorbij.', 'Full table scan. Lekker traag.'],
-      low: ['Mijn transactie... rollback...', 'Te veel... migrations...'],
-      win: ['COMMIT. Ik heb gewonnen.'],
-      lose: ['DROP TABLE draak. Goed gespeeld.'],
+      intro: ['Nieuwe wereld, nieuwe vragen. Ben je er klaar voor?', 'Ik heb het hele werkboek gelezen. Jij ook?', 'Eerst mijn vragen, dan mag je verder.'],
+      hit: ['Au! Die wist je.', 'Hé, goed geleerd!', 'Nee, niet nog een goed antwoord!'],
+      miss: ['Ha! Dat was mis.', 'Fout! Vuur!', 'Lees de les nog maar eens.'],
+      low: ['Ik word... moe...', 'Nog één vraag en ik val om...'],
+      win: ['Kom terug als je beter geoefend hebt.'],
+      lose: ['Oké, oké. Je mag erlangs.'],
     },
   },
   {
-    week: 4, name: 'Timeoutdraak', title: 'Bewaker van de backend',
+    week: 4, name: 'Zandloperdraak', title: 'Bewaker van wereld 4',
     color: '#1FA884', trait: 'Een zandloper aan zijn staart',
     colors: { body: '#1FA884', dark: '#0F7A5E', belly: '#FFF1BF', wing: '#86E5C9', wingDark: '#5CCBAA', horn: '#FFF6E0', accent: '#FFB020' },
-    glyphs: ['GET /notes', '200 OK', '504'],
+    glyphs: ['⌛', '12:00', 'will'],
     lines: {
-      intro: ['Jouw request duurt te lang. 504!', 'Ik laat elke API wachten.', 'Geen token? Geen toegang.'],
-      hit: ['Een 200 OK? Au!', 'Async? Dat is te snel voor mij.', 'Gecachet in Redis? Gemeen!'],
-      miss: ['Time-out! Probeer het later opnieuw.', '401: jij komt er niet in.', '422! Je JSON klopt niet.'],
-      low: ['Mijn zandloper... loopt leeg...', 'Connection... reset...'],
-      win: ['Verbinding verbroken. Tot de volgende retry.'],
-      lose: ['Request voltooid. Ik ga uitrusten in de cache.'],
+      intro: ['Nieuwe wereld, nieuwe vragen. Ben je er klaar voor?', 'Ik heb het hele werkboek gelezen. Jij ook?', 'Eerst mijn vragen, dan mag je verder.'],
+      hit: ['Au! Die wist je.', 'Hé, goed geleerd!', 'Nee, niet nog een goed antwoord!'],
+      miss: ['Ha! Dat was mis.', 'Fout! Vuur!', 'Lees de les nog maar eens.'],
+      low: ['Ik word... moe...', 'Nog één vraag en ik val om...'],
+      win: ['Kom terug als je beter geoefend hebt.'],
+      lose: ['Oké, oké. Je mag erlangs.'],
     },
   },
   {
-    week: 5, name: 'Hallucinatiedraak', title: "Bewaker van de LLM's",
-    color: '#EC7A40', trait: 'Een glitch-oog op zijn voorhoofd',
+    week: 5, name: 'Vonkendraak', title: 'Bewaker van wereld 5',
+    color: '#EC7A40', trait: 'Een fonkelend oog op zijn voorhoofd',
     colors: { body: '#EC7A40', dark: '#BE5420', belly: '#FFE3C2', wing: '#FFC09A', wingDark: '#F59E6E', horn: '#FFF2E2', accent: '#62F0FF' },
-    glyphs: ['tokens', 'RAG', 'temperature'],
+    glyphs: ['✦', '3 × 4', 'sí'],
     lines: {
-      intro: ['Ik ben de sterkste draak ter wereld. Bron: ikzelf.', 'Al mijn antwoorden klinken zeker. Ook de foute.', 'Ik heb nog een heel context window vuur.'],
-      hit: ['Au! Een bron in je antwoord?', 'Grounding? Dat is niet eerlijk.', 'Structured output! Mijn zwakke plek.'],
-      miss: ['Fout, maar ik zei het heel overtuigend.', 'Ik verzon net een nieuwe Python-functie.', 'Temperature 2.0! Vuur!'],
-      low: ['Mijn context... raakt vol...', 'Ik weet het... niet zeker meer...'],
-      win: ['Volgens mij heb ik gewonnen. Waarschijnlijk.'],
-      lose: ['De eval liegt niet. Ik heb verloren.'],
+      intro: ['Nieuwe wereld, nieuwe vragen. Ben je er klaar voor?', 'Ik heb het hele werkboek gelezen. Jij ook?', 'Eerst mijn vragen, dan mag je verder.'],
+      hit: ['Au! Die wist je.', 'Hé, goed geleerd!', 'Nee, niet nog een goed antwoord!'],
+      miss: ['Ha! Dat was mis.', 'Fout! Vuur!', 'Lees de les nog maar eens.'],
+      low: ['Ik word... moe...', 'Nog één vraag en ik val om...'],
+      win: ['Kom terug als je beter geoefend hebt.'],
+      lose: ['Oké, oké. Je mag erlangs.'],
     },
   },
   {
-    week: 6, name: 'Pagerdraak', title: 'Bewaker van productie',
-    color: '#D2468A', trait: 'Een piepende pager om zijn nek',
+    week: 6, name: 'Rozendraak', title: 'Bewaker van wereld 6',
+    color: '#D2468A', trait: 'Roze vleugels en gouden stekels',
     colors: { body: '#D2468A', dark: '#A0295F', belly: '#FFD9E8', wing: '#FFA6CC', wingDark: '#EE80B0', horn: '#FFF0F5', accent: '#FFC93D' },
-    glyphs: ['03:00', 'CI/CD', '/health'],
+    glyphs: ['✿', '%', 'ok'],
     lines: {
-      intro: ['Het is 03:00. Mijn pieper gaat. Voor jou.', 'Productie ligt plat en ik lig hier lekker.', 'Wie heeft er op vrijdag gedeployed?'],
-      hit: ['Au! Een health check die slaagt!', 'Wie heeft logging aangezet?', 'Een rollback-plan? Gemeen!'],
-      miss: ['Rollback! Rollback!', 'Secret gelekt in de logs. Vuur!', 'De pipeline is rood!'],
-      low: ['Alerts... worden... stil...', 'Mijn pager... batterij leeg...'],
-      win: ['Ik piep je morgen om 03:00 weer.'],
-      lose: ['Alles groen. Ik ga eindelijk slapen.'],
+      intro: ['Nieuwe wereld, nieuwe vragen. Ben je er klaar voor?', 'Ik heb het hele werkboek gelezen. Jij ook?', 'Eerst mijn vragen, dan mag je verder.'],
+      hit: ['Au! Die wist je.', 'Hé, goed geleerd!', 'Nee, niet nog een goed antwoord!'],
+      miss: ['Ha! Dat was mis.', 'Fout! Vuur!', 'Lees de les nog maar eens.'],
+      low: ['Ik word... moe...', 'Nog één vraag en ik val om...'],
+      win: ['Kom terug als je beter geoefend hebt.'],
+      lose: ['Oké, oké. Je mag erlangs.'],
     },
   },
 ];
@@ -302,7 +302,7 @@ function dragonArt(week, { state = 'idle', lost = 0, mini = false } = {}) {
   if (w === 2) body += dEll(160, 136, 6, 5, '#3A1F78', 0) + dEll(170, 166, 5, 4.5, '#3A1F78', 0) + dEll(152, 190, 4, 3.5, '#3A1F78', 0);
   body += dEll(118, 166, 30, 34, c.belly, 3);
   if (w === 1) {
-    body += `<text x="118" y="172" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="15" fill="${D_OL}" opacity=".7">&gt;&gt;&gt;</text>`;
+    body += `<text x="118" y="176" text-anchor="middle" font-family="'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif" font-weight="700" font-size="24" fill="#C8102E" opacity=".85">龍</text>`;
   } else if (w === 3) {
     body += dCylinder(118, 154, 22, 22, '#FFFFFF');
   } else if (w === 4) {
@@ -311,13 +311,6 @@ function dragonArt(week, { state = 'idle', lost = 0, mini = false } = {}) {
   } else {
     body += dLine('M95 150 Q118 156 141 150', D_OL, 2.5, ' opacity=".3"') + dLine('M92 164 Q118 170 144 164', D_OL, 2.5, ' opacity=".3"')
       + dLine('M94 178 Q118 184 142 178', D_OL, 2.5, ' opacity=".3"') + dLine('M100 191 Q118 196 136 191', D_OL, 2.5, ' opacity=".3"');
-  }
-  if (w === 6) {
-    body += dLine('M88 112 Q104 132 128 114', '#2A2A44', 4)
-      + dPath('M90 128 H120 Q124 128 124 132 V146 Q124 150 120 150 H90 Q86 150 86 146 V132 Q86 128 90 128 Z', '#2A2A44', 3)
-      + `<rect x="90" y="132" width="21" height="11" rx="2" fill="#9BE7A0"/>`
-      + `<text x="100.5" y="140.6" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="7" fill="#12331A">03:00</text>`
-      + `<circle class="d-blink" cx="117.5" cy="137.5" r="3" fill="#FF3B3B"/>`;
   }
   if (has(0)) body += dLine('M150 142 l10 10 M156 138 l10 10 M162 136 l8 8', '#7A1530', 2.6);
   if (has(4)) body += `<g transform="rotate(-28 132 190)">${dPath('M118 185 H146 V195 H118 Z', '#F6D9A8', 2.5)}<path d="M128 187 v6 M136 187 v6" stroke="#C9A26B" stroke-width="1.6"/></g>`;
@@ -331,11 +324,7 @@ function dragonArt(week, { state = 'idle', lost = 0, mini = false } = {}) {
 
   /* kop */
   let head = '';
-  if (w === 1) {
-    const brace = 'M6 -18 Q-2 -18 -1 -10 L-1 -5 Q-1 0 -7 0 Q-1 0 -1 5 L-1 10 Q-2 18 6 18';
-    head += `<g transform="translate(86 22) rotate(-12) scale(1 1.1)">${dTube(brace, c.horn, 4.5)}</g>`
-      + `<g transform="translate(117 20) rotate(14) scale(-1 1.1)">${dTube(brace, c.horn, 4.5)}</g>`;
-  } else if (w === 2) {
+  if (w === 2) {
     head += dTube('M86 40 Q80 16 66 8', c.dark, 3) + dEll(64, 7, 6, 6, c.accent, 3)
       + dTube('M106 36 Q112 12 128 6', c.dark, 3) + dEll(130, 6, 6, 6, c.accent, 3);
   } else {

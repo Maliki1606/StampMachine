@@ -38,7 +38,7 @@
  * @property {Option[]} opts
  */
 
-const MODES = { quiz: 'Quiz', speed: 'Speedrun · 60 s', boss: 'Eindbaas', retry: 'Zwakke plekken', type: 'Typen' };
+const MODES = { quiz: 'Quiz', speed: 'Speedrun · 60 s', boss: 'De grote toets', retry: 'Zwakke plekken', type: 'Typen' };
 const Q_TIME = 20000;
 const SPEED_TIME = 60000;
 const BOSS_HP = 25;
@@ -51,7 +51,7 @@ const MODE_INTRO = {
   speed: 'Zestig seconden. Zo veel mogelijk goed!',
   type: 'Typ het antwoord. Een kleine typfout mag.',
   retry: 'Je zwakke plekken. Nu gaan ze erin.',
-  boss: 'De pager gaat! Drie levens, 25 keer raak.',
+  boss: 'De grote toets! Drie levens, 25 keer raak.',
 };
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.7-8 11-8 11z" fill="currentColor"/></svg>';
@@ -118,7 +118,7 @@ function startGame(mode, week, list) {
     locked: false, revealed: false, qStart: 0, end: 0, pausedAt: 0, opts: [],
   };
 
-  $('#modeTag').textContent = MODES[mode] + (week ? ' · Week ' + week : mode === 'retry' ? '' : ' · alle weken');
+  $('#modeTag').textContent = MODES[mode] + (week ? ' · Wereld ' + week : mode === 'retry' ? '' : ' · alle werelden');
   $('#hearts').hidden = mode !== 'boss';
   $('#bossbar').hidden = mode !== 'boss';
   $('#timer').hidden = !hasTimer(mode);
@@ -204,7 +204,7 @@ function renderQuestion() {
   const isRetry = G.requeued.has(q.id) && G.idx >= G.firstLen;
   const counter = G.mode === 'quiz' || G.mode === 'retry' || G.mode === 'type'
     ? `<span class="q-count">${G.idx + 1} / ${G.queue.length}</span>` : '';
-  let h = `<div class="q-meta"><span class="wchip">Week ${q.week}</span>${isRetry ? '<span class="wchip retry">Herkansing</span>' : ''}<span class="qtype">${Q_LABEL[q.type] || ''}</span>${counter}</div>`;
+  let h = `<div class="q-meta"><span class="wchip">Wereld ${q.week}</span>${isRetry ? '<span class="wchip retry">Herkansing</span>' : ''}<span class="qtype">${Q_LABEL[q.type] || ''}</span>${counter}</div>`;
   h += `<h2 class="qtitle" id="qTitle" tabindex="-1">${fmt(q.question)}</h2>`;
   if (q.code) h += `<pre class="code">${typeof playCode === 'function' ? playCode(q.code) : esc(q.code)}</pre>`;
   h += answerArea(q);
@@ -242,7 +242,7 @@ function answerArea(q) {
   }
   return `<form class="typein" id="typeForm">
       <input class="field" id="typeIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Typ je antwoord…" aria-label="Je antwoord">
-      <button class="cta" type="submit">Check</button>
+      <button class="cta" type="submit">Controleer</button>
     </form>
     <p class="hint typein-hint"><span class="kbd">Enter om te checken. </span>Leeg laten = ik weet het niet.</p>`;
 }
@@ -296,12 +296,15 @@ function pick(i) {
   answer(chosen.ok ? 'right' : 'wrong', { chosen: chosen.index });
 }
 
-/** Maakt een getypt antwoord vergelijkbaar: hoofdletters, spaties, quotes en prompt-tekens tellen niet. @param {string} s */
+/** Maakt een getypt antwoord vergelijkbaar: hoofdletters, spaties, quotes, ¿ ¡ vooraan en een punt of vraagteken aan het eind tellen niet; ’ telt als '. @param {string} s */
 const normalize = s => String(s).trim().toLowerCase()
+  .replace(/[\u2018\u2019\u02bc]/g, "'")
+  .replace(/^[¿¡]+/, '')
   .replace(/^\$\s*/, '')
   .replace(/^[`'"]+|[`'"]+$/g, '')
   .replace(/\s+/g, ' ')
-  .replace(/[/:]$/, '');
+  .replace(/\s*\/\s*/g, '/')
+  .replace(/\s*[.!?:]+$/, '');
 
 /**
  * Vergelijkt een getypt antwoord met de goedgekeurde antwoorden.
@@ -431,8 +434,8 @@ function answer(outcome, info = {}) {
       G.queue.push(q);
       requeued = true;
     }
-    if (G.mode === 'boss' && G.hearts <= 0) cheer('no', 'De pager wint deze keer.');
-    else if (info.timeUp) cheer('no', 'Tijd op! De pager piept door.');
+    if (G.mode === 'boss' && G.hearts <= 0) cheer('no', 'De toets wint deze keer.');
+    else if (info.timeUp) cheer('no', 'Tijd op! Volgende keer sneller.');
     else cheer('no', G.mode === 'speed' ? '' : requeued ? 'Geeft niks, die komt terug.' : 'Oei. Lees de uitleg even.');
     if (field instanceof HTMLElement) shake(field);
   }
@@ -504,7 +507,7 @@ function explain(q, right, chosen) {
   if (!right && whyWrong && chosen > 0 && whyWrong[chosen - 1]) {
     h += `<div class="fb-blk"><b>Waarom jouw antwoord niet klopt</b><p><strong>${fmt(q.wrong[chosen - 1])}</strong> — ${fmt(whyWrong[chosen - 1])}</p></div>`;
   }
-  h += `<details class="fb-more"${right ? '' : ' open'}><summary>Technische uitleg</summary><p>${fmt(q.explanation)}</p></details>`;
+  h += `<details class="fb-more"${right ? '' : ' open'}><summary>Meer uitleg</summary><p>${fmt(q.explanation)}</p></details>`;
 
   if (whyWrong) {
     const rest = q.wrong
@@ -611,8 +614,8 @@ function finish() {
   const acc = g.answered ? Math.round(g.correct / g.answered * 100) : 0;
   let title, sub;
   if (g.mode === 'boss') {
-    title = won ? 'Incident gesloten.' : 'De pager wint deze keer.';
-    sub = won ? 'Productie draait weer. Je hebt de eindbaas verslagen.' : `Je had nog ${g.hp} HP te gaan. Bekijk je fouten en neem hem opnieuw op.`;
+    title = won ? 'Toets gehaald!' : 'De toets wint deze keer.';
+    sub = won ? 'Je hebt de grote toets verslagen. Knap werk!' : `Je had nog ${g.hp} HP te gaan. Bekijk je fouten en probeer het opnieuw.`;
   } else if (g.mode === 'speed') {
     title = `${g.correct} goed in 60 seconden`;
     sub = `Langste reeks: ${g.best} op rij.`;
@@ -626,7 +629,7 @@ function finish() {
     ? `<section class="miss" aria-labelledby="missTitle"><h2 id="missTitle">Dit moet er nog in (${misses.length})</h2>` + misses.map(q =>
         `<article class="miss-item" style="--wc:${hue(q.week)}"><p class="miss-q">${fmt(q.question)}</p><p class="miss-a">${fmt(rightText(q))}</p>`
         + (q.simple ? `<p class="miss-s"><b>Simpel gezegd</b>${fmt(q.simple)}</p>` : '')
-        + (q.explanation ? `<details class="miss-more"><summary>Technische uitleg</summary><p>${fmt(q.explanation)}</p></details>` : '')
+        + (q.explanation ? `<details class="miss-more"><summary>Meer uitleg</summary><p>${fmt(q.explanation)}</p></details>` : '')
         + '</article>'
       ).join('') + '</section>'
     : '';

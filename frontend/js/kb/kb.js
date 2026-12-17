@@ -4,13 +4,14 @@
 
 /**
  * @typedef {Object} KbBlock
- * @property {'h' | 'p' | 'code' | 'table' | 'list' | 'note'} type
+ * @property {'h' | 'p' | 'code' | 'table' | 'list' | 'note' | 'img'} type
+ * @property {string} [src]       Bij img: pad binnen data/kb/img.
+ * @property {string} [alt]       Bij img: beschrijving voor wie het plaatje niet ziet.
  * @property {string} [text]
  * @property {string} [lang]
  * @property {string} [code]
  * @property {string} [output]
  * @property {string} [caption]
- * @property {boolean} [run]
  * @property {string[]} [head]
  * @property {string[][]} [rows]
  * @property {string[]} [items]
@@ -30,7 +31,7 @@
  * @property {string[]} takeaways
  * @property {string} [exercise]
  * @property {string[]} [checklist]
- * @property {{ label: string, url: string }[]} links
+ * @property {{ label: string, url: string }[]} [links]
  * @property {string[]} [tags]
  * @property {number} week          Wordt bij het laden ingevuld.
  */
@@ -107,7 +108,7 @@ async function openKB(r) {
     const ok = await loadKB();
     if (!ok) {
       main.dataset.page = 'fout';
-      main.innerHTML = `<div class="kb-empty"><h1>Kennisbank niet geladen</h1><p>De lessen konden niet worden opgehaald. Open de site via een webserver (bijvoorbeeld <code>python -m http.server</code>), niet als los bestand.</p></div>`;
+      main.innerHTML = `<div class="kb-empty"><h1>Kennisbank niet geladen</h1><p>De lessen konden niet worden opgehaald. Open de site via een webserver, niet als los bestand.</p></div>`;
       buildToc();
       return;
     }
@@ -139,7 +140,7 @@ async function openKB(r) {
   main.innerHTML = html;
   mountKbBots(main);
   markScrollableCode(main);
-  document.title = `${title} · Kennisbank · Stampy Python Eiland`;
+  document.title = `${title} · Kennisbank · Stampy Leereiland`;
   markKbNav(location.hash);
   buildToc();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -236,7 +237,7 @@ const CALLOUT = {
   info: { label: 'Goed om te weten', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>' },
   warn: { label: 'Let op', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>' },
 };
-const LANG_NAMES = { python: 'Python', bash: 'Terminal', sql: 'SQL', json: 'JSON', yaml: 'YAML', toml: 'TOML', dockerfile: 'Dockerfile', ini: 'Config', text: 'Tekst', http: 'HTTP' };
+const LANG_NAMES = { scratch: 'Scratch', text: 'Tekst' };
 
 /** Waar je op de kaart bent: de wereld en of je al iets gespeeld hebt (de kaart is optioneel). */
 function kbWhere() {
@@ -267,21 +268,21 @@ function kbHomePage() {
   const start = here && here.sections[0];
   const tables = KB.groups.reduce((n, g) => n + g.tables.length, 0);
   const tip = started && here
-    ? `Je bent in wereld ${here.week}. Lees de les voordat je het level speelt.`
-    : 'Hoi! Lees eerst een les, dan gaat het level op de kaart veel makkelijker.';
+    ? `Je bent in wereld ${here.week}. Lees de dag voordat je het level speelt.`
+    : 'Hoi! Lees eerst de uitleg van de dag, dan gaat het level op de kaart veel makkelijker.';
   return `<header class="kb-hero">
       <div class="kb-hero-text">
         <p class="kb-eyebrow">Kennisbank</p>
-        <h1>Alles uit het workbook, om na te lezen.</h1>
-        <p class="kb-lead">Per les een uitleg in gewone taal, codevoorbeelden die je kunt kopiëren of zelf uitvoeren, opzoektabellen en een begrippenlijst. Zoek met <kbd class="keycap">/</kbd>.</p>
+        <h1>Alles uit je werkboek, om na te lezen.</h1>
+        <p class="kb-lead">Per dag de uitleg van taal, rekenen, Engels, Spaans en het thema, met plaatjes, opzoektabellen en een begrippenlijst. Zoek met <kbd class="keycap">/</kbd>.</p>
         <div class="kb-hero-btns">
           ${start ? `<a class="cta kb-cta" href="#/kennis/${esc(start.id)}">${started ? `Lees wereld ${here.week}` : `Begin bij ${esc(start.id)}`}${ICON_NEXT}</a>` : ''}
           <button class="kb-glassbtn" type="button" data-kb-search>${ICON_SEARCH}Zoek in de kennisbank</button>
         </div>
       </div>
       <div class="kb-hero-bot">
-        <span class="kb-float" style="left:-6px;bottom:96px" aria-hidden="true">def</span>
-        <span class="kb-float" style="right:-10px;bottom:46px;animation-delay:-1.6s" aria-hidden="true">print()</span>
+        <span class="kb-float" style="left:-6px;bottom:96px" aria-hidden="true">3/4</span>
+        <span class="kb-float" style="right:-10px;bottom:46px;animation-delay:-1.6s" aria-hidden="true">¡Hola!</span>
         <p class="kb-say">${esc(tip)}</p>
         <div class="kb-bot-host" data-kb-bot="hero"></div>
       </div>
@@ -290,7 +291,7 @@ function kbHomePage() {
     <div class="kb-wgrid">${KB.weeks.map(kbWorldCard).join('')}</div>
     <h2 class="kb-sec-t">Opzoeken</h2>
     <div class="kb-tiles">
-      ${KB.groups.length ? `<a class="kb-tile" href="#/kennis/naslag" style="--ic:var(--blue-d)"><span class="kb-tile-ic">${ICON_TABLE}</span><b>Naslag</b><span>${tables} opzoektabellen: methodes, commando's, statuscodes en meer.</span>${ICON_NEXT}</a>` : ''}
+      ${KB.groups.length ? `<a class="kb-tile" href="#/kennis/naslag" style="--ic:var(--blue-d)"><span class="kb-tile-ic">${ICON_TABLE}</span><b>Naslag</b><span>${tables} opzoektabellen: werkwoorden, breuken, Spaanse woorden en meer.</span>${ICON_NEXT}</a>` : ''}
       ${KB.terms.length ? `<a class="kb-tile" href="#/kennis/begrippen" style="--ic:var(--green-d)"><span class="kb-tile-ic">${ICON_BOOK}</span><b>Begrippen A–Z</b><span>${KB.terms.length} begrippen, elk in één zin en in gewone taal.</span>${ICON_NEXT}</a>` : ''}
     </div>`;
 }
@@ -305,9 +306,9 @@ function kbLessonPage(sec) {
   const cards = ALLF.filter(c => c.section === sec.id);
   const isTask = sec.kind === 'assessment';
 
-  let h = `<nav class="kb-crumbs" aria-label="Kruimelpad"><a href="#/kennis">Kennisbank</a><span aria-hidden="true">/</span><span>Week ${sec.week}${week ? ' · ' + esc(week.title) : ''}</span></nav>
+  let h = `<nav class="kb-crumbs" aria-label="Kruimelpad"><a href="#/kennis">Kennisbank</a><span aria-hidden="true">/</span><span>Wereld ${sec.week}${week ? ' · ' + esc(week.title) : ''}</span></nav>
     <header class="kb-head" style="--wc:${hue(sec.week)}">
-      <div class="kb-meta"><span class="kb-chip">${isTask ? 'Eindopdracht' : 'Les ' + esc(sec.id)}</span>${sec.minutes ? `<span class="kb-time">${sec.minutes} min</span>` : ''}</div>
+      <div class="kb-meta"><span class="kb-chip">${isTask ? 'Eindopdracht' : 'Dag ' + esc(sec.id)}</span>${sec.minutes ? `<span class="kb-time">${sec.minutes} min</span>` : ''}</div>
       <h1>${esc(sec.title)}</h1>
       <p class="kb-lead">${kbText(sec.summary)}</p>
     </header>
@@ -320,7 +321,7 @@ function kbLessonPage(sec) {
   }
   if (sec.checklist && sec.checklist.length) h += checklistHtml(sec);
   if (sec.exercise) {
-    h += `<section class="kb-box kb-exercise"><div class="kb-box-h">${ICON_PENCIL}<h2>Oefening uit het workbook</h2></div><p>${kbText(sec.exercise)}</p></section>`;
+    h += `<section class="kb-box kb-exercise"><div class="kb-box-h">${ICON_PENCIL}<h2>Opdracht uit je werkboek</h2></div><p>${kbText(sec.exercise)}</p></section>`;
   }
   if (practice.length || cards.length) {
     h += `<section class="kb-practice" style="--wc:${hue(sec.week)}">
@@ -368,6 +369,7 @@ function renderBlock(b) {
     }
     case 'table': return tableHtml(b.head || [], b.rows || [], '');
     case 'code': return codeBlockHtml(b);
+    case 'img': return imgHtml(b);
   }
   return '';
 }
@@ -382,6 +384,13 @@ function tableHtml(head, rows, label) {
     </table></div>`;
 }
 
+/** Een illustratie uit het werkboek. Alleen paden binnen data/kb/img, zodat er nooit iets van buiten wordt geladen. @param {KbBlock} b */
+function imgHtml(b) {
+  const src = String(b.src || '');
+  if (!/^data\/kb\/img\/[\w/.-]+\.(png|jpe?g|webp|svg)$/.test(src) || src.includes('..')) return '';
+  return `<figure class="kb-figure"><img src="${esc(src)}" alt="${esc(b.alt || '')}" loading="lazy" decoding="async">${b.caption ? `<figcaption>${kbText(b.caption)}</figcaption>` : ''}</figure>`;
+}
+
 /** @param {KbBlock} b */
 function codeBlockHtml(b) {
   const lang = (b.lang || 'text').toLowerCase();
@@ -390,7 +399,6 @@ function codeBlockHtml(b) {
       <div class="cb-head">
         <span class="cb-lang">${esc(LANG_NAMES[lang] || lang)}</span>
         <div class="cb-actions">
-          ${b.run ? `<button class="cb-btn cb-try" type="button" data-act="try">${ICON_PLAY}<span>Probeer het zelf</span></button>` : ''}
           <button class="cb-btn" type="button" data-act="copy" aria-label="Kopieer code">${ICON_COPY}<span>Kopieer</span></button>
         </div>
       </div>
@@ -400,7 +408,7 @@ function codeBlockHtml(b) {
     </figure>`;
 }
 
-/* ---------- afvinklijst bij een eindopdracht ---------- */
+/* ---------- afvinklijst: wat je op papier of thuis doet ---------- */
 
 const CHECK_KEY = 'nts-kb-checks';
 
@@ -424,7 +432,7 @@ function checklistHtml(sec) {
       <div class="kb-check-top">
         <div class="mascot left kb-mini" data-kb-bot="check"></div>
         <div>
-          <h2>Inleverlijst</h2>
+          <h2>${sec.kind === 'assessment' ? 'Inleverlijst' : 'Op papier: vink af wat je gedaan hebt'}</h2>
           <p class="kb-check-count" aria-live="polite">${checkCountHtml(done, list.length)}</p>
           <div class="kb-check-bar" aria-hidden="true"><i style="width:${list.length ? Math.round(done / list.length * 100) : 0}%"></i></div>
         </div>
@@ -438,7 +446,7 @@ function checklistHtml(sec) {
 function kbReferencePage() {
   return `<nav class="kb-crumbs" aria-label="Kruimelpad"><a href="#/kennis">Kennisbank</a><span aria-hidden="true">/</span><span>Naslag</span></nav>
     <header class="kb-head-card"><span class="kb-tile-ic" style="--ic:var(--blue-d)">${ICON_TABLE}</span>
-      <div><h1>Opzoektabellen</h1><p class="kb-lead">Snel de juiste methode, het juiste commando of de betekenis van een statuscode vinden. Elke tabel verwijst naar de les waar het vandaan komt.</p></div></header>
+      <div><h1>Opzoektabellen</h1><p class="kb-lead">Snel een werkwoord, een breukenregel of een Spaans woord opzoeken. Elke tabel verwijst naar de dag waar het vandaan komt.</p></div></header>
     <div class="kb-tiles">${KB.groups.map((g, i) => `<a class="kb-tile compact" href="#/kennis/naslag/${esc(g.id)}" style="--ic:${hue((i % 6) + 1)}"><span class="kb-tile-ic">${ICON_TABLE}</span><b>${esc(g.title)}</b><span>${g.tables.map(t => esc(t.title)).join(' · ')}</span></a>`).join('')}</div>`;
 }
 
@@ -456,7 +464,7 @@ function kbGlossaryPage() {
   const letters = [...new Set(KB.terms.map(t => firstLetter(t.term)))].sort((a, b) => Number(a === '#') - Number(b === '#') || a.localeCompare(b));
   return `<nav class="kb-crumbs" aria-label="Kruimelpad"><a href="#/kennis">Kennisbank</a><span aria-hidden="true">/</span><span>Begrippen</span></nav>
     <header class="kb-head-card"><span class="kb-tile-ic" style="--ic:var(--green-d)">${ICON_BOOK}</span>
-      <div><h1>Begrippen A–Z</h1><p class="kb-lead">${KB.terms.length} begrippen uit de zes weken. Elk begrip in één zin, plus een uitleg in gewone taal.</p></div></header>
+      <div><h1>Begrippen A–Z</h1><p class="kb-lead">${KB.terms.length} begrippen uit de lessen. Elk begrip in één zin, plus een uitleg in gewone taal.</p></div></header>
     <div class="gl-tools">
       <label class="gl-filter">${ICON_SEARCH}<input id="glFilter" type="search" placeholder="Filter begrippen" aria-label="Filter begrippen" autocomplete="off"></label>
       <nav class="gl-letters" aria-label="Spring naar letter">${letters.map(l => `<button type="button" data-letter="${esc(l)}">${esc(l)}</button>`).join('')}</nav>
@@ -541,9 +549,6 @@ $('#kb').addEventListener('click', e => {
   if (btn) {
     const fig = /** @type {HTMLElement} */ (btn.closest('.code-block'));
     if (btn.dataset.act === 'copy') copyCode(btn, fig);
-    else if (btn.dataset.act === 'try') openEditor(fig);
-    else if (btn.dataset.act === 'run') runEditor(fig);
-    else if (btn.dataset.act === 'reset') resetEditor(fig);
     return;
   }
   const practice = /** @type {HTMLElement | null} */ (target.closest('[data-kb-practice]'));
@@ -624,8 +629,7 @@ $('#kb').addEventListener('input', e => {
 
 /** @param {HTMLElement} btn @param {HTMLElement} fig */
 async function copyCode(btn, fig) {
-  const editor = /** @type {HTMLTextAreaElement | null} */ (fig.querySelector('.cb-input'));
-  const code = editor ? editor.value : KB.codes[Number(fig.dataset.code)];
+  const code = KB.codes[Number(fig.dataset.code)];
   let ok = false;
   try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { ok = false; }
   const label = btn.querySelector('span');
@@ -634,135 +638,6 @@ async function copyCode(btn, fig) {
     btn.classList.toggle('done', ok);
     setTimeout(() => { label.textContent = 'Kopieer'; btn.classList.remove('done'); }, 1600);
   }
-}
-
-/* ---------- Probeer het zelf: Python in de browser ---------- */
-
-const PY = {
-  /** @type {Worker | null} */ worker: null,
-  /** @type {Promise<boolean> | null} */ ready: null,
-  busy: false,
-  nextId: 1,
-};
-/** Na zoveel milliseconden stopt een run, zodat een oneindige lus de pagina niet bevriest. */
-const PY_TIMEOUT = 8000;
-
-function pyWorker() {
-  if (PY.worker && PY.ready) return PY.ready;
-  const worker = new Worker('js/kb/py-worker.js');
-  PY.worker = worker;
-  PY.ready = new Promise(resolve => {
-    const onMsg = (/** @type {MessageEvent} */ e) => {
-      if (e.data.type === 'ready') { worker.removeEventListener('message', onMsg); resolve(true); }
-      if (e.data.type === 'fatal') { worker.removeEventListener('message', onMsg); resolve(false); }
-    };
-    worker.addEventListener('message', onMsg);
-    worker.addEventListener('error', () => resolve(false));
-  });
-  return PY.ready;
-}
-
-function killWorker() {
-  if (PY.worker) PY.worker.terminate();
-  PY.worker = null;
-  PY.ready = null;
-}
-
-/** @param {HTMLElement} fig */
-function openEditor(fig) {
-  if (fig.classList.contains('editing')) return;
-  const code = KB.codes[Number(fig.dataset.code)];
-  fig.classList.add('editing');
-  const pre = /** @type {HTMLElement} */ (fig.querySelector('.cb-code'));
-  pre.insertAdjacentHTML('afterend', `<div class="cb-editor">
-      <label class="sr-only" for="cb-in-${fig.dataset.code}">Pas de code aan</label>
-      <textarea class="cb-input" id="cb-in-${fig.dataset.code}" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(18, code.split('\n').length + 1)}">${esc(code)}</textarea>
-      <div class="cb-run-bar">
-        <button class="cb-run" type="button" data-act="run">${ICON_PLAY}<span>Run</span></button>
-        <button class="cb-reset" type="button" data-act="reset">Herstel</button>
-        <span class="hint kbd">Ctrl+Enter = run</span>
-      </div>
-      <div class="cb-result" aria-live="polite"></div>
-    </div>`);
-  pre.hidden = true;
-  const tryBtn = fig.querySelector('.cb-try');
-  if (tryBtn) /** @type {HTMLElement} */ (tryBtn).hidden = true;
-  const input = /** @type {HTMLTextAreaElement} */ (fig.querySelector('.cb-input'));
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runEditor(fig); }
-    else if (e.key === 'Tab' && !e.shiftKey) {
-      // Tab spring in de editor in, zoals in een echte code-editor. Esc en dan Tab gaat verder.
-      e.preventDefault();
-      const s = input.selectionStart;
-      input.setRangeText('    ', s, input.selectionEnd, 'end');
-    } else if (e.key === 'Escape') {
-      /** @type {HTMLElement} */ (fig.querySelector('[data-act="run"]')).focus();
-    }
-  });
-  input.focus();
-  runEditor(fig);
-}
-
-/** @param {HTMLElement} fig */
-function resetEditor(fig) {
-  const input = /** @type {HTMLTextAreaElement} */ (fig.querySelector('.cb-input'));
-  input.value = KB.codes[Number(fig.dataset.code)];
-  /** @type {HTMLElement} */ (fig.querySelector('.cb-result')).innerHTML = '';
-  input.focus();
-}
-
-/** @param {HTMLElement} fig */
-async function runEditor(fig) {
-  if (PY.busy) return;
-  const input = /** @type {HTMLTextAreaElement} */ (fig.querySelector('.cb-input'));
-  const result = /** @type {HTMLElement} */ (fig.querySelector('.cb-result'));
-  const runBtn = /** @type {HTMLButtonElement} */ (fig.querySelector('[data-act="run"]'));
-  PY.busy = true;
-  runBtn.disabled = true;
-
-  const firstLoad = !PY.ready;
-  result.innerHTML = `<p class="cb-status"><span class="spinner" aria-hidden="true"></span>${firstLoad ? 'Python wordt geladen. De eerste keer duurt dit even (ongeveer 10 MB).' : 'Bezig…'}</p>`;
-  const ok = await pyWorker();
-  if (!ok) {
-    killWorker();
-    result.innerHTML = '<p class="cb-status err">Python kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.</p>';
-    PY.busy = false; runBtn.disabled = false;
-    return;
-  }
-
-  const id = PY.nextId++;
-  const worker = /** @type {Worker} */ (PY.worker);
-  let out = '';
-  let err = '';
-  const started = performance.now();
-  const outcome = await new Promise(resolve => {
-    const timer = setTimeout(() => { worker.removeEventListener('message', onMsg); resolve('timeout'); }, PY_TIMEOUT);
-    function onMsg(/** @type {MessageEvent} */ e) {
-      if (e.data.id !== id) return;
-      if (e.data.type === 'out') out += e.data.text;
-      else if (e.data.type === 'err') err += e.data.text;
-      else {
-        if (e.data.type === 'error') err += e.data.text;
-        clearTimeout(timer);
-        worker.removeEventListener('message', onMsg);
-        resolve(e.data.type);
-      }
-    }
-    worker.addEventListener('message', onMsg);
-    worker.postMessage({ id, code: input.value });
-  });
-  if (outcome === 'timeout') killWorker();
-
-  const secs = ((performance.now() - started) / 1000).toLocaleString('nl-NL', { maximumFractionDigits: 2 });
-  let h = '';
-  if (out) h += `<pre class="cb-stdout">${esc(out.replace(/\n$/, ''))}</pre>`;
-  if (err) h += `<pre class="cb-stderr">${esc(err.trim())}</pre>`;
-  if (!out && !err && outcome !== 'timeout') h += '<p class="cb-status">Klaar, maar er is niets geprint. Gebruik <code>print()</code> om iets te zien.</p>';
-  if (outcome === 'timeout') h += `<p class="cb-status err">Gestopt na ${PY_TIMEOUT / 1000} seconden. Zit er een oneindige lus in je code?</p>`;
-  else h += `<p class="cb-status ${outcome === 'error' ? 'err' : 'ok'}">${outcome === 'error' ? 'Fout' : 'Klaar'} in ${secs} s</p>`;
-  result.innerHTML = h;
-  PY.busy = false;
-  runBtn.disabled = false;
 }
 
 /* ---------- zijbalk als lade op mobiel ---------- */

@@ -5,7 +5,6 @@
      #/oefenen          oefenen: quiz, flashcards, speedrun, typen, eindbaas
      #/kennis …         kennisbank (zie kb.js)
      #/profiel          Stampy laadt op, je stand en instellingen
-     #/speeltuin        zelf Python uitproberen
    Spelschermen (quiz, flashcards, level, draak, resultaat, zoeken) hebben geen eigen route:
    de URL blijft staan op het scherm waar je vandaan kwam, en daar ga je na afloop weer heen. */
 
@@ -14,7 +13,6 @@
  *   | { name: 'map', world: number }
  *   | { name: 'oefenen' }
  *   | { name: 'profiel' }
- *   | { name: 'speeltuin' }
  *   | { name: 'kb', page: 'home' | 'les' | 'naslag' | 'begrippen', id?: string }} Route
  */
 
@@ -25,7 +23,6 @@ function parseRoute(hash = location.hash) {
     case 'kaart': return { name: 'map', world: Number(parts[1]) || 0 };
     case 'oefenen': return { name: 'oefenen' };
     case 'profiel': return { name: 'profiel' };
-    case 'speeltuin': return { name: 'speeltuin' };
     case 'kennis':
       if (!parts[1]) return { name: 'kb', page: 'home' };
       if (parts[1] === 'naslag') return { name: 'kb', page: 'naslag', id: parts[2] };
@@ -48,7 +45,6 @@ function route() {
     map: () => openMap(r.name === 'map' ? r.world : 0),
     oefenen: () => openHub(),
     profiel: () => openProfile(),
-    speeltuin: () => openPlayground(),
     kb: () => openKB(/** @type {any} */ (r)),
   }[r.name];
   open();
@@ -77,7 +73,7 @@ function leaveGames() {
 /** Welk tabblad oplicht bij welk scherm. */
 const TAB_OF = {
   home: 'home', map: 'map', level: 'map', boss: 'map',
-  oefenen: 'oefenen', play: 'oefenen', cards: 'oefenen', result: 'oefenen', speeltuin: 'oefenen',
+  oefenen: 'oefenen', play: 'oefenen', cards: 'oefenen', result: 'oefenen',
   kb: 'kb', profiel: 'profiel', search: '',
 };
 

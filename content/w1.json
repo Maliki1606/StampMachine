@@ -1,882 +1,3435 @@
 {
   "week": 1,
-  "level": "Beginner",
-  "title": "Python basis & developer setup",
-  "topics": "WSL2, Git, types, strings, loops, collecties, functies",
+  "level": "Leerplan week 5",
+  "title": "Het oude China",
+  "topics": "Voltooide tijd, breuken, going to en will, eerste Spaanse werkwoorden, papier, de Muur en de Zijderoute",
   "questions": [
     {
       "id": "1-0",
-      "type": "choice",
-      "question": "Wat print `print(7 / 2)`?",
-      "correct": "`3.5`",
-      "wrong": [
-        "`3`",
-        "`4`",
-        "`3.0`"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **werken**: ik heb ___",
+      "answers": [
+        "gewerkt"
       ],
-      "explanation": "`/` geeft altijd een float. Wil je delen zonder rest, gebruik dan `//`.",
-      "simple": "`/` is gewoon eerlijk delen, zoals 7 pizza's over 2 mensen: ieder krijgt 3,5. Python geeft bij `/` altijd een kommagetal (een float) terug, dus je krijgt `3.5`.",
-      "why_wrong": [
-        "`3` krijg je met `//`; dat gooit het stuk achter de komma weg.",
-        "`4` zou afronden naar boven zijn, maar `/` rondt helemaal niet af.",
-        "`3.0` is wel een float, maar dan mist de helft; 7 gedeeld door 2 is echt 3,5."
-      ],
-      "section": "1.2"
+      "explanation": "ge + werk + t = gewerkt.",
+      "simple": "De stam is `werk`. Die eindigt op een k, en die zit wél in 't kofschip, dus -t.",
+      "exact": true
     },
     {
       "id": "1-1",
-      "type": "choice",
-      "question": "Wat print `print(7 // 2, 7 % 2)`?",
-      "correct": "`3 1`",
-      "wrong": [
-        "`3.5 1`",
-        "`3 0`",
-        "`4 1`"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **leren**: ik heb ___",
+      "answers": [
+        "geleerd"
       ],
-      "explanation": "`//` is floor division (3), `%` is de rest (1).",
-      "simple": "Denk aan 7 koekjes verdelen over 2 kinderen zonder te breken. `//` vertelt hoeveel hele koekjes elk kind krijgt (3), en `%` vertelt hoeveel er overblijven (1).",
-      "why_wrong": [
-        "`3.5` is wat `/` geeft; `//` telt alleen hele delen.",
-        "Er blijft wel iets over: 2 keer 3 is 6, dus van 7 houd je 1 over.",
-        "`//` rondt naar beneden af, niet naar boven, dus het wordt 3 en niet 4."
-      ],
-      "section": "1.2"
+      "explanation": "ge + leer + d = geleerd.",
+      "simple": "De stam is `leer`. Die eindigt op een r, en die zit niet in 't kofschip, dus -d.",
+      "exact": true
     },
     {
       "id": "1-2",
-      "type": "choice",
-      "question": "Wat geeft `round(2.5)`?",
-      "correct": "`2`",
-      "wrong": [
-        "`3`",
-        "`2.5`",
-        "Een error"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **fietsen**: ik heb ___",
+      "answers": [
+        "gefietst"
       ],
-      "explanation": "Banker's rounding: Python rondt .5 af naar het dichtstbijzijnde even getal. `round(3.5)` is 4.",
-      "simple": "Python rondt een getal dat precies op .5 eindigt af naar het dichtstbijzijnde even getal (banker's rounding). Tussen 2 en 3 is 2 het even getal, dus `round(2.5)` wordt 2. Zo gaan afrondingen bij veel getallen niet steeds dezelfde kant op.",
-      "why_wrong": [
-        "Op school rond je .5 altijd naar boven, maar Python kiest bij precies .5 het even getal.",
-        "`round()` zonder tweede getal geeft altijd een heel getal terug, geen kommagetal.",
-        "`round()` werkt prima op een float; er gaat niets mis."
-      ],
-      "section": "1.2"
+      "explanation": "ge + fiets + t = gefietst.",
+      "simple": "De stam is `fiets`. Die eindigt op een s, en die zit wél in 't kofschip, dus -t.",
+      "exact": true
     },
     {
       "id": "1-3",
-      "type": "choice",
-      "question": "Wat geeft `int(3.99)`?",
-      "correct": "`3`",
-      "wrong": [
-        "`4`",
-        "`3.99`",
-        "Een error"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **bouwen**: ik heb ___",
+      "answers": [
+        "gebouwd"
       ],
-      "explanation": "`int()` kapt af, het rondt niet.",
-      "simple": "`int()` knipt alles na de komma er gewoon af, zoals een schaar die een staartje wegknipt. Het kijkt niet of het getal dicht bij 4 ligt, dus je houdt 3 over.",
-      "why_wrong": [
-        "Naar 4 gaan is afronden, en dat doet `int()` niet; daarvoor gebruik je `round()`.",
-        "`int()` maakt er juist een heel getal van, dus het stuk achter de komma verdwijnt.",
-        "Een float omzetten naar een int mag gewoon; er komt geen error."
-      ],
-      "section": "1.2"
+      "explanation": "ge + bouw + d = gebouwd.",
+      "simple": "De stam is `bouw`. Die eindigt op een w, en die zit niet in 't kofschip, dus -d.",
+      "exact": true
     },
     {
       "id": "1-4",
-      "type": "truefalse",
-      "question": "`0.1 + 0.2 == 0.3` geeft `True`.",
-      "answer": false,
-      "explanation": "Floats zijn binair. `0.1 + 0.2` is `0.30000000000000004`. Daarom reken je geld in centen.",
-      "simple": "Een computer bewaart kommagetallen in enen en nullen, en 0.1 past daar niet precies in, net zoals je 1/3 niet precies kunt opschrijven als 0,333... Daardoor is `0.1 + 0.2` net iets meer dan 0.3 (`0.30000000000000004`) en geeft de vergelijking `False`. Daarom reken je met geld in hele centen.",
-      "section": "1.2"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **hopen**: ik heb ___",
+      "answers": [
+        "gehoopt"
+      ],
+      "explanation": "ge + hoop + t = gehoopt.",
+      "simple": "De stam is `hoop`. Die eindigt op een p, en die zit wél in 't kofschip, dus -t.",
+      "exact": true
     },
     {
       "id": "1-5",
-      "type": "choice",
-      "question": "`word = \"Python\"`. Wat is `word[0:3]`?",
-      "correct": "`'Pyt'`",
-      "wrong": [
-        "`'Pyth'`",
-        "`'yth'`",
-        "`'Py'`"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **tekenen**: ik heb ___",
+      "answers": [
+        "getekend"
       ],
-      "explanation": "Slicing is 0-based: begin telt mee, eind niet.",
-      "simple": "Zie de letters als huizen in een straat met de nummers 0, 1, 2, 3, enzovoort. `[0:3]` betekent: begin bij huis 0 en stop vóór huis 3. Je krijgt dus huis 0, 1 en 2: `'Pyt'`.",
-      "why_wrong": [
-        "Dan zou het eindnummer meetellen, maar bij slicing stop je net vóór het eind.",
-        "Dan begin je bij 1, maar Python telt vanaf 0, dus de `P` hoort erbij.",
-        "`'Py'` zijn maar twee letters; van 0 tot 3 krijg je er drie."
-      ],
-      "section": "1.2"
+      "explanation": "ge + teken + d = getekend.",
+      "simple": "De stam is `teken`. Die eindigt op een n, en die zit niet in 't kofschip, dus -d.",
+      "exact": true
     },
     {
       "id": "1-6",
-      "type": "choice",
-      "question": "Wat is `\"Python\"[::-1]`?",
-      "correct": "`'nohtyP'`",
-      "wrong": [
-        "`'Python'`",
-        "`'n'`",
-        "Een error"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **wandelen**: ik heb ___",
+      "answers": [
+        "gewandeld"
       ],
-      "explanation": "Stap -1 loopt achteruit en keert de string om.",
-      "simple": "`[::-1]` betekent: neem alles, maar loop met stapjes van -1, dus achteruit. Het is alsof je een woord van achter naar voren voorleest, en zo krijg je `'nohtyP'`.",
-      "why_wrong": [
-        "Dat krijg je met stap 1; met stap -1 draai je de volgorde om.",
-        "Alleen de laatste letter krijg je met `[-1]`; met de dubbele punten pak je alle letters.",
-        "Een negatieve stap is gewoon toegestaan bij slicing."
-      ],
-      "section": "1.2"
+      "explanation": "ge + wandel + d = gewandeld.",
+      "simple": "De stam is `wandel`. Die eindigt op een l, en die zit niet in 't kofschip, dus -d.",
+      "exact": true
     },
     {
       "id": "1-7",
-      "type": "truefalse",
-      "question": "Met `word[0] = \"J\"` pas je een string aan.",
-      "answer": false,
-      "explanation": "Strings zijn immutable. Elke string-methode geeft een nieuwe string terug.",
-      "simple": "Een string is als een gedrukt boek: je kunt geen letter op het papier veranderen. `word[0] = \"J\"` geeft daarom een error. Wil je iets anders, dan maak je een nieuwe string, bijvoorbeeld `word = \"J\" + word[1:]`.",
-      "section": "1.2"
+      "type": "type",
+      "section": "1.1",
+      "question": "Voltooide tijd van **dansen**: ik heb ___",
+      "answers": [
+        "gedanst"
+      ],
+      "explanation": "ge + dans + t = gedanst.",
+      "simple": "De stam is `dans`. Die eindigt op een s, en die zit wél in 't kofschip, dus -t.",
+      "exact": true
     },
     {
       "id": "1-8",
       "type": "choice",
-      "question": "Wat geeft `input()` altijd terug?",
-      "correct": "Een `str`",
+      "section": "1.1",
+      "question": "Wij hebben een toren van blokken ___ (bouwen).",
+      "correct": "gebouwd",
       "wrong": [
-        "Een `int`",
-        "Het type dat de gebruiker typt",
-        "`None`"
+        "gebouwt",
+        "bouwde",
+        "gebouw"
       ],
-      "explanation": "Altijd een str. Getallen cast je zelf met `int()` of `float()`.",
-      "simple": "`input()` is als een briefje dat iemand je toestopt: wat erop staat is altijd tekst, ook als het een getal is. Wil je ermee rekenen, dan zet je het zelf om met `int()` of `float()`.",
+      "explanation": "Stam `bouw` eindigt op een w. Die zit niet in 't kofschip, dus -d: gebouwd.",
+      "simple": "Zeg de stam hardop: bouw. De w staat niet in 't kofschip, dus komt er een d achter.",
       "why_wrong": [
-        "Ook als iemand `42` typt, krijg je de tekst `'42'`, geen getal.",
-        "Python raadt niet wat je bedoelt; alles wat je typt komt binnen als tekst.",
-        "Ook als je meteen op Enter drukt krijg je iets terug: een lege string `''`."
-      ],
-      "section": "1.2"
+        "De w zit niet in 't kofschip, dus geen t.",
+        "Dat is de verleden tijd (ik bouwde), niet de voltooide tijd.",
+        "Er hoort nog een d achter."
+      ]
     },
     {
       "id": "1-9",
       "type": "choice",
-      "question": "Welke f-string geeft `1,234.50` als `price = 1234.5`?",
-      "correct": "`f\"{price:,.2f}\"`",
+      "section": "1.1",
+      "question": "De hond heeft de hele nacht ___ (blaffen).",
+      "correct": "geblaft",
       "wrong": [
-        "`f\"{price:.2}\"`",
-        "`f\"{price:2f,}\"`",
-        "`f\"{price:,}\"`"
+        "geblafd",
+        "blafte",
+        "geblafen"
       ],
-      "explanation": "`,` is de duizendtalscheiding, `.2f` betekent twee decimalen.",
-      "simple": "Na de dubbele punt geef je instructies voor hoe het getal eruit moet zien, zoals bij een prijskaartje. De `,` zet komma's tussen de duizendtallen en `.2f` zegt: precies twee cijfers achter de punt. Samen geeft dat `1,234.50`.",
+      "explanation": "Stam `blaf` eindigt op een f, en die zit in 't kofschip: geblaft.",
+      "simple": "Blaf eindigt op een f, en f zit in 't kofschip. Dus -t.",
       "why_wrong": [
-        "`.2` zonder `f` betekent twee cijfers in totaal, dus je krijgt `1.2e+03`.",
-        "`2f,` staat in de verkeerde volgorde; de komma moet vóór `.2f`, anders geeft Python een error.",
-        "Alleen `,` zet wel komma's, maar geeft `1,234.5` met maar één cijfer achter de punt."
-      ],
-      "section": "1.2"
+        "De f zit wél in 't kofschip, dus een t.",
+        "Dat is de verleden tijd.",
+        "Een zwak werkwoord krijgt een t of d, geen -en."
+      ]
     },
     {
       "id": "1-10",
-      "type": "choice",
-      "question": "Welke waarde is truthy?",
-      "correct": "`[0]`",
-      "wrong": [
-        "`0`",
-        "`\"\"`",
-        "`None`"
-      ],
-      "explanation": "Lege dingen, 0 en None zijn falsy. `[0]` is een lijst met één element, dus truthy.",
-      "simple": "Python kijkt of een doos leeg is, niet wat erin zit. `[0]` is een lijst met één ding erin (het getal 0), dus de doos is niet leeg en telt als waar (truthy).",
-      "why_wrong": [
-        "Het getal `0` telt als niks, dus het is falsy.",
-        "Een lege string `\"\"` is een lege doos, dus falsy.",
-        "`None` betekent 'helemaal niks' en is dus falsy."
-      ],
-      "section": "1.3"
+      "type": "truefalse",
+      "section": "1.1",
+      "question": "Bij een zwak werkwoord maak je de voltooide tijd zo: ge + stam + t of d.",
+      "answer": true,
+      "explanation": "Ik heb gewerkt: hulpwerkwoord (heb) + voltooid deelwoord (ge + werk + t).",
+      "simple": "Twee stukjes: het hulpwerkwoord (heb, heeft) en het voltooid deelwoord (ge + stam + t of d)."
     },
     {
       "id": "1-11",
       "type": "choice",
-      "question": "Wanneer draait de `else` onder een `while`-loop?",
-      "correct": "Als de loop eindigt zonder `break`",
+      "section": "1.1",
+      "question": "Voltooide tijd van **praten**: ik heb ___",
+      "correct": "gepraat",
       "wrong": [
-        "Altijd na de loop",
-        "Alleen na een `break`",
-        "Nooit, dat is een syntaxfout"
+        "gepraatt",
+        "gepraatd",
+        "gepraten"
       ],
-      "explanation": "while/else: het else-blok draait alleen als de loop níet met break is verlaten.",
-      "simple": "Zie de `else` als een beloning voor het afmaken van de hele loop. Loopt de loop netjes tot het einde, dan draait de `else`; spring je er halverwege uit met `break`, dan sla je hem over. Handig bij zoeken: 'niet gevonden' zet je in de `else`.",
+      "explanation": "Stam `praat` + t zou gepraatt geven. Een Nederlands woord eindigt nooit op twee dezelfde medeklinkers, dus: gepraat.",
+      "simple": "Eindigt de stam al op een t? Dan komt er geen tweede t bij.",
       "why_wrong": [
-        "Na een `break` wordt de `else` juist overgeslagen, dus niet altijd.",
-        "Het is precies andersom: een `break` zorgt ervoor dat de `else` niet draait.",
-        "`while` met `else` is gewoon geldige Python, al zie je het niet vaak."
-      ],
-      "section": "1.3"
+        "Nooit twee dezelfde medeklinkers aan het eind.",
+        "praat eindigt op een t, dus t (en die staat er al).",
+        "Praten is een zwak werkwoord: geen -en."
+      ]
     },
     {
       "id": "1-12",
-      "type": "choice",
-      "question": "Wat is `list(range(2, 11, 2))`?",
-      "correct": "`[2, 4, 6, 8, 10]`",
-      "wrong": [
-        "`[2, 4, 6, 8]`",
-        "`[2, 4, 6, 8, 10, 12]`",
-        "`[0, 2, 4, 6, 8, 10]`"
+      "type": "type",
+      "section": "1.1",
+      "question": "12 : 3 = ?",
+      "answers": [
+        "4"
       ],
-      "explanation": "`range(start, stop, stap)`: stop telt niet mee.",
-      "simple": "`range(2, 11, 2)` is als traplopen: begin op tree 2, neem steeds 2 treden tegelijk en stop vóór tree 11. Zo kom je op 2, 4, 6, 8 en 10; 12 ligt al voorbij de stopplek.",
-      "why_wrong": [
-        "10 ligt nog vóór 11, dus die hoort er wel bij.",
-        "12 ligt voorbij 11, en verder dan de stopwaarde ga je nooit.",
-        "Je begint bij 2, want dat is het startgetal dat je opgeeft."
-      ],
-      "section": "1.3"
+      "explanation": "3 × 4 = 12, dus 12 : 3 = 4.",
+      "simple": "Hoeveel keer past 3 in 12? Denk aan de tafel van 3.",
+      "exact": true
     },
     {
       "id": "1-13",
-      "type": "choice",
-      "question": "Wat doet `continue`?",
-      "correct": "Springt naar de volgende iteratie",
-      "wrong": [
-        "Stopt de loop",
-        "Stopt het programma",
-        "Herhaalt dezelfde iteratie"
+      "type": "type",
+      "section": "1.1",
+      "question": "20 : 4 = ?",
+      "answers": [
+        "5"
       ],
-      "explanation": "`break` verlaat de loop, `continue` slaat de rest van deze ronde over.",
-      "simple": "`continue` is als een nummer overslaan in je afspeellijst: de rest van dit nummer hoor je niet, en het volgende begint meteen. De loop zelf gaat dus gewoon door.",
-      "why_wrong": [
-        "Stoppen met de loop doe je met `break`.",
-        "`continue` werkt alleen op de loop; het programma loopt gewoon verder.",
-        "Je gaat juist door naar de volgende ronde, niet nog een keer dezelfde."
-      ],
-      "section": "1.3"
+      "explanation": "4 × 5 = 20, dus 20 : 4 = 5.",
+      "simple": "Hoeveel keer past 4 in 20? Denk aan de tafel van 4.",
+      "exact": true
     },
     {
       "id": "1-14",
-      "type": "choice",
-      "question": "Wat print dit?",
-      "code": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",
-      "correct": "`[1, 2, 3, 4]`",
-      "wrong": [
-        "`[1, 2, 3]`",
-        "Een error",
-        "`[4]`"
+      "type": "type",
+      "section": "1.1",
+      "question": "24 : 3 = ?",
+      "answers": [
+        "8"
       ],
-      "explanation": "`b = a` kopieert niet: beide namen wijzen naar dezelfde lijst. Gebruik `a.copy()`, `list(a)` of `a[:]`.",
-      "simple": "`b = a` maakt geen tweede lijst, maar hangt een tweede naamkaartje aan dezelfde lijst. Voeg je via `b` iets toe, dan zie je dat dus ook via `a`. Wil je echt een kopie, gebruik dan `a.copy()`.",
-      "why_wrong": [
-        "Dat zou alleen kloppen als `b` een echte kopie was, maar `a` en `b` zijn dezelfde lijst.",
-        "Twee namen voor één lijst is gewoon toegestaan; dat geeft geen error.",
-        "`append` voegt 4 toe aan de bestaande lijst; de 1, 2 en 3 blijven er gewoon in."
-      ],
-      "section": "1.4"
+      "explanation": "3 × 8 = 24, dus 24 : 3 = 8.",
+      "simple": "Hoeveel keer past 3 in 24? Denk aan de tafel van 3.",
+      "exact": true
     },
     {
       "id": "1-15",
-      "type": "choice",
-      "question": "Welke collectie is geordend, immutable en mag duplicaten bevatten?",
-      "correct": "tuple",
-      "wrong": [
-        "list",
-        "set",
-        "dict"
+      "type": "type",
+      "section": "1.1",
+      "question": "30 : 5 = ?",
+      "answers": [
+        "6"
       ],
-      "explanation": "Tuple = vaste record. Handig voor meerdere returnwaarden en als dict-key.",
-      "simple": "Een tuple is als een geboortedatum in je paspoort, bijvoorbeeld `(12, 12, 2010)`: de volgorde ligt vast, hetzelfde getal mag twee keer voorkomen en je kunt het achteraf niet veranderen. Dat is precies geordend, immutable en duplicaten toegestaan.",
-      "why_wrong": [
-        "Een list is ook geordend en mag duplicaten hebben, maar je kunt hem wel aanpassen.",
-        "Een set heeft geen vaste volgorde en gooit dubbele waarden weg.",
-        "Een dict bewaart paren van key en waarde, elke key mag maar één keer voorkomen en je kunt hem aanpassen."
-      ],
-      "section": "1.4"
+      "explanation": "5 × 6 = 30, dus 30 : 5 = 6.",
+      "simple": "Hoeveel keer past 5 in 30? Denk aan de tafel van 5.",
+      "exact": true
     },
     {
       "id": "1-16",
-      "type": "choice",
-      "question": "Je moet vaak checken of een waarde in een grote verzameling unieke waarden zit. Wat gebruik je?",
-      "correct": "Een set",
-      "wrong": [
-        "Een list",
-        "Een tuple",
-        "Een str"
+      "type": "type",
+      "section": "1.1",
+      "question": "16 : 4 = ?",
+      "answers": [
+        "4"
       ],
-      "explanation": "Membership in een set is O(1), veel sneller dan in een lijst.",
-      "simple": "Een set werkt als een kast met een slim systeem: Python rekent meteen uit op welke plank een waarde hoort en kijkt alleen daar. Bij een list moet Python alles één voor één aflopen, zoals een stapel post doorbladeren. Daarom is checken met `in` op een set veel sneller.",
-      "why_wrong": [
-        "Bij een list kijkt Python elk item één voor één na, en dat is traag bij een grote lijst.",
-        "Een tuple wordt net als een list van voor naar achter doorzocht, dus ook traag.",
-        "Een str is tekst, geen verzameling losse waarden; `in` zoekt daar naar stukjes tekst."
-      ],
-      "section": "1.4"
+      "explanation": "4 × 4 = 16, dus 16 : 4 = 4.",
+      "simple": "Hoeveel keer past 4 in 16? Denk aan de tafel van 4.",
+      "exact": true
     },
     {
       "id": "1-17",
       "type": "choice",
-      "question": "`a = {1, 2, 3, 4}` en `b = {3, 4, 5}`. Wat is `a - b`?",
-      "correct": "`{1, 2}`",
+      "section": "1.1",
+      "question": "Een reep chocola in 8 stukjes. Je eet er 3. Welk deel heb je gegeten?",
+      "correct": "3/8",
       "wrong": [
-        "`{5}`",
-        "`{3, 4}`",
-        "`{1, 2, 5}`"
+        "8/3",
+        "3/5",
+        "5/8"
       ],
-      "explanation": "`-` is verschil, `&` doorsnede, `|` vereniging.",
-      "simple": "`a - b` betekent: neem alles uit `a` en haal eruit wat ook in `b` zit, zoals je boodschappenlijst min wat je al in huis hebt. 3 en 4 zitten in beide, dus over blijft `{1, 2}`.",
+      "explanation": "Boven de streep: hoeveel stukken je hebt (3). Onder de streep: in hoeveel stukken het geheel verdeeld is (8).",
+      "simple": "De teller (boven) telt jouw stukjes, de noemer (onder) noemt in hoeveel stukken het geheel is gesneden.",
       "why_wrong": [
-        "`{5}` is `b - a`: wat alleen in `b` zit.",
-        "`{3, 4}` is wat in beide zit; dat krijg je met `a & b`.",
-        "`{1, 2, 5}` is wat in precies één van de twee zit; dat krijg je met `a ^ b`."
-      ],
-      "section": "1.4"
+        "Andersom: het geheel (8) hoort onder de streep.",
+        "Het geheel is in 8 stukken verdeeld, niet in 5.",
+        "5/8 is wat er nog over is."
+      ]
     },
     {
       "id": "1-18",
-      "type": "choice",
-      "question": "`customer.get(\"phone\", \"unknown\")` terwijl `phone` ontbreekt. Resultaat?",
-      "correct": "`'unknown'`",
-      "wrong": [
-        "KeyError",
-        "`None`",
-        "`''`"
+      "type": "type",
+      "section": "1.1",
+      "question": "Een taart in 6 stukken. Er zijn er 5 op. Welk deel is op? (schrijf als breuk, bijvoorbeeld 1/2)",
+      "answers": [
+        "5/6"
       ],
-      "explanation": "`get` met default is de veilige lookup. `customer[\"phone\"]` zou een KeyError geven.",
-      "simple": "`get` is als vragen: 'Heb je een telefoonnummer? Zo niet, zeg dan unknown.' Omdat `phone` ontbreekt, krijg je de reservewaarde die je zelf meegaf: `'unknown'`. Zo crasht je programma niet.",
-      "why_wrong": [
-        "Een KeyError krijg je met `customer[\"phone\"]`, niet met `get`.",
-        "`None` krijg je alleen als je geen default meegeeft.",
-        "Python verzint geen lege string; het geeft de default die jij opgeeft."
-      ],
-      "section": "1.4"
+      "explanation": "5 stukken van de 6: 5/6.",
+      "simple": "Teller = stukken die op zijn (5). Noemer = alle stukken (6).",
+      "exact": true
     },
     {
       "id": "1-19",
-      "type": "choice",
-      "question": "Wat print de laatste regel?",
-      "code": "def add_item(item, basket=[]):\n    basket.append(item)\n    return basket\n\nadd_item(\"a\")\nprint(add_item(\"b\"))",
-      "correct": "`['a', 'b']`",
-      "wrong": [
-        "`['b']`",
-        "`['a']`",
-        "Een error"
+      "type": "type",
+      "section": "1.1",
+      "question": "Een week heeft 7 dagen. Welk deel van de week is het weekend?",
+      "answers": [
+        "2/7"
       ],
-      "explanation": "De mutable-default trap: de lijst wordt één keer gemaakt en bij elke aanroep hergebruikt. Gebruik `basket=None`.",
-      "simple": "De lege lijst `basket=[]` wordt maar één keer gemaakt, op het moment dat de functie wordt gedefinieerd. Elke aanroep gebruikt daarna dezelfde mand, dus `'a'` ligt er nog in als je `'b'` toevoegt. Gebruik daarom `basket=None` en maak binnen de functie een nieuwe lijst.",
-      "why_wrong": [
-        "Dat zou gebeuren als er elke keer een nieuwe lege lijst kwam, maar de default-lijst wordt hergebruikt.",
-        "De tweede aanroep voegt `'b'` toe aan dezelfde lijst, dus die staat er ook in.",
-        "De code is geldige Python; alleen het gedrag is verrassend."
-      ],
-      "section": "1.5"
+      "explanation": "Het weekend is zaterdag en zondag: 2 van de 7 dagen.",
+      "simple": "Tel de weekenddagen (2) en zet ze boven de 7.",
+      "exact": true
     },
     {
       "id": "1-20",
-      "type": "choice",
-      "question": "Wat geeft een functie zonder `return` terug?",
-      "correct": "`None`",
-      "wrong": [
-        "`0`",
-        "`False`",
-        "Een lege string"
+      "type": "type",
+      "section": "1.1",
+      "question": "Er zijn 10 knikkers en 3 ervan zijn rood. Welk deel is rood?",
+      "answers": [
+        "3/10"
       ],
-      "explanation": "Elke functie geeft iets terug; zonder return is dat None.",
-      "simple": "Een functie geeft altijd iets terug, net als een loket dat je altijd een bonnetje meegeeft. Zet je er geen `return` in, dan is dat bonnetje leeg: `None`, het woord van Python voor 'niks'.",
-      "why_wrong": [
-        "`0` is een echt getal, en dat verzint Python niet zelf.",
-        "`False` is een echte ja/nee-waarde; zonder `return` krijg je `None`.",
-        "Een lege string is nog steeds tekst; zonder `return` krijg je `None`."
-      ],
-      "section": "1.5"
+      "explanation": "3 rode van de 10 knikkers: 3/10.",
+      "simple": "Rood (3) boven de streep, alle knikkers (10) eronder.",
+      "exact": true
     },
     {
       "id": "1-21",
-      "type": "choice",
-      "question": "Wat print dit?",
-      "code": "def describe(name, *hobbies, **details):\n    print(name, hobbies, details)\n\ndescribe(\"Aisha\", \"chess\", city=\"Rotterdam\")",
-      "correct": "`Aisha ('chess',) {'city': 'Rotterdam'}`",
-      "wrong": [
-        "`Aisha ['chess'] {'city': 'Rotterdam'}`",
-        "`Aisha chess Rotterdam`",
-        "TypeError"
+      "type": "type",
+      "section": "1.1",
+      "question": "Hoeveel stukken van 1/5 heb je nodig voor een hele?",
+      "answers": [
+        "5",
+        "vijf"
       ],
-      "explanation": "`*args` wordt een tuple, `**kwargs` een dict.",
-      "simple": "`*hobbies` is een zak die alle losse extra waarden opvangt en ze in een tuple stopt: `('chess',)`. `**details` vangt alles met een naam erbij (zoals `city=`) en stopt dat in een dict. De komma in `('chess',)` laat zien dat het een tuple met één ding is.",
-      "why_wrong": [
-        "`*args` wordt een tuple met ronde haakjes, geen list met vierkante haakjes.",
-        "`print` laat de tuple en de dict zelf zien, met haakjes en al, niet alleen de losse waarden.",
-        "De aanroep past precies bij de functie, dus er komt geen TypeError."
-      ],
-      "section": "1.5"
+      "explanation": "5 × 1/5 = 5/5 = 1.",
+      "simple": "Als je iets in 5 stukken snijdt, heb je alle 5 nodig voor het hele ding.",
+      "exact": true
     },
     {
       "id": "1-22",
       "type": "choice",
-      "question": "Hoe schrijf je een class-naam volgens PEP 8?",
-      "correct": "PascalCase",
+      "section": "1.1",
+      "question": "Welke is groter: 1/3 of 1/4?",
+      "correct": "1/3",
       "wrong": [
-        "snake_case",
-        "UPPER_CASE",
-        "kebab-case"
+        "1/4",
+        "Ze zijn even groot"
       ],
-      "explanation": "snake_case voor variabelen en functies, UPPER_CASE voor constanten, PascalCase voor classes.",
-      "simple": "Classes zijn als bouwtekeningen, en die geef je een naam met een hoofdletter aan het begin van elk woord, zoals `ShoppingCart`. Zo zie je in één oogopslag dat het een class is en geen gewone variabele of functie.",
+      "explanation": "Hoe groter de noemer, hoe kleiner de stukken. In 3 stukken zijn de stukken groter dan in 4.",
+      "simple": "Liever 1/3 of 1/4 van een taart? Hoe meer stukken, hoe kleiner elk stuk. Dus 1/3.",
       "why_wrong": [
-        "snake_case gebruik je voor variabelen en functies, zoals `load_config`.",
-        "UPPER_CASE is voor constanten: waarden die niet veranderen.",
-        "kebab-case kan niet in Python, want het streepje wordt gelezen als min."
-      ],
-      "section": "1.2"
+        "4 stukken zijn kleiner dan 3 stukken van dezelfde taart.",
+        "De stukken zijn niet even groot: 3 stukken of 4 stukken maakt verschil."
+      ]
     },
     {
       "id": "1-23",
-      "type": "type",
-      "question": "Welk Git-commando laat zien wat er veranderd is?",
-      "answers": [
-        "git status"
+      "type": "choice",
+      "section": "1.1",
+      "question": "Welke is groter: 1/10 of 1/6?",
+      "correct": "1/6",
+      "wrong": [
+        "1/10",
+        "Ze zijn even groot"
       ],
-      "explanation": "De dagelijkse cyclus: `git status` → `git add -A` → `git commit -m \"...\"` → `git push`.",
-      "simple": "`git status` is als in je boodschappenmand kijken voordat je naar de kassa gaat: je ziet welke bestanden veranderd zijn en welke al klaarliggen voor de volgende commit. Daarom begin je de dagelijkse Git-cyclus ermee.",
-      "section": "1.1"
+      "explanation": "Een taart in 6 stukken geeft grotere stukken dan in 10.",
+      "simple": "Meer stukken = kleinere stukken. 1/10 is dus kleiner dan 1/6.",
+      "why_wrong": [
+        "10 is wel het grootste getal, maar dan zijn de stukken het kleinst.",
+        "Niet even groot: 6 of 10 stukken is een groot verschil."
+      ]
     },
     {
       "id": "1-24",
-      "type": "choice",
-      "question": "Waar bewaar je je projectbestanden als je in WSL werkt?",
-      "correct": "`~/projects`, in je Linux home",
-      "wrong": [
-        "`/mnt/c/Users/...`",
-        "`C:\\Program Files`",
-        "Maakt niet uit"
-      ],
-      "explanation": "Onder `/mnt/c` is het veel trager en krijg je permissieproblemen.",
-      "simple": "WSL is een Linux-computer die in je Windows woont. Bestanden in je Linux home (`~/projects`) staan in zijn eigen kast, dus hij pakt ze snel. Onder `/mnt/c` moet hij steeds via de Windows-deur, en dat is trager en geeft gedoe met rechten.",
-      "why_wrong": [
-        "`/mnt/c` is de Windows-schijf; daar werkt Linux veel trager en krijg je permissieproblemen.",
-        "`C:\\Program Files` is een Windows-map voor geïnstalleerde programma's, niet voor je eigen code.",
-        "Het maakt wel uit: op de verkeerde plek draait dezelfde code veel trager en loop je vast op rechten."
-      ],
-      "section": "1.1"
+      "type": "truefalse",
+      "section": "1.1",
+      "question": "Een breuk werkt alleen als alle stukken even groot zijn.",
+      "answer": true,
+      "explanation": "1/4 betekent: één van vier gelijke stukken.",
+      "simple": "Een kwart is alleen een kwart als iedereen een even groot stuk krijgt."
     },
     {
       "id": "1-25",
-      "type": "type",
-      "question": "Welk shell-commando print de map waarin je nu zit?",
-      "answers": [
-        "pwd"
+      "type": "choice",
+      "section": "1.1",
+      "question": "I ___ going to read a book.",
+      "correct": "am",
+      "wrong": [
+        "is",
+        "are"
       ],
-      "explanation": "pwd = print working directory.",
-      "simple": "`pwd` staat voor print working directory, oftewel: 'in welke kamer sta ik nu?'. De shell antwoordt met het volledige pad, zoals een adres, bijvoorbeeld `/home/jij/projects`.",
-      "section": "1.1"
+      "explanation": "I → am. I am, he/she/it is, you/we/they are.",
+      "simple": "I hoort bij am. He, she en it horen bij is. You, we en they horen bij are."
     },
     {
       "id": "1-26",
-      "type": "truefalse",
-      "question": "`rm -r map` zet de map in de prullenbak.",
-      "answer": false,
-      "explanation": "De shell heeft geen prullenbak. Weg is weg.",
-      "simple": "De shell is geen Verkenner met een prullenbak. `rm -r map` gooit de map en alles erin meteen weg, alsof je het in de papierversnipperaar stopt. Kijk dus goed voordat je op Enter drukt.",
-      "section": "1.1"
+      "type": "choice",
+      "section": "1.1",
+      "question": "She ___ going to play football.",
+      "correct": "is",
+      "wrong": [
+        "am",
+        "are"
+      ],
+      "explanation": "She → is. I am, he/she/it is, you/we/they are.",
+      "simple": "I hoort bij am. He, she en it horen bij is. You, we en they horen bij are."
     },
     {
       "id": "1-27",
       "type": "choice",
-      "question": "`git push` klaagt over permissies. Wat heb je waarschijnlijk nodig?",
-      "correct": "Een SSH key in je GitHub-account",
+      "section": "1.1",
+      "question": "We ___ going to visit China.",
+      "correct": "are",
       "wrong": [
-        "Een nieuwe repo",
-        "`sudo git push`",
-        "Een andere branch"
+        "am",
+        "is"
       ],
-      "explanation": "`ssh-keygen -t ed25519`, en de inhoud van `~/.ssh/id_ed25519.pub` in GitHub zetten.",
-      "simple": "GitHub wil weten wie er aanklopt voordat je iets mag pushen. Een SSH key is een paar van sleutel en slot: de geheime sleutel blijft op je computer en het slot (`id_ed25519.pub`) hang je bij GitHub op. Past je sleutel in dat slot, dan mag je naar binnen.",
-      "why_wrong": [
-        "Een nieuwe repo heeft hetzelfde probleem: GitHub weet nog steeds niet wie je bent.",
-        "`sudo` geeft je extra rechten op je eigen computer, maar GitHub kent je daardoor nog steeds niet.",
-        "Een andere branch verandert niets aan wie je bent; het probleem is inloggen, niet de branch."
-      ],
-      "section": "1.1"
+      "explanation": "We → are. I am, he/she/it is, you/we/they are.",
+      "simple": "I hoort bij am. He, she en it horen bij is. You, we en they horen bij are."
     },
     {
       "id": "1-28",
       "type": "choice",
-      "question": "Wat doet `global counter` in een functie?",
-      "correct": "Je mag de globale variabele opnieuw toewijzen",
+      "section": "1.1",
+      "question": "They ___ going to build a wall.",
+      "correct": "are",
       "wrong": [
-        "Je maakt een lokale kopie",
-        "Je exporteert hem naar andere modules",
-        "Je maakt hem read-only"
+        "am",
+        "is"
       ],
-      "explanation": "Alleen nodig om een global te herassigneren. Beter: waarde meegeven en returnen.",
-      "simple": "Normaal maakt een functie bij `counter = ...` een eigen, lokale variabele, zoals een kladblok dat alleen in die ene kamer ligt. Met `global counter` zeg je: ik bedoel het grote whiteboard in de gang, en dan mag je dat aanpassen. Netter is de waarde meegeven en het nieuwe resultaat returnen.",
-      "why_wrong": [
-        "Zonder `global` krijg je bij toewijzen een nieuwe lokale variabele; met `global` werk je juist met de echte.",
-        "`global` gaat alleen over het eigen bestand (de module); iets delen met andere bestanden doe je met `import`.",
-        "Het is andersom: met `global` mag je de variabele juist aanpassen."
-      ],
-      "section": "1.5"
+      "explanation": "They → are. I am, he/she/it is, you/we/they are.",
+      "simple": "I hoort bij am. He, she en it horen bij is. You, we en they horen bij are."
     },
     {
       "id": "1-29",
       "type": "choice",
-      "question": "Hoe heet `status = \"open\" if hour < 17 else \"closed\"`?",
-      "correct": "Conditional expression (ternary)",
+      "section": "1.1",
+      "question": "He ___ going to write a letter.",
+      "correct": "is",
       "wrong": [
-        "List comprehension",
-        "Lambda",
-        "Decorator"
+        "am",
+        "are"
       ],
-      "explanation": "Een if/else in één expressie.",
-      "simple": "Het is een if/else in één zin: 'open als het voor vijf uur is, anders dicht'. Python rekent het uit en stopt het antwoord meteen in `status`. Omdat er drie delen in zitten (waarde, voorwaarde, andere waarde), heet het ook wel ternary.",
-      "why_wrong": [
-        "Een list comprehension bouwt een lijst met `[... for ...]`, en hier staat geen `for`.",
-        "Een lambda is een mini-functie zonder naam en begint met het woord `lambda`.",
-        "Een decorator is een regel met `@` boven een functie, die die functie aanpast."
-      ],
-      "section": "1.3"
+      "explanation": "He → is. I am, he/she/it is, you/we/they are.",
+      "simple": "I hoort bij am. He, she en it horen bij is. You, we en they horen bij are."
     },
     {
       "id": "1-30",
       "type": "choice",
-      "question": "Wat print `print(\"AI\" in \" Fayora AI builds \")`?",
-      "correct": "`True`",
+      "section": "1.1",
+      "question": "You ___ going to learn Spanish.",
+      "correct": "are",
       "wrong": [
-        "`False`",
-        "`1`",
-        "Een error"
+        "am",
+        "is"
       ],
-      "explanation": "`in` op strings is een substring-test.",
-      "simple": "`in` bij tekst kijkt of een stukje tekst ergens in een langere tekst zit, zoals een woord zoeken in een zin. `\"AI\"` staat in `\" Fayora AI builds \"`, dus het antwoord is `True`. De spaties eromheen maken niet uit.",
+      "explanation": "You → are. I am, he/she/it is, you/we/they are.",
+      "simple": "I hoort bij am. He, she en it horen bij is. You, we en they horen bij are."
+    },
+    {
+      "id": "1-31",
+      "type": "type",
+      "section": "1.1",
+      "question": "Maak af: Sam / watch a film → Sam ___ going to watch a film.",
+      "answers": [
+        "is"
+      ],
+      "explanation": "Sam is één persoon (he): Sam is going to watch a film.",
+      "simple": "Sam = he, en bij he hoort is.",
+      "exact": true
+    },
+    {
+      "id": "1-32",
+      "type": "truefalse",
+      "section": "1.1",
+      "question": "Going to gebruik je voor iets dat je al van plan bent.",
+      "answer": true,
+      "explanation": "I am going to visit my grandmother on Saturday: dat is een plan.",
+      "simple": "Going to = je hebt het al bedacht en gaat het doen."
+    },
+    {
+      "id": "1-33",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Wat betekent **soy**?",
+      "correct": "ik ben",
+      "wrong": [
+        "jij bent",
+        "hij is"
+      ],
+      "explanation": "ser = zijn: soy (ik ben), eres (jij bent), es (hij/zij is).",
+      "simple": "Het werkwoord verandert per persoon, net als bij ons: ik ben, jij bent, hij is."
+    },
+    {
+      "id": "1-34",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Wat betekent **eres**?",
+      "correct": "jij bent",
+      "wrong": [
+        "ik ben",
+        "zij is"
+      ],
+      "explanation": "ser = zijn: soy (ik ben), eres (jij bent), es (hij/zij is).",
+      "simple": "Het werkwoord verandert per persoon, net als bij ons: ik ben, jij bent, hij is."
+    },
+    {
+      "id": "1-35",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Wat betekent **es**?",
+      "correct": "hij / zij is",
+      "wrong": [
+        "ik ben",
+        "jij bent"
+      ],
+      "explanation": "ser = zijn: soy (ik ben), eres (jij bent), es (hij/zij is).",
+      "simple": "Het werkwoord verandert per persoon, net als bij ons: ik ben, jij bent, hij is."
+    },
+    {
+      "id": "1-36",
+      "type": "type",
+      "section": "1.1",
+      "question": "Hoe zeg je in het Spaans **ik ben**?",
+      "answers": [
+        "soy",
+        "yo soy"
+      ],
+      "explanation": "(yo) soy = ik ben.",
+      "simple": "Je mag yo (ik) meestal weglaten: soy kan alleen 'ik' zijn.",
+      "exact": true
+    },
+    {
+      "id": "1-37",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Wat betekent **¿De dónde eres?**",
+      "correct": "Waar kom je vandaan?",
+      "wrong": [
+        "Hoe heet je?",
+        "Hoe oud ben je?"
+      ],
+      "explanation": "dónde = waar, eres = jij bent. Letterlijk: van waar ben jij?",
+      "simple": "Het antwoord begint met Soy de ... (ik kom uit ...)."
+    },
+    {
+      "id": "1-38",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Langs welke twee grote rivieren ontstonden de eerste Chinese steden?",
+      "correct": "De Gele Rivier en de Yangtze",
+      "wrong": [
+        "De Nijl en de Yangtze",
+        "De Eufraat en de Tigris",
+        "De Gele Rivier en de Donau"
+      ],
+      "explanation": "De oudste dorpen en steden lagen langs de Gele Rivier en de Yangtze, de langste rivier van Azië.",
+      "simple": "Ook in China begon alles bij water: de Gele Rivier (geel door het zand) en de Yangtze.",
       "why_wrong": [
-        "`\"AI\"` staat er echt in, dus de zoektocht slaagt.",
-        "`in` geeft `True` of `False` terug, geen getal.",
-        "`in` werkt prima op strings, dus er komt geen error."
+        "De Nijl stroomt door Egypte.",
+        "Dat zijn de rivieren van Mesopotamië.",
+        "De Donau stroomt door Europa."
+      ]
+    },
+    {
+      "id": "1-39",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Welk patroon zie je bij Egypte, Mesopotamië en China?",
+      "correct": "De eerste beschavingen ontstonden langs grote rivieren",
+      "wrong": [
+        "Ze hadden allemaal dezelfde koning",
+        "Ze lagen allemaal aan de zee",
+        "Ze bouwden allemaal piramides"
       ],
-      "section": "1.2"
+      "explanation": "Water → veel graan → niet iedereen hoeft boer te zijn → steden.",
+      "simple": "Waar water is, groeit eten. Waar genoeg eten is, kunnen mensen ook iets anders doen dan boer zijn.",
+      "why_wrong": [
+        "Elk land had zijn eigen heersers.",
+        "Het ging juist om rivieren, niet om de zee.",
+        "Piramides bouwden vooral de Egyptenaren."
+      ]
+    },
+    {
+      "id": "1-40",
+      "type": "type",
+      "section": "1.1",
+      "question": "Hoe heette de eerste keizer van China?",
+      "answers": [
+        "Qin Shi Huang",
+        "Qin Shihuang",
+        "Qin Shi Hwang"
+      ],
+      "explanation": "In 221 voor Christus veroverde hij alle koninkrijken en noemde zichzelf de eerste keizer.",
+      "simple": "Spreek uit: tsjin sjie hwang. Misschien komt de naam China van zijn familienaam Qin."
+    },
+    {
+      "id": "1-41",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Waarom maakte de eerste keizer schrift, geld en maten overal gelijk?",
+      "correct": "Om van alle koninkrijken één land te maken",
+      "wrong": [
+        "Omdat hij van wiskunde hield",
+        "Om de Muur sneller te bouwen",
+        "Omdat de boeren erom vroegen"
+      ],
+      "explanation": "Hij wilde één land. Daarom overal hetzelfde schrift, geld, dezelfde maten en zelfs dezelfde wielafstand.",
+      "simple": "Als iedereen hetzelfde geld en schrift gebruikt, voelt het meer als één land. Net als Hammurabi met zijn regels.",
+      "why_wrong": [
+        "Het ging om eenheid, niet om wiskunde.",
+        "Dat had er niets mee te maken.",
+        "Hij besliste dat zelf."
+      ]
+    },
+    {
+      "id": "1-42",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Waarom werd de Chinese Muur gebouwd?",
+      "correct": "Om ruiters uit het noorden tegen te houden",
+      "wrong": [
+        "Om de rivier tegen te houden",
+        "Als grens tussen twee keizers",
+        "Om vanaf de maan gezien te worden"
+      ],
+      "explanation": "De eerste keizer liet oude muren aan elkaar bouwen tegen ruiters uit het noorden. Latere keizers bouwden steeds meer bij.",
+      "simple": "De Muur was een verdediging: tegen aanvallers te paard uit het noorden.",
+      "why_wrong": [
+        "Tegen water bouw je een dijk, geen muur met torens.",
+        "Hij beschermde heel China tegen het noorden.",
+        "De Muur is vanaf de maan juist niet te zien."
+      ]
+    },
+    {
+      "id": "1-43",
+      "type": "truefalse",
+      "section": "1.1",
+      "question": "Het meeste van de Muur dat je nu ziet, is 'pas' ongeveer 500 jaar oud.",
+      "answer": true,
+      "explanation": "De Muur groeide in ruim tweeduizend jaar. Wat je nu ziet, is vooral door latere keizers gebouwd.",
+      "simple": "Er werd steeds bijgebouwd. De mooie stukken op foto's zijn veel jonger dan de eerste keizer."
+    },
+    {
+      "id": "1-44",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Hoe werd het leger van klei gevonden?",
+      "correct": "Boeren groeven in 1974 een put om water te vinden",
+      "wrong": [
+        "Archeologen zochten naar goud",
+        "Een storm blies het zand weg",
+        "Het stond in een oud boek"
+      ],
+      "explanation": "In 1974 stootten boeren bij het graven van een put op het hoofd van een soldaat van gebakken klei.",
+      "simple": "Toeval! Boeren zochten water en vonden een heel leger: zo'n achtduizend soldaten.",
+      "why_wrong": [
+        "Het was toeval, niemand zocht ernaar.",
+        "Het lag diep onder de grond.",
+        "Niemand wist waar het lag."
+      ]
+    },
+    {
+      "id": "1-45",
+      "type": "truefalse",
+      "section": "1.1",
+      "question": "Alle soldaten van het leger van klei hebben hetzelfde gezicht.",
+      "answer": false,
+      "explanation": "Elke soldaat heeft een ander gezicht.",
+      "simple": "Ze zijn allemaal anders, alsof elke soldaat een echt mens was."
+    },
+    {
+      "id": "1-46",
+      "type": "choice",
+      "section": "1.1",
+      "question": "Waarom stond het leger van klei onder de grond?",
+      "correct": "Om de eerste keizer na zijn dood te beschermen",
+      "wrong": [
+        "Om de vijand te laten schrikken",
+        "Omdat er geen plek was",
+        "Om de rivier tegen te houden"
+      ],
+      "explanation": "Net als de farao's wilde de keizer in het hiernamaals niets tekortkomen.",
+      "simple": "Het leger hoorde bij zijn graf. Net als de farao's in Egypte nam hij spullen mee voor na zijn dood.",
+      "why_wrong": [
+        "Niemand kon ze zien, ze stonden ondergronds.",
+        "Het was met opzet zo gemaakt.",
+        "Het had niets met water te maken."
+      ]
+    },
+    {
+      "id": "1-47",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Waarop schreven de Chinezen tweeduizend jaar geleden?",
+      "correct": "Op latjes van bamboe",
+      "wrong": [
+        "Op kleitabletten",
+        "Op papyrus",
+        "Op perkament"
+      ],
+      "explanation": "Ze schreven op lange smalle latjes bamboe en bonden die met touw aan elkaar.",
+      "simple": "Een boek was een zware rol hout. Wie veel boeken had, had een kar nodig om te verhuizen.",
+      "why_wrong": [
+        "Klei gebruikten ze in Mesopotamië.",
+        "Papyrus komt uit Egypte.",
+        "Perkament is van dierenhuid en werd in Europa gebruikt."
+      ]
+    },
+    {
+      "id": "1-48",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Waarom was een boek van bamboe onhandig?",
+      "correct": "Het was zwaar en groot",
+      "wrong": [
+        "Het ging snel stuk in de regen",
+        "Je kon er maar één woord op schrijven",
+        "Het was te duur"
+      ],
+      "explanation": "Een boek was een zware rol hout. Wie veel boeken had, had een kar nodig.",
+      "simple": "Stel je voor dat je schooltas vol houten latjes zit.",
+      "why_wrong": [
+        "Daar staat niets over in de tekst.",
+        "Er pasten best woorden op, maar het werd zwaar.",
+        "Juist zijde was duur, bamboe niet."
+      ]
+    },
+    {
+      "id": "1-49",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Waarom schreef niet iedereen op zijde?",
+      "correct": "Zijde was veel te duur",
+      "wrong": [
+        "Zijde was te zwaar",
+        "Inkt bleef niet op zijde zitten",
+        "Zijde was verboden"
+      ],
+      "explanation": "Zijde was licht, maar zo duur dat alleen rijke mensen het konden betalen.",
+      "simple": "Licht en mooi, maar onbetaalbaar.",
+      "why_wrong": [
+        "Zijde is juist heel licht.",
+        "Je kon er prima op schrijven.",
+        "Het was niet verboden, alleen duur."
+      ]
+    },
+    {
+      "id": "1-50",
+      "type": "type",
+      "section": "1.2",
+      "question": "Wie liet rond het jaar 105 zien hoe je goed papier maakt?",
+      "answers": [
+        "Cai Lun"
+      ],
+      "explanation": "Cai Lun was een ambtenaar aan het hof van de keizer.",
+      "simple": "Spreek uit: tsaai loen. Zijn papier was zo goed dat de keizer het overal liet gebruiken."
+    },
+    {
+      "id": "1-51",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Waarvan maakte Cai Lun papier?",
+      "correct": "Boombast, oude lappen en kapotte visnetten",
+      "wrong": [
+        "Bamboe, zijde en klei",
+        "Gras, zand en water",
+        "Schapenwol en lijm"
+      ],
+      "explanation": "Goedkope spullen: boombast, oude lappen en zelfs kapotte visnetten.",
+      "simple": "Hij maakte van afval iets heel waardevols.",
+      "why_wrong": [
+        "Bamboe en zijde waren juist wat ze eerst gebruikten.",
+        "Van zand maak je glas, geen papier.",
+        "Dat staat niet in de tekst."
+      ]
+    },
+    {
+      "id": "1-52",
+      "type": "truefalse",
+      "section": "1.2",
+      "question": "Volgens een oud verhaal kwam het geheim van papier buiten China na een veldslag bij de rivier de Talas, in 751.",
+      "answer": true,
+      "explanation": "De Arabieren wonnen en namen gevangenen mee naar Samarkand. Een paar wisten hoe je papier maakt.",
+      "simple": "Dat is een oud verhaal: zo vertellen mensen het, maar we weten niet zeker of het precies zo ging."
+    },
+    {
+      "id": "1-53",
+      "type": "choice",
+      "section": "1.2",
+      "question": "In welke twee steden stonden daarna de eerste papiermolens buiten China?",
+      "correct": "Samarkand en Bagdad",
+      "wrong": [
+        "Rome en Athene",
+        "Bagdad en Caïro",
+        "Samarkand en Rome"
+      ],
+      "explanation": "Eerst Samarkand, daarna Bagdad, in het oude Mesopotamië.",
+      "simple": "Het papier reisde naar het westen: Samarkand, toen Bagdad.",
+      "why_wrong": [
+        "Daar kwam het papier pas veel later.",
+        "Caïro kwam later; de tekst noemt Samarkand en Bagdad.",
+        "Rome kwam veel later."
+      ]
+    },
+    {
+      "id": "1-54",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat betekent **vezels**?",
+      "correct": "Heel dunne draadjes",
+      "wrong": [
+        "Grote stukken hout",
+        "Kleine steentjes",
+        "Natte lappen"
+      ],
+      "explanation": "Vezels zijn heel dunne draadjes. Van een pap van vezels maak je papier.",
+      "simple": "Kijk eens heel goed naar de rand van een gescheurd papiertje: je ziet de vezels.",
+      "why_wrong": [
+        "Vezels zijn juist heel dun.",
+        "Steentjes zitten niet in papier.",
+        "Lappen bestaan uit vezels, maar zijn zelf geen vezels."
+      ]
+    },
+    {
+      "id": "1-55",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is een **ambtenaar**?",
+      "correct": "Iemand die voor de regering werkt",
+      "wrong": [
+        "Een soldaat",
+        "Een boer",
+        "Een handelaar"
+      ],
+      "explanation": "Cai Lun werkte voor de keizer: hij was ambtenaar.",
+      "simple": "Een ambtenaar werkt voor het land, vroeger voor de keizer.",
+      "why_wrong": [
+        "Een soldaat vecht in het leger.",
+        "Een boer werkt op het land.",
+        "Een handelaar koopt en verkoopt."
+      ]
+    },
+    {
+      "id": "1-56",
+      "type": "type",
+      "section": "1.2",
+      "question": "1/2 van 16 = ?",
+      "answers": [
+        "8"
+      ],
+      "explanation": "16 : 2 = 8.",
+      "simple": "Verdeel 16 in 2 gelijke groepjes. Hoeveel zit er in één groepje?",
+      "exact": true
+    },
+    {
+      "id": "1-57",
+      "type": "type",
+      "section": "1.2",
+      "question": "1/3 van 21 = ?",
+      "answers": [
+        "7"
+      ],
+      "explanation": "21 : 3 = 7.",
+      "simple": "Verdeel 21 in 3 gelijke groepjes. Hoeveel zit er in één groepje?",
+      "exact": true
+    },
+    {
+      "id": "1-58",
+      "type": "type",
+      "section": "1.2",
+      "question": "1/4 van 28 = ?",
+      "answers": [
+        "7"
+      ],
+      "explanation": "28 : 4 = 7.",
+      "simple": "Verdeel 28 in 4 gelijke groepjes. Hoeveel zit er in één groepje?",
+      "exact": true
+    },
+    {
+      "id": "1-59",
+      "type": "type",
+      "section": "1.2",
+      "question": "1/5 van 45 = ?",
+      "answers": [
+        "9"
+      ],
+      "explanation": "45 : 5 = 9.",
+      "simple": "Verdeel 45 in 5 gelijke groepjes. Hoeveel zit er in één groepje?",
+      "exact": true
+    },
+    {
+      "id": "1-60",
+      "type": "type",
+      "section": "1.2",
+      "question": "1/10 van 70 = ?",
+      "answers": [
+        "7"
+      ],
+      "explanation": "70 : 10 = 7.",
+      "simple": "Verdeel 70 in 10 gelijke groepjes. Hoeveel zit er in één groepje?",
+      "exact": true
+    },
+    {
+      "id": "1-61",
+      "type": "type",
+      "section": "1.2",
+      "question": "2/3 van 21 = ?",
+      "answers": [
+        "14"
+      ],
+      "explanation": "21 : 3 = 7, 7 × 2 = 14.",
+      "simple": "Deel door de noemer (onder), keer de teller (boven).",
+      "exact": true
+    },
+    {
+      "id": "1-62",
+      "type": "type",
+      "section": "1.2",
+      "question": "3/4 van 28 = ?",
+      "answers": [
+        "21"
+      ],
+      "explanation": "28 : 4 = 7, 7 × 3 = 21.",
+      "simple": "Deel door de noemer (onder), keer de teller (boven).",
+      "exact": true
+    },
+    {
+      "id": "1-63",
+      "type": "type",
+      "section": "1.2",
+      "question": "2/5 van 45 = ?",
+      "answers": [
+        "18"
+      ],
+      "explanation": "45 : 5 = 9, 9 × 2 = 18.",
+      "simple": "Deel door de noemer (onder), keer de teller (boven).",
+      "exact": true
+    },
+    {
+      "id": "1-64",
+      "type": "type",
+      "section": "1.2",
+      "question": "3/10 van 70 = ?",
+      "answers": [
+        "21"
+      ],
+      "explanation": "70 : 10 = 7, 7 × 3 = 21.",
+      "simple": "Deel door de noemer (onder), keer de teller (boven).",
+      "exact": true
+    },
+    {
+      "id": "1-65",
+      "type": "type",
+      "section": "1.2",
+      "question": "5/6 van 36 = ?",
+      "answers": [
+        "30"
+      ],
+      "explanation": "36 : 6 = 6, 6 × 5 = 30.",
+      "simple": "Deel door de noemer (onder), keer de teller (boven).",
+      "exact": true
+    },
+    {
+      "id": "1-66",
+      "type": "type",
+      "section": "1.2",
+      "question": "Tomorrow it ___ (rain).",
+      "answers": [
+        "will rain"
+      ],
+      "explanation": "will + gewoon werkwoord: will rain.",
+      "simple": "Na will komt het werkwoord zonder -s of -ed.",
+      "exact": true
+    },
+    {
+      "id": "1-67",
+      "type": "type",
+      "section": "1.2",
+      "question": "I ___ (help) you with your bag.",
+      "answers": [
+        "will help"
+      ],
+      "explanation": "will + gewoon werkwoord: will help.",
+      "simple": "Na will komt het werkwoord zonder -s of -ed.",
+      "exact": true
+    },
+    {
+      "id": "1-68",
+      "type": "type",
+      "section": "1.2",
+      "question": "She ___ (be) ten next year.",
+      "answers": [
+        "will be"
+      ],
+      "explanation": "will + gewoon werkwoord: will be.",
+      "simple": "Na will komt het werkwoord zonder -s of -ed.",
+      "exact": true
+    },
+    {
+      "id": "1-69",
+      "type": "type",
+      "section": "1.2",
+      "question": "We ___ (visit) China one day.",
+      "answers": [
+        "will visit"
+      ],
+      "explanation": "will + gewoon werkwoord: will visit.",
+      "simple": "Na will komt het werkwoord zonder -s of -ed.",
+      "exact": true
+    },
+    {
+      "id": "1-70",
+      "type": "type",
+      "section": "1.2",
+      "question": "I think they ___ (win) the match.",
+      "answers": [
+        "will win"
+      ],
+      "explanation": "will + gewoon werkwoord: will win.",
+      "simple": "Na will komt het werkwoord zonder -s of -ed.",
+      "exact": true
+    },
+    {
+      "id": "1-71",
+      "type": "type",
+      "section": "1.2",
+      "question": "Schrijf de korte vorm: **I will**",
+      "answers": [
+        "I'll"
+      ],
+      "explanation": "I will → I'll.",
+      "simple": "Will wordt 'll, met een apostrof ervoor.",
+      "exact": true
+    },
+    {
+      "id": "1-72",
+      "type": "type",
+      "section": "1.2",
+      "question": "Schrijf de korte vorm: **he will**",
+      "answers": [
+        "he'll"
+      ],
+      "explanation": "he will → he'll.",
+      "simple": "Will wordt 'll, met een apostrof ervoor.",
+      "exact": true
+    },
+    {
+      "id": "1-73",
+      "type": "type",
+      "section": "1.2",
+      "question": "Schrijf de korte vorm: **they will**",
+      "answers": [
+        "they'll"
+      ],
+      "explanation": "they will → they'll.",
+      "simple": "Will wordt 'll, met een apostrof ervoor.",
+      "exact": true
+    },
+    {
+      "id": "1-74",
+      "type": "choice",
+      "section": "1.2",
+      "question": "**It will rain tomorrow.** Wat is dit?",
+      "correct": "Een voorspelling",
+      "wrong": [
+        "Een belofte",
+        "Een plan"
+      ],
+      "explanation": "Will gebruik je voor voorspellingen (it will rain) en beloftes (I will help you).",
+      "simple": "Je weet niet zeker of het gaat regenen: je voorspelt het.",
+      "why_wrong": [
+        "Een belofte is iets wat jij zelf gaat doen: I will help you.",
+        "Een plan maak je met going to."
+      ]
+    },
+    {
+      "id": "1-75",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Welke zin is goed?",
+      "correct": "She will help you.",
+      "wrong": [
+        "She will helps you.",
+        "She wills help you.",
+        "She will helped you."
+      ],
+      "explanation": "Will is voor iedereen hetzelfde, en het werkwoord erna krijgt geen -s of -ed.",
+      "simple": "Na will: het kale werkwoord. Simpel!",
+      "why_wrong": [
+        "Na will geen -s.",
+        "Will krijgt nooit een -s.",
+        "Na will geen -ed."
+      ]
+    },
+    {
+      "id": "1-76",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat betekent **tengo**?",
+      "correct": "ik heb",
+      "wrong": [
+        "jij hebt",
+        "hij heeft"
+      ],
+      "explanation": "tener = hebben: tengo, tienes, tiene.",
+      "simple": "Tengo diez años = ik ben tien (letterlijk: ik heb tien jaren)."
+    },
+    {
+      "id": "1-77",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat betekent **tienes**?",
+      "correct": "jij hebt",
+      "wrong": [
+        "ik heb",
+        "zij heeft"
+      ],
+      "explanation": "tener = hebben: tengo, tienes, tiene.",
+      "simple": "Tengo diez años = ik ben tien (letterlijk: ik heb tien jaren)."
+    },
+    {
+      "id": "1-78",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat betekent **tiene**?",
+      "correct": "hij / zij heeft",
+      "wrong": [
+        "ik heb",
+        "jij hebt"
+      ],
+      "explanation": "tener = hebben: tengo, tienes, tiene.",
+      "simple": "Tengo diez años = ik ben tien (letterlijk: ik heb tien jaren)."
+    },
+    {
+      "id": "1-79",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is **un perro**?",
+      "correct": "een hond",
+      "wrong": [
+        "een kat",
+        "een vogel",
+        "een vis"
+      ],
+      "explanation": "un perro = een hond.",
+      "simple": "Zeg het hardop terwijl je aan het dier denkt."
+    },
+    {
+      "id": "1-80",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is **un gato**?",
+      "correct": "een kat",
+      "wrong": [
+        "een hond",
+        "een vogel",
+        "een vis"
+      ],
+      "explanation": "un gato = een kat.",
+      "simple": "Zeg het hardop terwijl je aan het dier denkt."
+    },
+    {
+      "id": "1-81",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is **un pájaro**?",
+      "correct": "een vogel",
+      "wrong": [
+        "een hond",
+        "een kat",
+        "een vis"
+      ],
+      "explanation": "un pájaro = een vogel.",
+      "simple": "Zeg het hardop terwijl je aan het dier denkt."
+    },
+    {
+      "id": "1-82",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is **un pez**?",
+      "correct": "een vis",
+      "wrong": [
+        "een hond",
+        "een kat",
+        "een vogel"
+      ],
+      "explanation": "un pez = een vis.",
+      "simple": "Zeg het hardop terwijl je aan het dier denkt."
+    },
+    {
+      "id": "1-83",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is **un caballo**?",
+      "correct": "een paard",
+      "wrong": [
+        "een hond",
+        "een kat",
+        "een vogel"
+      ],
+      "explanation": "un caballo = een paard.",
+      "simple": "Zeg het hardop terwijl je aan het dier denkt."
+    },
+    {
+      "id": "1-84",
+      "type": "choice",
+      "section": "1.2",
+      "question": "**No, no tengo perro.** Waarom staat er twee keer no?",
+      "correct": "De eerste is 'nee', de tweede is 'niet'",
+      "wrong": [
+        "Dat is een typfout",
+        "Om het extra hard te zeggen",
+        "Omdat perro mannelijk is"
+      ],
+      "explanation": "No, no tengo perro = Nee, ik heb geen (niet een) hond.",
+      "simple": "In het Spaans zeg je: nee, ik niet heb hond.",
+      "why_wrong": [
+        "Het hoort echt zo.",
+        "Het is gewoon de regel, geen nadruk.",
+        "Dat heeft er niets mee te maken."
+      ]
+    },
+    {
+      "id": "1-85",
+      "type": "type",
+      "section": "1.2",
+      "question": "Hoe vraag je in het Spaans: **Heb jij een hond?**",
+      "answers": [
+        "¿Tienes un perro?",
+        "tienes un perro",
+        "tienes un perro?"
+      ],
+      "explanation": "¿Tienes un perro? In het Spaans staat er ook een omgekeerd vraagteken vooraan.",
+      "simple": "tienes = jij hebt, un perro = een hond."
+    },
+    {
+      "id": "1-86",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Hoe noemen wij de Chinese leraar Kongzi?",
+      "correct": "Confucius",
+      "wrong": [
+        "Qin Shi Huang",
+        "Cai Lun",
+        "Hammurabi"
+      ],
+      "explanation": "Kongzi leefde zo'n 2500 jaar geleden. Wij noemen hem Confucius.",
+      "simple": "Hij was geen koning, maar zijn ideeën werden belangrijker dan die van alle keizers.",
+      "why_wrong": [
+        "Dat was de eerste keizer.",
+        "Die maakte papier.",
+        "Dat was een koning uit Mesopotamië."
+      ]
+    },
+    {
+      "id": "1-87",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat is de gulden regel van Confucius?",
+      "correct": "Wat je zelf niet wilt dat jou wordt aangedaan, doe dat ook een ander niet aan",
+      "wrong": [
+        "Oog om oog, tand om tand",
+        "Wie het hardst werkt, wint",
+        "Doe altijd wat de keizer zegt"
+      ],
+      "explanation": "Dat antwoordde Confucius op de vraag of er één woord is om je hele leven naar te leven.",
+      "simple": "Wil je niet uitgelachen worden? Lach een ander dan ook niet uit.",
+      "why_wrong": [
+        "Dat is de regel van Hammurabi.",
+        "Dat zei Confucius niet.",
+        "Het ging hem om hoe je met anderen omgaat."
+      ]
+    },
+    {
+      "id": "1-88",
+      "type": "choice",
+      "section": "1.2",
+      "question": "Wat betekent **gulden** in 'de gulden regel'?",
+      "correct": "Van goud",
+      "wrong": [
+        "Van zilver",
+        "Heel oud",
+        "Heel streng"
+      ],
+      "explanation": "Gulden betekent: van goud. Zo waardevol is de regel.",
+      "simple": "Een regel die evenveel waard is als goud.",
+      "why_wrong": [
+        "Goud, niet zilver.",
+        "Het gaat om de waarde, niet de leeftijd.",
+        "Het gaat om de waarde, niet om strengheid."
+      ]
+    },
+    {
+      "id": "1-89",
+      "type": "truefalse",
+      "section": "1.2",
+      "question": "Bijna elke grote godsdienst en filosofie heeft een eigen versie van de gulden regel.",
+      "answer": true,
+      "explanation": "De gulden regel komt overal ter wereld voor, in veel verschillende woorden.",
+      "simple": "Vraag thuis eens welke versie jullie kennen."
+    },
+    {
+      "id": "1-90",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **schrijven**: ik heb ___",
+      "answers": [
+        "geschreven"
+      ],
+      "explanation": "schrijven is een sterk werkwoord: ge- ervoor, -en erachter: geschreven.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-91",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **lezen**: ik heb ___",
+      "answers": [
+        "gelezen"
+      ],
+      "explanation": "lezen is een sterk werkwoord: ge- ervoor, -en erachter: gelezen.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-92",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **eten**: ik heb ___",
+      "answers": [
+        "gegeten"
+      ],
+      "explanation": "eten is een sterk werkwoord: ge- ervoor, -en erachter: gegeten.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-93",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **zien**: ik heb ___",
+      "answers": [
+        "gezien"
+      ],
+      "explanation": "zien is een sterk werkwoord: ge- ervoor, -en erachter: gezien.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-94",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **vinden**: ik heb ___",
+      "answers": [
+        "gevonden"
+      ],
+      "explanation": "vinden is een sterk werkwoord: ge- ervoor, -en erachter: gevonden.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-95",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **drinken**: ik heb ___",
+      "answers": [
+        "gedronken"
+      ],
+      "explanation": "drinken is een sterk werkwoord: ge- ervoor, -en erachter: gedronken.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-96",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **komen**: ik ben ___",
+      "answers": [
+        "gekomen"
+      ],
+      "explanation": "komen is een sterk werkwoord: ge- ervoor, -en erachter: gekomen.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-97",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **vallen**: ik ben ___",
+      "answers": [
+        "gevallen"
+      ],
+      "explanation": "vallen is een sterk werkwoord: ge- ervoor, -en erachter: gevallen.",
+      "simple": "Sterke werkwoorden veranderen van klank en krijgen ge- ... -en. Geen 't kofschip nodig.",
+      "exact": true
+    },
+    {
+      "id": "1-98",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Wij ___ naar China gegaan.",
+      "correct": "zijn",
+      "wrong": [
+        "hebben"
+      ],
+      "explanation": "Je gaat ergens naartoe → zijn.",
+      "simple": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn. Zeg het hardop: je oren weten het al."
+    },
+    {
+      "id": "1-99",
+      "type": "choice",
+      "section": "1.3",
+      "question": "De vaas ___ op de grond gevallen.",
+      "correct": "is",
+      "wrong": [
+        "heeft"
+      ],
+      "explanation": "Er verandert iets (de vaas valt) → zijn.",
+      "simple": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn. Zeg het hardop: je oren weten het al."
+    },
+    {
+      "id": "1-100",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Ik ___ rijst met stokjes gegeten.",
+      "correct": "heb",
+      "wrong": [
+        "ben"
+      ],
+      "explanation": "Gewoon iets doen → hebben.",
+      "simple": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn. Zeg het hardop: je oren weten het al."
+    },
+    {
+      "id": "1-101",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Wij ___ de Muur gezien.",
+      "correct": "hebben",
+      "wrong": [
+        "zijn"
+      ],
+      "explanation": "Gewoon iets doen → hebben.",
+      "simple": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn. Zeg het hardop: je oren weten het al."
+    },
+    {
+      "id": "1-102",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Sam ___ dit jaar heel hard gegroeid.",
+      "correct": "is",
+      "wrong": [
+        "heeft"
+      ],
+      "explanation": "Er verandert iets (groeien) → zijn.",
+      "simple": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn. Zeg het hardop: je oren weten het al."
+    },
+    {
+      "id": "1-103",
+      "type": "choice",
+      "section": "1.3",
+      "question": "De handelaar ___ uit Samarkand gekomen.",
+      "correct": "is",
+      "wrong": [
+        "heeft"
+      ],
+      "explanation": "Je komt ergens vandaan → zijn.",
+      "simple": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn. Zeg het hardop: je oren weten het al."
+    },
+    {
+      "id": "1-104",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Is **lezen** een sterk of een zwak werkwoord?",
+      "correct": "Sterk",
+      "wrong": [
+        "Zwak"
+      ],
+      "explanation": "lezen → las → gelezen. Het verandert van klank en krijgt -en.",
+      "simple": "Sterk = de klank verandert (lezen, las). Zwak = je plakt er t of d achter."
+    },
+    {
+      "id": "1-105",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Is **bouwen** een sterk of een zwak werkwoord?",
+      "correct": "Zwak",
+      "wrong": [
+        "Sterk"
+      ],
+      "explanation": "bouwen → bouwde → gebouwd. Geen klankverandering, wel een d.",
+      "simple": "Bij zwakke werkwoorden blijft de klank hetzelfde."
+    },
+    {
+      "id": "1-106",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/2 = ?/4",
+      "answers": [
+        "2"
+      ],
+      "explanation": "2 × 2 = 4, dus ook 1 × 2 = 2: 1/2 = 2/4.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-107",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/2 = ?/8",
+      "answers": [
+        "4"
+      ],
+      "explanation": "2 × 4 = 8, dus ook 1 × 4 = 4: 1/2 = 4/8.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-108",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/3 = ?/6",
+      "answers": [
+        "2"
+      ],
+      "explanation": "3 × 2 = 6, dus ook 1 × 2 = 2: 1/3 = 2/6.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-109",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/3 = ?/9",
+      "answers": [
+        "3"
+      ],
+      "explanation": "3 × 3 = 9, dus ook 1 × 3 = 3: 1/3 = 3/9.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-110",
+      "type": "type",
+      "section": "1.3",
+      "question": "2/3 = ?/6",
+      "answers": [
+        "4"
+      ],
+      "explanation": "3 × 2 = 6, dus ook 2 × 2 = 4: 2/3 = 4/6.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-111",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/4 = ?/8",
+      "answers": [
+        "2"
+      ],
+      "explanation": "4 × 2 = 8, dus ook 1 × 2 = 2: 1/4 = 2/8.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-112",
+      "type": "type",
+      "section": "1.3",
+      "question": "3/4 = ?/8",
+      "answers": [
+        "6"
+      ],
+      "explanation": "4 × 2 = 8, dus ook 3 × 2 = 6: 3/4 = 6/8.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-113",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/5 = ?/10",
+      "answers": [
+        "2"
+      ],
+      "explanation": "5 × 2 = 10, dus ook 1 × 2 = 2: 1/5 = 2/10.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-114",
+      "type": "type",
+      "section": "1.3",
+      "question": "2/5 = ?/10",
+      "answers": [
+        "4"
+      ],
+      "explanation": "5 × 2 = 10, dus ook 2 × 2 = 4: 2/5 = 4/10.",
+      "simple": "Doe de teller en de noemer keer hetzelfde getal, dan blijft de breuk even groot.",
+      "exact": true
+    },
+    {
+      "id": "1-115",
+      "type": "type",
+      "section": "1.3",
+      "question": "1/2 = 5/?",
+      "answers": [
+        "10"
+      ],
+      "explanation": "1 × 5 = 5, dus ook 2 × 5 = 10.",
+      "simple": "Wat je boven doet, doe je ook onder.",
+      "exact": true
+    },
+    {
+      "id": "1-116",
+      "type": "truefalse",
+      "section": "1.3",
+      "question": "1/2, 2/4 en 4/8 zijn even groot.",
+      "answer": true,
+      "explanation": "Het zijn gelijkwaardige breuken: 1/2 = 2/4 = 4/8.",
+      "simple": "Hoe meer stukken, hoe kleiner elk stuk, maar samen blijft het even veel."
+    },
+    {
+      "id": "1-117",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Maak ontkennend: **She will come.**",
+      "correct": "She won't come.",
+      "wrong": [
+        "She will not comes.",
+        "She don't will come.",
+        "She isn't come."
+      ],
+      "explanation": "Bij een vraag ruilen am/is/are en will van plek met het onderwerp. Ontkennend: not of won't.",
+      "simple": "Vraag: will of are naar voren. Nee: not erbij (won't = will not)."
+    },
+    {
+      "id": "1-118",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Maak ontkennend: **I am going to eat rice.**",
+      "correct": "I am not going to eat rice.",
+      "wrong": [
+        "I not am going to eat rice.",
+        "I won't going to eat rice.",
+        "I am going not to eat rice."
+      ],
+      "explanation": "Bij een vraag ruilen am/is/are en will van plek met het onderwerp. Ontkennend: not of won't.",
+      "simple": "Vraag: will of are naar voren. Nee: not erbij (won't = will not)."
+    },
+    {
+      "id": "1-119",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Maak er een vraag van: **He will help.**",
+      "correct": "Will he help?",
+      "wrong": [
+        "He will help?",
+        "Does he will help?",
+        "Will help he?"
+      ],
+      "explanation": "Bij een vraag ruilen am/is/are en will van plek met het onderwerp. Ontkennend: not of won't.",
+      "simple": "Vraag: will of are naar voren. Nee: not erbij (won't = will not)."
+    },
+    {
+      "id": "1-120",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Maak er een vraag van: **You are going to visit Spain.**",
+      "correct": "Are you going to visit Spain?",
+      "wrong": [
+        "You are going to visit Spain?",
+        "Do you going to visit Spain?",
+        "Going you to visit Spain?"
+      ],
+      "explanation": "Bij een vraag ruilen am/is/are en will van plek met het onderwerp. Ontkennend: not of won't.",
+      "simple": "Vraag: will of are naar voren. Nee: not erbij (won't = will not)."
+    },
+    {
+      "id": "1-121",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Maak er een vraag van: **It will snow.**",
+      "correct": "Will it snow?",
+      "wrong": [
+        "It will snow?",
+        "Does it will snow?",
+        "Will snow it?"
+      ],
+      "explanation": "Bij een vraag ruilen am/is/are en will van plek met het onderwerp. Ontkennend: not of won't.",
+      "simple": "Vraag: will of are naar voren. Nee: not erbij (won't = will not)."
+    },
+    {
+      "id": "1-122",
+      "type": "type",
+      "section": "1.3",
+      "question": "**won't** is de korte vorm van will ___",
+      "answers": [
+        "not"
+      ],
+      "explanation": "won't = will not.",
+      "simple": "I won't swim = I will not swim.",
+      "exact": true
+    },
+    {
+      "id": "1-123",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **lunes**?",
+      "correct": "maandag",
+      "wrong": [
+        "dinsdag",
+        "woensdag",
+        "donderdag"
+      ],
+      "explanation": "lunes = maandag. Komt van: luna = maan, net als máándag.",
+      "simple": "Ezelsbruggetje: luna = maan, net als máándag."
+    },
+    {
+      "id": "1-124",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **martes**?",
+      "correct": "dinsdag",
+      "wrong": [
+        "maandag",
+        "woensdag",
+        "donderdag"
+      ],
+      "explanation": "martes = dinsdag. Komt van: de planeet Mars.",
+      "simple": "Ezelsbruggetje: de planeet Mars."
+    },
+    {
+      "id": "1-125",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **miércoles**?",
+      "correct": "woensdag",
+      "wrong": [
+        "maandag",
+        "dinsdag",
+        "donderdag"
+      ],
+      "explanation": "miércoles = woensdag. Komt van: de planeet Mercurius.",
+      "simple": "Ezelsbruggetje: de planeet Mercurius."
+    },
+    {
+      "id": "1-126",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **jueves**?",
+      "correct": "donderdag",
+      "wrong": [
+        "maandag",
+        "dinsdag",
+        "woensdag"
+      ],
+      "explanation": "jueves = donderdag. Komt van: de planeet Jupiter.",
+      "simple": "Ezelsbruggetje: de planeet Jupiter."
+    },
+    {
+      "id": "1-127",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **viernes**?",
+      "correct": "vrijdag",
+      "wrong": [
+        "maandag",
+        "dinsdag",
+        "woensdag"
+      ],
+      "explanation": "viernes = vrijdag. Komt van: de planeet Venus.",
+      "simple": "Ezelsbruggetje: de planeet Venus."
+    },
+    {
+      "id": "1-128",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **sábado**?",
+      "correct": "zaterdag",
+      "wrong": [
+        "maandag",
+        "dinsdag",
+        "woensdag"
+      ],
+      "explanation": "sábado = zaterdag. Komt van: de sabbat.",
+      "simple": "Ezelsbruggetje: de sabbat."
+    },
+    {
+      "id": "1-129",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welke dag is **domingo**?",
+      "correct": "zondag",
+      "wrong": [
+        "maandag",
+        "dinsdag",
+        "woensdag"
+      ],
+      "explanation": "domingo = zondag. Komt van: Dominus = de Heer.",
+      "simple": "Ezelsbruggetje: Dominus = de Heer."
+    },
+    {
+      "id": "1-130",
+      "type": "type",
+      "section": "1.3",
+      "question": "Hoe zeg je **maandag** in het Spaans?",
+      "answers": [
+        "lunes"
+      ],
+      "explanation": "lunes komt van luna (maan), net als máándag.",
+      "simple": "Maan = luna → lunes.",
+      "exact": true
+    },
+    {
+      "id": "1-131",
+      "type": "type",
+      "section": "1.3",
+      "question": "Hoe zeg je **vrijdag** in het Spaans?",
+      "answers": [
+        "viernes"
+      ],
+      "explanation": "viernes komt van de planeet Venus.",
+      "simple": "Venus → viernes.",
+      "exact": true
+    },
+    {
+      "id": "1-132",
+      "type": "truefalse",
+      "section": "1.3",
+      "question": "In het Spaans schrijf je de dagen van de week met een hoofdletter.",
+      "answer": false,
+      "explanation": "Dagen schrijf je in het Spaans met een kleine letter: lunes, niet Lunes.",
+      "simple": "Kleine letter, net als in het Nederlands."
+    },
+    {
+      "id": "1-133",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Wat betekent **¿Qué día es hoy?**",
+      "correct": "Welke dag is het vandaag?",
+      "wrong": [
+        "Hoe laat is het?",
+        "Wat doe je vandaag?"
+      ],
+      "explanation": "qué = welke/wat, día = dag, hoy = vandaag.",
+      "simple": "Antwoord: Hoy es miércoles. (Vandaag is het woensdag.)"
+    },
+    {
+      "id": "1-134",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Wat is een **variabele** in Scratch?",
+      "correct": "Een doosje met een naam, waar een getal in zit",
+      "wrong": [
+        "Een sprite die beweegt",
+        "Een geluid",
+        "Een achtergrond"
+      ],
+      "explanation": "Een variabele onthoudt iets, zoals je score. Je kunt het getal veranderen, ophalen of er iets bij optellen.",
+      "simple": "Een doosje met 'score' erop. Elke punt gooi je er één bij.",
+      "why_wrong": [
+        "Een sprite is een figuurtje.",
+        "Geluiden vind je bij Geluid.",
+        "Een achtergrond is het decor."
+      ]
+    },
+    {
+      "id": "1-135",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Welk blok zet de score aan het begin van een spel terug op nul?",
+      "correct": "maak score 0",
+      "wrong": [
+        "verander score met 1",
+        "wacht 1 seconden",
+        "herhaal"
+      ],
+      "explanation": "Aan het begin van elk spel zet je de score met 'maak score 0' terug op nul.",
+      "simple": "Maak = zet het doosje op precies dat getal.",
+      "why_wrong": [
+        "Dat doet er één punt bij.",
+        "Dat wacht alleen.",
+        "Dat herhaalt blokken."
+      ]
+    },
+    {
+      "id": "1-136",
+      "type": "choice",
+      "section": "1.3",
+      "question": "Wat doet het blok **verander score met 1**?",
+      "correct": "Er komt één punt bij",
+      "wrong": [
+        "De score wordt 1",
+        "De score wordt 0",
+        "Het spel stopt"
+      ],
+      "explanation": "Verander = optellen. Maak = precies dat getal neerzetten.",
+      "simple": "Verander score met 1: het doosje krijgt er één bij.",
+      "why_wrong": [
+        "Dat zou 'maak score 1' zijn.",
+        "Dat doet 'maak score 0'.",
+        "Daarvoor is 'stop alle'."
+      ]
+    },
+    {
+      "id": "1-137",
+      "type": "truefalse",
+      "section": "1.3",
+      "question": "Als je **wacht 1** verandert in **wacht 0.7**, wordt het spel makkelijker.",
+      "answer": false,
+      "explanation": "Je hebt minder tijd om te klikken, dus het wordt moeilijker en je score gaat omlaag.",
+      "simple": "Minder wachten = de lantaarn springt sneller weg."
+    },
+    {
+      "id": "1-138",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Waarvan wordt zijde gemaakt?",
+      "correct": "Van de draad van de cocon van de zijderups",
+      "wrong": [
+        "Van de bast van de moerbeiboom",
+        "Van katoen",
+        "Van schapenwol"
+      ],
+      "explanation": "Eén cocon is één draad van honderden meters lang.",
+      "simple": "Een rupsje spint een cocon van één heel lange draad, en daar weef je stof van.",
+      "why_wrong": [
+        "De zijderups eet de bladeren van de moerbeiboom, maar zijde komt van de cocon.",
+        "Katoen groeit aan een plant.",
+        "Wol komt van schapen."
+      ]
+    },
+    {
+      "id": "1-139",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat dacht een Romeinse schrijver over zijde?",
+      "correct": "Dat zijde aan bomen groeide",
+      "wrong": [
+        "Dat het van goud was",
+        "Dat het uit Egypte kwam",
+        "Dat het van spinnen kwam"
+      ],
+      "explanation": "In Rome wisten ze niet waar zijde vandaan kwam.",
+      "simple": "Ze betaalden er met goud voor, maar hadden geen idee hoe het gemaakt werd.",
+      "why_wrong": [
+        "Ze betaalden er met goud voor.",
+        "Het kwam uit China.",
+        "Dat staat niet in de tekst."
+      ]
+    },
+    {
+      "id": "1-140",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Waarom vergelijkt de tekst de Zijderoute met een **estafette**?",
+      "correct": "Bijna niemand liep de hele weg; de zijde ging van handelaar naar handelaar",
+      "wrong": [
+        "Omdat de handelaars hard renden",
+        "Omdat het een wedstrijd was",
+        "Omdat er stokjes werden vervoerd"
+      ],
+      "explanation": "Een handelaar bracht zijn zijde naar een markt, een ander kocht het en bracht het verder, enzovoort.",
+      "simple": "Net als bij een estafette werd alles doorgegeven, maanden lang.",
+      "why_wrong": [
+        "Karavanen gingen juist langzaam.",
+        "Er werd gehandeld, niet gewedstreden.",
+        "Er werden spullen vervoerd, geen stokjes."
+      ]
+    },
+    {
+      "id": "1-141",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat is een **karavanserai**?",
+      "correct": "Een herberg langs de route, voor mensen en dieren",
+      "wrong": [
+        "Een rij kamelen",
+        "Een markt in Samarkand",
+        "Een schip"
+      ],
+      "explanation": "Elke dagreis stond er een herberg waar mensen en dieren konden eten en slapen.",
+      "simple": "Een soort hotel voor karavanen.",
+      "why_wrong": [
+        "Een rij kamelen is een karavaan.",
+        "Het was een herberg, geen markt.",
+        "De Zijderoute ging over land."
+      ]
+    },
+    {
+      "id": "1-142",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat ging er over de Zijderoute naar het **oosten**, naar China?",
+      "correct": "Glas en paarden",
+      "wrong": [
+        "Zijde en papier",
+        "Thee en porselein",
+        "Bamboe en zijde"
+      ],
+      "explanation": "Naar het westen: zijde, papier, thee, porselein. Naar het oosten: glas, paarden, goud en zilver, druiven.",
+      "simple": "Wat China maakte, ging naar het westen. Wat het westen had, ging naar het oosten.",
+      "why_wrong": [
+        "Die gingen juist naar het westen.",
+        "Die kwamen uit China en gingen naar het westen.",
+        "Die kwamen uit China."
+      ]
+    },
+    {
+      "id": "1-143",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat reisde er volgens de tekst **onzichtbaar** mee?",
+      "correct": "Verhalen, ideeën en godsdiensten (en helaas ziektes)",
+      "wrong": [
+        "Geld en goud",
+        "Kamelen",
+        "Brieven van de keizer"
+      ],
+      "explanation": "Handel is ruilen, en elke ruil bracht ook nieuwe ideeën mee.",
+      "simple": "Je kunt een idee niet zien, maar het reist wel mee.",
+      "why_wrong": [
+        "Goud kun je gewoon zien.",
+        "Kamelen zie je ook.",
+        "Dat staat niet in de tekst."
+      ]
+    },
+    {
+      "id": "1-144",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Hoe kwam het geheim van de zijde volgens een oud verhaal buiten China?",
+      "correct": "Twee monniken smokkelden eitjes van de zijderups in holle wandelstokken",
+      "wrong": [
+        "Een keizer gaf het cadeau",
+        "Een spion las het in een boek",
+        "Na een veldslag bij de Talas"
+      ],
+      "explanation": "Volgens een oud verhaal gebeurde dat rond het jaar 550.",
+      "simple": "Een oud verhaal: zo wordt het verteld, maar we weten niet zeker of het zo ging.",
+      "why_wrong": [
+        "Het was juist een geheim.",
+        "Dat staat niet in de tekst.",
+        "Dat was het verhaal van het papier."
+      ]
+    },
+    {
+      "id": "1-145",
+      "type": "truefalse",
+      "section": "1.4",
+      "question": "De naam 'Zijderoute' bestond al toen de handelaars erover reisden.",
+      "answer": false,
+      "explanation": "De naam werd pas in 1877 bedacht door een Duitse aardrijkskundige.",
+      "simple": "De handelaars zelf noemden het nog niet zo."
+    },
+    {
+      "id": "1-146",
+      "type": "type",
+      "section": "1.4",
+      "question": "1/5 + 2/5 = ?",
+      "answers": [
+        "3/5"
+      ],
+      "explanation": "De noemer blijft 5: 1 + 2 = 3, dus 3/5.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-147",
+      "type": "type",
+      "section": "1.4",
+      "question": "3/8 + 4/8 = ?",
+      "answers": [
+        "7/8"
+      ],
+      "explanation": "De noemer blijft 8: 3 + 4 = 7, dus 7/8.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-148",
+      "type": "type",
+      "section": "1.4",
+      "question": "2/6 + 3/6 = ?",
+      "answers": [
+        "5/6"
+      ],
+      "explanation": "De noemer blijft 6: 2 + 3 = 5, dus 5/6.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-149",
+      "type": "type",
+      "section": "1.4",
+      "question": "4/10 + 5/10 = ?",
+      "answers": [
+        "9/10"
+      ],
+      "explanation": "De noemer blijft 10: 4 + 5 = 9, dus 9/10.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-150",
+      "type": "type",
+      "section": "1.4",
+      "question": "5/8 − 2/8 = ?",
+      "answers": [
+        "3/8"
+      ],
+      "explanation": "De noemer blijft 8: 5 - 2 = 3, dus 3/8.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-151",
+      "type": "type",
+      "section": "1.4",
+      "question": "7/10 − 4/10 = ?",
+      "answers": [
+        "3/10"
+      ],
+      "explanation": "De noemer blijft 10: 7 - 4 = 3, dus 3/10.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-152",
+      "type": "type",
+      "section": "1.4",
+      "question": "2/7 + 3/7 = ?",
+      "answers": [
+        "5/7"
+      ],
+      "explanation": "De noemer blijft 7: 2 + 3 = 5, dus 5/7.",
+      "simple": "Zelfde noemer? Dan reken je alleen met de tellers. De noemer blijft hetzelfde.",
+      "exact": true
+    },
+    {
+      "id": "1-153",
+      "type": "type",
+      "section": "1.4",
+      "question": "5/6 − 1/6 = ?",
+      "answers": [
+        "4/6",
+        "2/3"
+      ],
+      "explanation": "5 − 1 = 4, dus 4/6. Vereenvoudigd: 2/3.",
+      "simple": "Alleen de tellers aftrekken.",
+      "exact": true
+    },
+    {
+      "id": "1-154",
+      "type": "type",
+      "section": "1.4",
+      "question": "3/4 − 1/4 = ?",
+      "answers": [
+        "2/4",
+        "1/2"
+      ],
+      "explanation": "3 − 1 = 2, dus 2/4 = 1/2.",
+      "simple": "Alleen de tellers aftrekken.",
+      "exact": true
+    },
+    {
+      "id": "1-155",
+      "type": "choice",
+      "section": "1.4",
+      "question": "2/8 + 3/8 = ?",
+      "correct": "5/8",
+      "wrong": [
+        "5/16",
+        "6/8",
+        "5/64"
+      ],
+      "explanation": "Achtsten blijven achtsten: 2 stukken + 3 stukken = 5 stukken van dezelfde pizza.",
+      "simple": "Stel je een pizza in 8 stukken voor. 2 stukken en nog 3 is 5 stukken: 5/8.",
+      "why_wrong": [
+        "De klassieke fout! De noemer tel je niet op: de stukken worden niet kleiner.",
+        "2 + 3 = 5, niet 6.",
+        "Je vermenigvuldigt de noemers niet."
+      ]
+    },
+    {
+      "id": "1-156",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Welke is groter: 3/8 of 5/8?",
+      "correct": "5/8",
+      "wrong": [
+        "3/8"
+      ],
+      "explanation": "Zelfde noemer: kijk alleen naar de teller.",
+      "simple": "Even grote stukken: wie er meer heeft, heeft het meest."
+    },
+    {
+      "id": "1-157",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Welke is groter: 2/5 of 4/5?",
+      "correct": "4/5",
+      "wrong": [
+        "2/5"
+      ],
+      "explanation": "Zelfde noemer: kijk alleen naar de teller.",
+      "simple": "Even grote stukken: wie er meer heeft, heeft het meest."
+    },
+    {
+      "id": "1-158",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Welke is groter: 7/10 of 3/10?",
+      "correct": "7/10",
+      "wrong": [
+        "3/10"
+      ],
+      "explanation": "Zelfde noemer: kijk alleen naar de teller.",
+      "simple": "Even grote stukken: wie er meer heeft, heeft het meest."
+    },
+    {
+      "id": "1-159",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Welk woord komt als **laatste**: then, finally of first?",
+      "correct": "finally",
+      "wrong": [
+        "then",
+        "first"
+      ],
+      "explanation": "First (eerst), then (dan), finally (tot slot).",
+      "simple": "Finally = tot slot, aan het eind.",
+      "why_wrong": [
+        "Then komt in het midden.",
+        "First komt juist als eerste."
+      ]
+    },
+    {
+      "id": "1-160",
+      "type": "type",
+      "section": "1.4",
+      "question": "Hoe zeg je **eerst** in het Engels? (begint met f)",
+      "answers": [
+        "first"
+      ],
+      "explanation": "First, ... = Eerst, ...",
+      "simple": "First = eerst.",
+      "exact": true
+    },
+    {
+      "id": "1-161",
+      "type": "type",
+      "section": "1.4",
+      "question": "Hoe zeg je **tot slot** in het Engels?",
+      "answers": [
+        "finally"
+      ],
+      "explanation": "Finally, ... = Tot slot, ...",
+      "simple": "Finally = tot slot.",
+      "exact": true
+    },
+    {
+      "id": "1-162",
+      "type": "type",
+      "section": "1.4",
+      "question": "Welk getal is **quince**?",
+      "answers": [
+        "15"
+      ],
+      "explanation": "quince = 15.",
+      "simple": "Zeg het hardop, dan hoor je het.",
+      "exact": true
+    },
+    {
+      "id": "1-163",
+      "type": "type",
+      "section": "1.4",
+      "question": "Welk getal is **doce**?",
+      "answers": [
+        "12"
+      ],
+      "explanation": "doce = 12.",
+      "simple": "Zeg het hardop, dan hoor je het.",
+      "exact": true
+    },
+    {
+      "id": "1-164",
+      "type": "type",
+      "section": "1.4",
+      "question": "Welk getal is **veinte**?",
+      "answers": [
+        "20"
+      ],
+      "explanation": "veinte = 20.",
+      "simple": "16 tot en met 19 zijn dieci + het getal: tien-en-zes, tien-en-zeven.",
+      "exact": true
+    },
+    {
+      "id": "1-165",
+      "type": "type",
+      "section": "1.4",
+      "question": "Welk getal is **diecisiete**?",
+      "answers": [
+        "17"
+      ],
+      "explanation": "diecisiete = 17.",
+      "simple": "16 tot en met 19 zijn dieci + het getal: tien-en-zes, tien-en-zeven.",
+      "exact": true
+    },
+    {
+      "id": "1-166",
+      "type": "type",
+      "section": "1.4",
+      "question": "Welk getal is **trece**?",
+      "answers": [
+        "13"
+      ],
+      "explanation": "trece = 13.",
+      "simple": "Zeg het hardop, dan hoor je het.",
+      "exact": true
+    },
+    {
+      "id": "1-167",
+      "type": "type",
+      "section": "1.4",
+      "question": "Welk getal is **ocho**?",
+      "answers": [
+        "8"
+      ],
+      "explanation": "ocho = 8.",
+      "simple": "Zeg het hardop, dan hoor je het.",
+      "exact": true
+    },
+    {
+      "id": "1-168",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Waarom is **dieciséis** makkelijk te onthouden?",
+      "correct": "Het is diez (tien) + seis (zes)",
+      "wrong": [
+        "Het lijkt op het Engels",
+        "Het is het langste getal"
+      ],
+      "explanation": "16 tot en met 19 zijn eigenlijk 'tien-en-zes', 'tien-en-zeven': dieci + het getal.",
+      "simple": "Wie tot tien kan tellen, kan dus bijna tot twintig.",
+      "why_wrong": [
+        "In het Engels is het sixteen, dat lijkt er niet op.",
+        "Het gaat om het patroon."
+      ]
+    },
+    {
+      "id": "1-169",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat is het grote verschil tussen het Chinese schrift en ons alfabet?",
+      "correct": "Elk Chinees teken is een woord of een stukje van een woord",
+      "wrong": [
+        "Chinees heeft meer letters dan wij",
+        "Chinees schrijf je van rechts naar links",
+        "Chinees heeft geen leestekens"
+      ],
+      "explanation": "Ons alfabet heeft letters voor klanken. Chinees heeft tekens voor woorden.",
+      "simple": "Om een krant te lezen moet je zo'n drieduizend tekens kennen.",
+      "why_wrong": [
+        "Het heeft helemaal geen letters, maar tekens.",
+        "Je schrijft van boven naar beneden en van links naar rechts.",
+        "Dat is niet het grote verschil."
+      ]
+    },
+    {
+      "id": "1-170",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Hoeveel Chinese tekens moet je ongeveer kennen om een krant te lezen?",
+      "correct": "Ongeveer 3000",
+      "wrong": [
+        "Ongeveer 26",
+        "Ongeveer 300",
+        "Ongeveer 30.000"
+      ],
+      "explanation": "Chinese kinderen leren de tekens de hele basisschool lang.",
+      "simple": "Wij hebben 26 letters, zij duizenden tekens.",
+      "why_wrong": [
+        "26 is ons alfabet.",
+        "Te weinig voor een krant.",
+        "Zoveel heb je niet nodig voor een krant."
+      ]
+    },
+    {
+      "id": "1-171",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat betekent het teken **人**?",
+      "correct": "mens",
+      "wrong": [
+        "boom",
+        "zon",
+        "berg"
+      ],
+      "explanation": "人 = mens. Het teken begon ooit als een plaatje.",
+      "simple": "Kijk goed: het lijkt nog een beetje op het plaatje."
+    },
+    {
+      "id": "1-172",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat betekent het teken **木**?",
+      "correct": "boom",
+      "wrong": [
+        "mens",
+        "zon",
+        "berg"
+      ],
+      "explanation": "木 = boom. Het teken begon ooit als een plaatje.",
+      "simple": "Kijk goed: het lijkt nog een beetje op het plaatje."
+    },
+    {
+      "id": "1-173",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat betekent het teken **日**?",
+      "correct": "zon",
+      "wrong": [
+        "mens",
+        "boom",
+        "berg"
+      ],
+      "explanation": "日 = zon. Het teken begon ooit als een plaatje.",
+      "simple": "Kijk goed: het lijkt nog een beetje op het plaatje."
+    },
+    {
+      "id": "1-174",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Wat betekent het teken **山**?",
+      "correct": "berg",
+      "wrong": [
+        "mens",
+        "boom",
+        "zon"
+      ],
+      "explanation": "山 = berg. Het teken begon ooit als een plaatje.",
+      "simple": "Kijk goed: het lijkt nog een beetje op het plaatje."
+    },
+    {
+      "id": "1-175",
+      "type": "choice",
+      "section": "1.4",
+      "question": "林 is 木 + 木. Wat betekent het?",
+      "correct": "bos",
+      "wrong": [
+        "boom",
+        "berg",
+        "helder"
+      ],
+      "explanation": "Twee bomen samen: een bos. Drie bomen (森) is een dicht woud.",
+      "simple": "Tekens kun je combineren, net als Lego.",
+      "why_wrong": [
+        "Eén 木 is een boom.",
+        "Berg is 山.",
+        "Helder is 日 + 月."
+      ]
+    },
+    {
+      "id": "1-176",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Waarom wijst een magnetische naald steeds naar het noorden?",
+      "correct": "De aarde is zelf een grote, zwakke magneet",
+      "wrong": [
+        "Door de wind",
+        "Door de zon",
+        "Omdat het water stroomt"
+      ],
+      "explanation": "Een magnetische naald die vrij kan draaien, draait mee met de aarde-magneet.",
+      "simple": "Door het wrijven is de naald zelf een klein magneetje geworden.",
+      "why_wrong": [
+        "Wind heeft er niets mee te maken.",
+        "De zon trekt niet aan een naald.",
+        "Het werkt ook in stilstaand water."
+      ]
+    },
+    {
+      "id": "1-177",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Waarom was het kompas zo belangrijk voor zeelieden?",
+      "correct": "Op zee zie je geen herkenningspunten, en bij bewolking ook geen sterren",
+      "wrong": [
+        "Om de diepte te meten",
+        "Om vis te vinden",
+        "Om de tijd te weten"
+      ],
+      "explanation": "Rond het jaar 1100 gebruikten Chinese zeelieden een magnetische naald om de weg te vinden.",
+      "simple": "Op zee is alles water. Het kompas wijst altijd de weg.",
+      "why_wrong": [
+        "Een kompas wijst de richting, geen diepte.",
+        "Daar is het niet voor.",
+        "Een kompas is geen klok."
+      ]
+    },
+    {
+      "id": "1-178",
+      "type": "choice",
+      "section": "1.4",
+      "question": "Welke hoort **niet** bij de vier grote uitvindingen van China?",
+      "correct": "De bril",
+      "wrong": [
+        "Papier",
+        "Het kompas",
+        "Buskruit"
+      ],
+      "explanation": "De vier grote uitvindingen: papier, drukken, het kompas en buskruit.",
+      "simple": "Drie ervan heb je deze week al gezien.",
+      "why_wrong": [
+        "Papier hoort er wel bij.",
+        "Het kompas hoort er wel bij.",
+        "Buskruit hoort er wel bij (eerst voor vuurwerk)."
+      ]
+    },
+    {
+      "id": "1-179",
+      "type": "truefalse",
+      "section": "1.4",
+      "question": "Buskruit werd in China eerst gebruikt voor vuurwerk.",
+      "answer": true,
+      "explanation": "Pas later werd het ook voor wapens gebruikt.",
+      "simple": "Eerst feest, pas later oorlog."
+    },
+    {
+      "id": "1-180",
+      "type": "type",
+      "section": "1.5",
+      "question": "3/4 van 32 = ?",
+      "answers": [
+        "24"
+      ],
+      "explanation": "32 : 4 = 8, 8 × 3 = 24.",
+      "simple": "Deel door 4, keer 3.",
+      "exact": true
+    },
+    {
+      "id": "1-181",
+      "type": "type",
+      "section": "1.5",
+      "question": "2/3 van 27 = ?",
+      "answers": [
+        "18"
+      ],
+      "explanation": "27 : 3 = 9, 9 × 2 = 18.",
+      "simple": "Deel door 3, keer 2.",
+      "exact": true
+    },
+    {
+      "id": "1-182",
+      "type": "type",
+      "section": "1.5",
+      "question": "1/3 = ?/12",
+      "answers": [
+        "4"
+      ],
+      "explanation": "3 × 4 = 12, dus 1 × 4 = 4.",
+      "simple": "Wat je onder doet, doe je ook boven.",
+      "exact": true
+    },
+    {
+      "id": "1-183",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Welke breuk hoort **niet** in het rijtje? 1/2 · 2/4 · 3/6 · 3/8",
+      "correct": "3/8",
+      "wrong": [
+        "1/2",
+        "2/4",
+        "3/6"
+      ],
+      "explanation": "1/2, 2/4 en 3/6 zijn allemaal de helft. 3/8 is minder dan de helft.",
+      "simple": "De helft van 8 is 4, dus 4/8 zou wel passen.",
+      "why_wrong": [
+        "1/2 is de helft.",
+        "2/4 is ook de helft.",
+        "3/6 is ook de helft."
+      ]
+    },
+    {
+      "id": "1-184",
+      "type": "type",
+      "section": "1.5",
+      "question": "47 : 6 = ? (schrijf als: 7 rest 5)",
+      "answers": [
+        "7 rest 5",
+        "7r5",
+        "7 r 5"
+      ],
+      "explanation": "6 × 7 = 42, 47 − 42 = 5. Dus 7 rest 5.",
+      "simple": "Hoe vaak past 6 in 47? En hoeveel blijft er over?",
+      "exact": true
+    },
+    {
+      "id": "1-185",
+      "type": "type",
+      "section": "1.5",
+      "question": "216 : 6 = ?",
+      "answers": [
+        "36"
+      ],
+      "explanation": "Met happen: 180 : 6 = 30, 36 : 6 = 6. Samen 36.",
+      "simple": "Hap eerst een groot stuk eraf dat makkelijk is: 180.",
+      "exact": true
+    },
+    {
+      "id": "1-186",
+      "type": "type",
+      "section": "1.5",
+      "question": "Hoeveel minuten is 1/4 uur?",
+      "answers": [
+        "15",
+        "15 minuten"
+      ],
+      "explanation": "60 : 4 = 15.",
+      "simple": "Een uur heeft 60 minuten.",
+      "exact": true
+    },
+    {
+      "id": "1-187",
+      "type": "type",
+      "section": "1.5",
+      "question": "Hoeveel minuten is 3/4 uur?",
+      "answers": [
+        "45",
+        "45 minuten"
+      ],
+      "explanation": "60 : 4 = 15, 15 × 3 = 45.",
+      "simple": "Eerst 1/4 uur, dan keer 3.",
+      "exact": true
+    },
+    {
+      "id": "1-188",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Lees: \"Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.\" — Waar komt Lucía vandaan?",
+      "correct": "Uit Spanje",
+      "wrong": [
+        "Uit Mexico",
+        "Uit Nederland"
+      ],
+      "explanation": "Soy de España.",
+      "simple": "Je kent bijna alle woorden al. Nieuw: y = en, una = een."
+    },
+    {
+      "id": "1-189",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Lees: \"Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.\" — Hoe oud is Lucía?",
+      "correct": "Tien jaar",
+      "wrong": [
+        "Negen jaar",
+        "Twaalf jaar"
+      ],
+      "explanation": "Tengo diez años: diez = 10.",
+      "simple": "Je kent bijna alle woorden al. Nieuw: y = en, una = een."
+    },
+    {
+      "id": "1-190",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Lees: \"Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.\" — Hoeveel broers en zussen heeft Lucía?",
+      "correct": "Eén broer en één zus",
+      "wrong": [
+        "Twee broers",
+        "Eén zus"
+      ],
+      "explanation": "Tengo un hermano y una hermana.",
+      "simple": "Je kent bijna alle woorden al. Nieuw: y = en, una = een."
+    },
+    {
+      "id": "1-191",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Lees: \"Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.\" — Wie heeft een hond?",
+      "correct": "Haar broer",
+      "wrong": [
+        "Lucía zelf",
+        "Haar zus"
+      ],
+      "explanation": "Mi hermano tiene un perro.",
+      "simple": "Je kent bijna alle woorden al. Nieuw: y = en, una = een."
+    },
+    {
+      "id": "1-192",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Lees: \"Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.\" — Welke kleur heeft de hond?",
+      "correct": "Zwart",
+      "wrong": [
+        "Wit",
+        "Bruin"
+      ],
+      "explanation": "El perro es negro.",
+      "simple": "Je kent bijna alle woorden al. Nieuw: y = en, una = een."
+    },
+    {
+      "id": "1-193",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Lees: \"Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.\" — Wat is Lucía's lievelingsdag?",
+      "correct": "Zaterdag",
+      "wrong": [
+        "Zondag",
+        "Vrijdag"
+      ],
+      "explanation": "Mi día favorito es el sábado.",
+      "simple": "Je kent bijna alle woorden al. Nieuw: y = en, una = een."
+    },
+    {
+      "id": "1-194",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Wat betekent **¿Cómo te llamas?**",
+      "correct": "Hoe heet je?",
+      "wrong": [
+        "Hoe gaat het?",
+        "Waar woon je?"
+      ],
+      "explanation": "Antwoord: Me llamo ... (ik heet ...).",
+      "simple": "llamarse = heten."
+    },
+    {
+      "id": "1-195",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Wat betekent **¿Cuántos años tienes?**",
+      "correct": "Hoe oud ben je?",
+      "wrong": [
+        "Hoeveel broers heb je?",
+        "Hoe laat is het?"
+      ],
+      "explanation": "Letterlijk: hoeveel jaren heb jij?",
+      "simple": "Antwoord: Tengo ... años."
+    },
+    {
+      "id": "1-196",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Wat betekent **¡Hasta luego!**",
+      "correct": "Tot later!",
+      "wrong": [
+        "Hallo!",
+        "Dank je wel!"
+      ],
+      "explanation": "¡Adiós! = Dag! ¡Hasta luego! = Tot later!",
+      "simple": "Zo neem je afscheid."
+    },
+    {
+      "id": "1-197",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Waarom heet de Zijderoute zo?",
+      "correct": "Omdat er zijde over werd vervoerd",
+      "wrong": [
+        "Omdat de weg van zijde was",
+        "Omdat een keizer Zijde heette"
+      ],
+      "explanation": "Zijde uit China was het beroemdste wat over de route reisde.",
+      "simple": "De naam zegt wat er vervoerd werd.",
+      "why_wrong": [
+        "De weg was gewoon van zand en steen.",
+        "Er was geen keizer die zo heette."
+      ]
+    },
+    {
+      "id": "1-198",
+      "type": "type",
+      "section": "1.5",
+      "question": "Voltooide tijd van **betalen**: ik heb ___",
+      "answers": [
+        "betaald"
+      ],
+      "explanation": "Begint met be-: geen ge-. Stam betaal → d.",
+      "simple": "Geen extra ge- bij be-. En l zit niet in 't kofschip.",
+      "exact": true
+    },
+    {
+      "id": "1-199",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Ik ___ naar huis gegaan.",
+      "correct": "ben",
+      "wrong": [
+        "heb"
+      ],
+      "explanation": "Je gaat ergens naartoe → zijn: ik ben gegaan.",
+      "simple": "Ik heb gegaan klinkt meteen fout."
+    },
+    {
+      "id": "1-200",
+      "type": "type",
+      "section": "1.5",
+      "question": "1/2 = ?/6",
+      "answers": [
+        "3"
+      ],
+      "explanation": "2 × 3 = 6, dus 1 × 3 = 3.",
+      "simple": "Wat je onder doet, doe je boven ook.",
+      "exact": true
+    },
+    {
+      "id": "1-201",
+      "type": "choice",
+      "section": "1.5",
+      "question": "Welke is groter: 1/3 of 1/5?",
+      "correct": "1/3",
+      "wrong": [
+        "1/5"
+      ],
+      "explanation": "Minder stukken = grotere stukken.",
+      "simple": "1/3 van een taart is meer dan 1/5."
+    },
+    {
+      "id": "1-202",
+      "type": "type",
+      "section": "1.5",
+      "question": "1/4 van 20 = ?",
+      "answers": [
+        "5"
+      ],
+      "explanation": "20 : 4 = 5.",
+      "simple": "Verdeel 20 in 4 gelijke groepjes.",
+      "exact": true
     }
   ],
   "flashcards": [
     {
       "id": "1-f0",
-      "front": "`/` vs `//` vs `%`",
-      "back": "`/` geeft altijd een float (7/2 = 3.5). `//` is floor division (3). `%` is de rest (1). `**` is macht.",
-      "simple": "Denk aan 7 koekjes voor 2 kinderen. `/` deelt eerlijk met een kommagetal (3.5), `//` telt hoeveel hele koekjes ieder krijgt (3) en `%` hoeveel er overblijven (1). `**` is macht: `2 ** 3` is 2 x 2 x 2 = 8.",
-      "section": "1.2"
+      "section": "1.1",
+      "front": "Voltooide tijd van een zwak werkwoord",
+      "back": "hulpwerkwoord + ge + stam + t of d. Ik heb gewerkt, ik heb geleerd.",
+      "simple": "'t Kofschip beslist: t, k, f, s, ch of p aan het eind van de stam? Dan -t. Anders -d."
     },
     {
       "id": "1-f1",
-      "front": "Slicing",
-      "back": "0-based, eind telt niet mee, negatief telt vanaf achter. `word[0:3]` = 'Pyt', `word[-1]` = 'n', `[::-1]` keert om.",
-      "simple": "Letters staan op genummerde plekken vanaf 0, zoals huisnummers. Bij `[begin:eind]` stop je net vóór het eindnummer, en negatieve nummers tellen vanaf achteren, dus `[-1]` is de laatste letter.",
-      "section": "1.2"
+      "section": "1.1",
+      "front": "'t kofschip",
+      "back": "t, k, f, s, ch, p. Eindigt de stam op een van deze letters? Dan -t (gewerkt). Anders -d (geleerd).",
+      "simple": "Dezelfde regel als bij de verleden tijd: werkte → gewerkt, leerde → geleerd."
     },
     {
       "id": "1-f2",
-      "front": "De vier collecties",
-      "back": "list = reeks die je wijzigt · tuple = vaste record · dict = opzoeken op key (JSON-vorm) · set = uniek en snelle membership",
-      "simple": "Een list is een boodschappenlijst die je kunt aanvullen, een tuple een vast adres dat niet verandert. Een dict is een telefoonboek: je zoekt op naam (de key) en vindt het nummer. Een set is een stickerverzameling zonder dubbele, waarin je snel ziet of je iets al hebt.",
-      "section": "1.4"
+      "section": "1.1",
+      "front": "teller en noemer",
+      "back": "In 3/4 is 3 de teller (hoeveel stukken je hebt) en 4 de noemer (in hoeveel gelijke stukken het geheel verdeeld is).",
+      "simple": "De noemer noemt de stukken. De teller telt ze."
     },
     {
       "id": "1-f3",
-      "front": "Mutable default trap",
-      "back": "`def f(x, basket=[])` deelt één lijst tussen alle aanroepen. Gebruik `basket=None` en maak binnen de functie een nieuwe lijst.",
-      "simple": "De mand `basket=[]` wordt maar één keer gemaakt, en elke aanroep gooit er iets bij. Zo zit er spul van vorige keren in. Met `basket=None` en binnen de functie een nieuwe lijst maken krijgt elke aanroep een eigen lege mand.",
-      "section": "1.5"
+      "section": "1.1",
+      "front": "going to",
+      "back": "Voor plannen: I am going to read. She is going to swim. They are going to play.",
+      "simple": "am / is / are + going to + werkwoord."
     },
     {
       "id": "1-f4",
-      "front": "`b = a` bij een lijst",
-      "back": "Kopieert niet, het is hetzelfde object. Kopie: `a.copy()`, `list(a)` of `a[:]`.",
-      "simple": "`b = a` hangt een tweede naamkaartje aan dezelfde lijst, zoals twee mensen met een sleutel van hetzelfde huis. Verandert de een iets, dan ziet de ander het ook. Wil je een eigen huis, maak dan een kopie met `a.copy()`.",
-      "section": "1.4"
+      "section": "1.1",
+      "front": "soy · eres · es",
+      "back": "ik ben · jij bent · hij/zij is (van ser = zijn)",
+      "simple": "Soy de España = ik kom uit Spanje."
     },
     {
       "id": "1-f5",
-      "front": "Truthiness",
-      "back": "Falsy: `0`, `\"\"`, `[]`, `{}`, `None`, `False`. Al het andere is truthy.",
-      "simple": "Python vraagt bij een `if` eigenlijk: zit er iets in? Nul, lege dingen (`\"\"`, `[]`, `{}`), `None` en `False` tellen als niks en dus als onwaar. Alles waar wel iets in zit, telt als waar.",
-      "section": "1.3"
+      "section": "1.1",
+      "front": "Qin Shi Huang",
+      "back": "De eerste keizer van China (221 v.Chr.). Maakte schrift, geld en maten overal gelijk.",
+      "simple": "Misschien komt de naam China van Qin."
     },
     {
       "id": "1-f6",
-      "front": "break, continue, while/else",
-      "back": "break verlaat de loop · continue gaat naar de volgende ronde · else draait alleen als er geen break was",
-      "simple": "Zie een loop als rondjes lopen op een atletiekbaan. `break` is van de baan stappen, `continue` is de rest van dit rondje overslaan en meteen aan het volgende beginnen. De `else` is het applaus aan het eind, maar alleen als je niet van de baan bent gestapt.",
-      "section": "1.3"
+      "section": "1.1",
+      "front": "De Gele Rivier en de Yangtze",
+      "back": "De twee grote rivieren waar de eerste Chinese steden ontstonden.",
+      "simple": "Net als de Nijl in Egypte en de Eufraat en Tigris in Mesopotamië."
     },
     {
       "id": "1-f7",
-      "front": "`*args` en `**kwargs`",
-      "back": "`*args` verzamelt extra positionele argumenten als tuple, `**kwargs` keyword-argumenten als dict.",
-      "simple": "`*args` is een zak voor alle losse extra waarden; die komen in een tuple. `**kwargs` is een zak voor alles met een naam erbij (zoals `city=\"Rotterdam\"`); die komen in een dict. Zo kan een functie een wisselend aantal argumenten aannemen.",
-      "section": "1.5"
+      "section": "1.2",
+      "front": "1/4 van 20",
+      "back": "20 : 4 = 5. Bij 3/4: 5 × 3 = 15.",
+      "simple": "Deel door de noemer, keer de teller."
     },
     {
       "id": "1-f8",
-      "front": "Dagelijkse Git-cyclus",
-      "back": "`git status` → `git add -A` → `git commit -m \"...\"` → `git push`. Elke sessie, af of niet.",
-      "simple": "Het is als een pakketje versturen: eerst kijken wat je hebt (`status`), dan in de doos doen (`add`), dichtplakken met een label (`commit`) en naar de post brengen (`push`). Doe dit elke sessie, zodat je werk veilig op GitHub staat, ook als het nog niet af is.",
-      "section": "1.1"
+      "section": "1.2",
+      "front": "will",
+      "back": "Voor voorspellingen en beloftes: It will rain. I will help you. Korte vorm: I'll.",
+      "simple": "Will is voor iedereen hetzelfde; daarna het kale werkwoord."
     },
     {
       "id": "1-f9",
-      "front": "PEP 8-namen",
-      "back": "snake_case variabelen en functies · UPPER_CASE constanten · PascalCase classes. Functies krijgen een werkwoord: `load_config`.",
-      "simple": "Aan de vorm van een naam zie je meteen wat het is, net als bij verkeersborden: `snake_case` voor variabelen en functies, `UPPER_CASE` voor constanten en `PascalCase` voor classes. Een functie doet iets, dus die krijgt een werkwoord als naam, zoals `load_config`.",
-      "section": "1.2"
+      "section": "1.2",
+      "front": "tengo · tienes · tiene",
+      "back": "ik heb · jij hebt · hij/zij heeft (van tener = hebben)",
+      "simple": "Tengo diez años = ik ben tien jaar."
     },
     {
       "id": "1-f10",
-      "front": "Je ontwikkelomgeving",
-      "back": "Windows = desktop, Ubuntu in WSL2 = code, VS Code = de brug. Bestanden in `~/projects`, niet in `/mnt/c`.",
-      "simple": "Windows is je bureau waar je alles ziet, Ubuntu in WSL2 is je werkplaats waar de code draait, en VS Code is de deur ertussen. Je bestanden horen in de werkplaats (`~/projects`), want via `/mnt/c` wordt alles trager en krijg je gedoe met rechten.",
-      "section": "1.1"
+      "section": "1.2",
+      "front": "Cai Lun",
+      "back": "Ambtenaar aan het hof die rond het jaar 105 liet zien hoe je goed papier maakt.",
+      "simple": "Van boombast, oude lappen en kapotte visnetten."
     },
     {
       "id": "1-f11",
-      "front": "Afronden",
-      "back": "`round(2.5)` = 2 en `round(3.5)` = 4 (banker's rounding). `int(3.99)` = 3 (afkappen).",
-      "simple": "Bij precies .5 kiest `round()` het even buurgetal: 2.5 wordt 2 en 3.5 wordt 4, zodat afrondingen niet steeds dezelfde kant op gaan. `int()` rondt niet af, maar knipt alles na de komma weg, dus 3.99 wordt 3.",
-      "section": "1.2"
+      "section": "1.2",
+      "front": "De gulden regel",
+      "back": "Wat je zelf niet wilt dat jou wordt aangedaan, doe dat ook een ander niet aan. (Confucius)",
+      "simple": "Gulden = van goud. Zo waardevol is de regel."
     },
     {
       "id": "1-f12",
-      "front": "f-string formats",
-      "back": "`{price:,.2f}` → 1,234.50 · `{x:<10}` links · `{x:>5}` rechts · `{0.256:.1%}` → 25.6%",
-      "simple": "Na de dubbele punt in `{...}` geef je opmaakwensen, zoals instructies voor een prijskaartje. `,` zet scheidingstekens tussen de duizendtallen, `.2f` geeft twee decimalen, `<` en `>` zetten tekst links of rechts in een vak van vaste breedte, en `%` maakt er een percentage van.",
-      "section": "1.2"
+      "section": "1.3",
+      "front": "Sterk werkwoord in de voltooide tijd",
+      "back": "ge + ... + en, met klankverandering: geschreven, gelezen, gegeten, gedronken.",
+      "simple": "Geen t, geen d, geen 't kofschip."
     },
     {
       "id": "1-f13",
-      "front": "Een goede functie",
-      "back": "Doet één ding, past op één scherm, heeft een werkwoord als naam, een docstring en type hints, en geen global.",
-      "simple": "Een goede functie is als een keukenapparaat met één taak: een waterkoker kookt water en verder niets. Een naam met een werkwoord, een korte uitleg (docstring) en type hints vertellen wat erin gaat en wat eruit komt. Zonder `global` blijft alles netjes binnen de functie, en hij is kort genoeg om op één scherm te passen.",
-      "section": "1.5"
+      "section": "1.3",
+      "front": "hebben of zijn?",
+      "back": "Meestal hebben. Ga je ergens naartoe of verandert er iets? Dan zijn: ik ben gegaan, gevallen, gegroeid.",
+      "simple": "Twijfel? Zeg het hardop: 'ik heb gegaan' klinkt meteen fout."
     },
     {
       "id": "1-f14",
-      "front": "`dict.get` vs `dict[key]`",
-      "back": "`d[\"x\"]` geeft KeyError als de key ontbreekt. `d.get(\"x\", default)` geeft dan de default.",
-      "simple": "`d[\"x\"]` is als aanbellen bij een huis dat er niet is: het gaat mis met een KeyError. `d.get(\"x\", default)` vraagt het netjes en krijgt, als de key er niet is, gewoon de reservewaarde terug. Gebruik `get` als je niet zeker weet of de key bestaat.",
-      "section": "1.4"
+      "section": "1.3",
+      "front": "Geen extra ge-",
+      "back": "be-, ge-, her-, er-, ver-, ont- aan het begin? Geen ge- ervoor: betaald, verteld, ontdekt.",
+      "simple": "De t of d volgt gewoon 't kofschip."
     },
     {
       "id": "1-f15",
-      "front": "Strings zijn immutable",
-      "back": "`s.upper()` verandert `s` niet; het geeft een nieuwe string terug. Toewijzen: `s = s.upper()`.",
-      "simple": "Een string is als een gedrukte kaart: je kunt er niets op veranderen. `s.upper()` maakt een nieuwe kaart in hoofdletters, maar de oude blijft hetzelfde. Wil je de nieuwe houden, dan schrijf je `s = s.upper()`.",
-      "section": "1.2"
+      "section": "1.3",
+      "front": "Gelijkwaardige breuken",
+      "back": "Teller en noemer keer hetzelfde getal: 1/2 = 2/4 = 4/8.",
+      "simple": "Andersom (delen) heet vereenvoudigen: 6/8 = 3/4."
+    },
+    {
+      "id": "1-f16",
+      "section": "1.3",
+      "front": "won't",
+      "back": "won't = will not. I won't swim.",
+      "simple": "Vraag met will: Will you swim?"
+    },
+    {
+      "id": "1-f17",
+      "section": "1.3",
+      "front": "lunes · martes · miércoles · jueves · viernes · sábado · domingo",
+      "back": "maandag · dinsdag · woensdag · donderdag · vrijdag · zaterdag · zondag",
+      "simple": "Met een kleine letter. lunes = maan, martes = Mars."
+    },
+    {
+      "id": "1-f18",
+      "section": "1.3",
+      "front": "Variabele (Scratch)",
+      "back": "Een doosje met een naam (bijvoorbeeld score) waar een getal in zit.",
+      "simple": "maak score 0 = op nul zetten. verander score met 1 = één erbij."
+    },
+    {
+      "id": "1-f19",
+      "section": "1.4",
+      "front": "Breuken optellen (zelfde noemer)",
+      "back": "Tel de tellers op, de noemer blijft: 2/8 + 3/8 = 5/8 (niet 5/16!).",
+      "simple": "Achtsten blijven achtsten."
+    },
+    {
+      "id": "1-f20",
+      "section": "1.4",
+      "front": "first · then · next · after that · finally",
+      "back": "eerst · dan · daarna · vervolgens · tot slot",
+      "simple": "Volgorde-woordjes, als nummers in woorden."
+    },
+    {
+      "id": "1-f21",
+      "section": "1.4",
+      "front": "11 t/m 15 in het Spaans",
+      "back": "once · doce · trece · catorce · quince",
+      "simple": "16–19: dieci + het getal (dieciséis). 20 = veinte."
+    },
+    {
+      "id": "1-f22",
+      "section": "1.4",
+      "front": "De Zijderoute",
+      "back": "Netwerk van handelswegen van China naar de Middellandse Zee (± 6000 km). Naam bedacht in 1877.",
+      "simple": "Zijde naar het westen, glas en paarden naar het oosten, en onzichtbaar: ideeën."
+    },
+    {
+      "id": "1-f23",
+      "section": "1.4",
+      "front": "karavanserai",
+      "back": "Herberg langs de Zijderoute waar mensen en dieren konden eten en slapen.",
+      "simple": "Een hotel voor karavanen, elke dagreis één."
+    },
+    {
+      "id": "1-f24",
+      "section": "1.4",
+      "front": "De vier grote uitvindingen",
+      "back": "papier · drukken · het kompas · buskruit",
+      "simple": "Buskruit eerst voor vuurwerk."
+    },
+    {
+      "id": "1-f25",
+      "section": "1.4",
+      "front": "人 · 山 · 日 · 月 · 木 · 口",
+      "back": "mens · berg · zon · maan · boom · mond",
+      "simple": "Combineren: 木+木 = 林 (bos), 日+月 = 明 (helder)."
+    },
+    {
+      "id": "1-f26",
+      "section": "1.5",
+      "front": "Lucía",
+      "back": "Hola. Me llamo Lucía. Soy de España. Tengo diez años. Tengo un hermano y una hermana. Mi hermano tiene un perro. El perro es negro. Mi día favorito es el sábado.",
+      "simple": "Je eerste Spaanse leestekst. y = en, una = een."
+    },
+    {
+      "id": "1-f27",
+      "section": "1.5",
+      "front": "¿Cómo te llamas? · ¿Cuántos años tienes?",
+      "back": "Hoe heet je? · Hoe oud ben je?",
+      "simple": "Me llamo ... · Tengo ... años."
+    },
+    {
+      "id": "1-f28",
+      "section": "1.5",
+      "front": "Rest bij delen",
+      "back": "47 : 6 = 7 rest 5, want 6 × 7 = 42 en er blijft 5 over.",
+      "simple": "Hoe vaak past het erin, en wat blijft er over?"
     }
   ],
   "typing": [
     {
       "id": "1-t0",
       "type": "type",
-      "question": "Welke operator geeft de rest van een deling? Bijvoorbeeld: `7 ? 2` geeft `1`.",
+      "section": "1.1",
+      "question": "Voltooide tijd van **zetten**: ik heb ___",
       "answers": [
-        "%"
+        "gezet"
       ],
-      "explanation": "`%` is modulo: de rest na een deling met hele getallen. `7 % 2` is `1`.",
-      "simple": "Verdeel 7 koekjes over 2 kinderen: ieder krijgt er 3, en `%` vertelt hoeveel er overblijven: 1.",
-      "section": "1.2"
+      "explanation": "Stam `zet` eindigt al op een t. Geen tweede t erbij: gezet.",
+      "simple": "De stam zet eindigt al op een t, dus je hoeft er niets meer achter te zetten.",
+      "exact": true
     },
     {
       "id": "1-t1",
       "type": "type",
-      "question": "Wat is `\"Python\"[-1]`? Typ alleen het teken.",
+      "section": "1.1",
+      "question": "Voltooide tijd van **antwoorden**: ik heb ___",
       "answers": [
-        "n",
-        "'n'",
-        "\"n\""
+        "geantwoord"
       ],
-      "exact": true,
-      "explanation": "Een negatieve index telt vanaf achteren. `-1` is het laatste teken.",
-      "simple": "Met min tel je van achter naar voren. -1 is de laatste letter: de n.",
-      "section": "1.2"
+      "explanation": "Stam `antwoord` eindigt al op een d: geantwoord.",
+      "simple": "De stam eindigt al op een d. Er komt geen tweede d bij.",
+      "exact": true
     },
     {
       "id": "1-t2",
       "type": "type",
-      "question": "Met welke dict-methode haal je een waarde op zonder `KeyError` als de key ontbreekt?",
+      "section": "1.1",
+      "question": "Voltooide tijd van **landen**: het vliegtuig is ___",
       "answers": [
-        "get",
-        "get()",
-        "dict.get",
-        "d.get",
-        ".get"
+        "geland"
       ],
-      "exact": true,
-      "explanation": "`d.get(\"x\", default)` geeft de default terug als de key ontbreekt. `d[\"x\"]` geeft dan een `KeyError`.",
-      "simple": "`get` vraagt beleefd: \"heb je dit?\" Zo niet, dan krijg je een reservewaarde in plaats van een foutmelding.",
-      "section": "1.4"
+      "explanation": "Stam `land` eindigt al op een d: geland.",
+      "simple": "Eindigt de stam al op een d? Dan komt er niks meer bij.",
+      "exact": true
     },
     {
       "id": "1-t3",
-      "type": "type",
-      "question": "Welke schrijfwijze gebruik je volgens PEP 8 voor de naam van een class?",
-      "answers": [
-        "PascalCase",
-        "Pascal case",
-        "CapWords",
-        "UpperCamelCase"
-      ],
-      "explanation": "Classes in PascalCase (`TaskStore`), variabelen en functies in snake_case, constanten in UPPER_CASE.",
-      "simple": "Een class-naam is als een eigennaam: elk woord begint met een hoofdletter, zonder spaties. Zoals `TaskStore`.",
-      "section": "1.2"
+      "type": "sentence",
+      "section": "1.1",
+      "question": "Waarom ontstonden de eerste beschavingen langs grote rivieren? Leg het in je eigen woorden uit.",
+      "model": "Bij een rivier is genoeg water om veel graan te laten groeien. Als er genoeg eten is, hoeft niet iedereen boer te zijn. Dan kunnen mensen ook andere dingen doen en ontstaan er steden.",
+      "points": [
+        "water",
+        "veel graan / eten",
+        "niet iedereen hoeft boer te zijn",
+        "steden"
+      ]
     },
     {
       "id": "1-t4",
-      "type": "type",
-      "question": "Welk Git-commando zet al je wijzigingen klaar voor de volgende commit?",
-      "answers": [
-        "git add -A",
-        "git add .",
-        "git add --all"
-      ],
-      "explanation": "`git add -A` zet alle wijzigingen, ook verwijderde bestanden, in de staging area. Daarna volgt `git commit`.",
-      "simple": "Je legt alles wat je veranderd hebt in het mandje. Met de commit doe je het mandje daarna dicht en plak je er een label op.",
-      "section": "1.1"
+      "type": "sentence",
+      "section": "1.2",
+      "question": "Leg in je eigen woorden uit waarom goedkoop papier de wereld 'slimmer' maakte.",
+      "model": "Papier was veel goedkoper dan bamboe of zijde. Daardoor kwamen er meer boeken, konden meer mensen leren lezen en verspreidde kennis zich sneller.",
+      "points": [
+        "goedkoper dan bamboe of zijde",
+        "meer boeken",
+        "meer mensen konden lezen",
+        "kennis verspreidde zich sneller"
+      ]
     },
     {
       "id": "1-t5",
       "type": "type",
-      "question": "Met welk keyword verlaat je een loop meteen?",
+      "section": "1.2",
+      "question": "Een karavaan heeft 60 kamelen. 1/4 draagt zijde, 1/3 draagt thee en de rest draagt water. Hoeveel kamelen dragen water?",
       "answers": [
-        "break"
+        "25"
       ],
-      "explanation": "`break` stopt de loop direct. `continue` slaat alleen de rest van de huidige ronde over.",
-      "simple": "`break` is de nooduitgang: je loopt meteen de loop uit, ook al zijn er nog rondes over.",
-      "section": "1.3"
+      "explanation": "1/4 van 60 = 15, 1/3 van 60 = 20. Samen 35. 60 − 35 = 25.",
+      "simple": "Reken eerst de zijde- en theekamelen uit, en haal die van 60 af.",
+      "exact": true
     },
     {
       "id": "1-t6",
-      "type": "sentence",
-      "question": "Leg uit waarom `def f(x, basket=[])` een valkuil is.",
-      "model": "De lege lijst wordt maar één keer gemaakt, op het moment dat Python de functie definieert. Alle aanroepen delen daarna dezelfde lijst, dus items van een vorige aanroep blijven erin staan. Gebruik `basket=None` en maak in de functie een nieuwe lijst.",
-      "points": [
-        "De default wordt maar één keer gemaakt",
-        "Alle aanroepen delen dezelfde lijst",
-        "Oplossing: `None` als default en een nieuwe lijst in de functie"
+      "type": "type",
+      "section": "1.2",
+      "question": "Een rol zijde is 24 meter. De handelaar verkoopt 5/8 ervan. Hoeveel meter houdt hij over?",
+      "answers": [
+        "9",
+        "9 meter",
+        "9m"
       ],
-      "section": "1.5"
+      "explanation": "24 : 8 = 3, 3 × 5 = 15 meter verkocht. 24 − 15 = 9.",
+      "simple": "Reken uit hoeveel hij verkoopt, en haal dat van 24 af. Of: hij houdt 3/8 over.",
+      "exact": true
     },
     {
       "id": "1-t7",
-      "type": "sentence",
-      "question": "Wanneer kies je een set in plaats van een list?",
-      "model": "Als je alleen unieke waarden wilt bewaren en vaak moet checken of iets erin zit. `in` is bij een set razendsnel; een list moet alles één voor één aflopen. De volgorde maakt bij een set niet uit.",
-      "points": [
-        "Alleen unieke waarden",
-        "Snel checken of iets erin zit met `in`",
-        "Volgorde is niet belangrijk"
+      "type": "type",
+      "section": "1.2",
+      "question": "Een emmer van 12 liter is voor 3/4 gevuld. Hoeveel liter moet erbij om hem vol te maken?",
+      "answers": [
+        "3",
+        "3 liter",
+        "3l"
       ],
-      "section": "1.4"
+      "explanation": "3/4 van 12 = 9 liter. 12 − 9 = 3.",
+      "simple": "Er ontbreekt 1/4 van de emmer: 12 : 4.",
+      "exact": true
     },
     {
       "id": "1-t8",
       "type": "sentence",
-      "question": "Wat is het verschil tussen `b = a` en `b = a.copy()` als `a` een lijst is?",
-      "model": "`b = a` maakt geen kopie: beide namen wijzen naar dezelfde lijst, dus een wijziging via `b` zie je ook in `a`. `a.copy()` maakt een nieuwe lijst, die je los van `a` kunt aanpassen.",
+      "section": "1.2",
+      "question": "Het spruitjesprobleem: Sam is dol op spruitjes en geeft zijn vriend elke dag spruitjes. Maar zijn vriend vindt spruitjes vies. Wat gaat er mis, en hoe zou jij de regel verbeteren?",
+      "model": "Sam denkt dat zijn vriend hetzelfde wil als hij. Maar mensen willen verschillende dingen. Een betere regel: behandel een ander zoals híj of zíj behandeld wil worden, en vraag het als je het niet weet.",
       "points": [
-        "`b = a` is hetzelfde object",
-        "Een wijziging via de ene naam zie je bij de andere",
-        "`.copy()` maakt een nieuwe lijst"
-      ],
-      "section": "1.4"
+        "Sam gaat uit van wat híj zelf leuk vindt",
+        "mensen willen niet allemaal hetzelfde",
+        "kijk of vraag wat de ander wil"
+      ]
     },
     {
       "id": "1-t9",
-      "type": "sentence",
-      "question": "Waarom zet je je projecten in `~/projects` en niet in `/mnt/c` als je met WSL werkt?",
-      "model": "In het Linux-bestandssysteem zijn tools als Git, Python en pip veel sneller, en heb je minder gedoe met rechten en regeleindes. `/mnt/c` is de Windows-schijf, die WSL via een trage brug benadert.",
-      "points": [
-        "Het Linux-bestandssysteem is veel sneller",
-        "Minder problemen met rechten en regeleindes",
-        "`/mnt/c` is de Windows-schijf via een brug"
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **vertellen**: ik heb ___",
+      "answers": [
+        "verteld"
       ],
-      "section": "1.1"
+      "explanation": "Begint met ver-: geen ge-. Stam vertel, l niet in 't kofschip → d.",
+      "simple": "Begint een werkwoord met be-, ge-, her-, er-, ver- of ont-? Dan komt er geen extra ge- voor.",
+      "exact": true
+    },
+    {
+      "id": "1-t10",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **herhalen**: ik heb ___",
+      "answers": [
+        "herhaald"
+      ],
+      "explanation": "Begint met her-: geen ge-. Stam herhaal → d.",
+      "simple": "Begint een werkwoord met be-, ge-, her-, er-, ver- of ont-? Dan komt er geen extra ge- voor.",
+      "exact": true
+    },
+    {
+      "id": "1-t11",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **ontdekken**: ik heb ___",
+      "answers": [
+        "ontdekt"
+      ],
+      "explanation": "Begint met ont-: geen ge-. Stam ontdek, k in 't kofschip → t.",
+      "simple": "Begint een werkwoord met be-, ge-, her-, er-, ver- of ont-? Dan komt er geen extra ge- voor.",
+      "exact": true
+    },
+    {
+      "id": "1-t12",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **gebruiken**: ik heb ___",
+      "answers": [
+        "gebruikt"
+      ],
+      "explanation": "Begint met ge-: geen extra ge-. Stam gebruik, k in 't kofschip → t.",
+      "simple": "Begint een werkwoord met be-, ge-, her-, er-, ver- of ont-? Dan komt er geen extra ge- voor.",
+      "exact": true
+    },
+    {
+      "id": "1-t13",
+      "type": "type",
+      "section": "1.3",
+      "question": "Voltooide tijd van **verhuizen**: ik ben ___",
+      "answers": [
+        "verhuisd"
+      ],
+      "explanation": "Geen ge-. Pas op voor de z-val: je schrijft de stam als verhuis, maar in verhuizen staat een z. De z zit niet in 't kofschip → d.",
+      "simple": "Begint een werkwoord met be-, ge-, her-, er-, ver- of ont-? Dan komt er geen extra ge- voor.",
+      "exact": true
+    },
+    {
+      "id": "1-t14",
+      "type": "type",
+      "section": "1.3",
+      "question": "Vereenvoudig zo ver mogelijk: 4/8",
+      "answers": [
+        "1/2"
+      ],
+      "explanation": "Deel teller en noemer door 4: 1/2.",
+      "simple": "Deel boven en onder door hetzelfde getal, tot het niet verder kan.",
+      "exact": true
+    },
+    {
+      "id": "1-t15",
+      "type": "type",
+      "section": "1.3",
+      "question": "Vereenvoudig zo ver mogelijk: 6/9",
+      "answers": [
+        "2/3"
+      ],
+      "explanation": "Deel teller en noemer door 3: 2/3.",
+      "simple": "Deel boven en onder door hetzelfde getal, tot het niet verder kan.",
+      "exact": true
+    },
+    {
+      "id": "1-t16",
+      "type": "type",
+      "section": "1.3",
+      "question": "Vereenvoudig zo ver mogelijk: 5/10",
+      "answers": [
+        "1/2"
+      ],
+      "explanation": "Deel teller en noemer door 5: 1/2.",
+      "simple": "Deel boven en onder door hetzelfde getal, tot het niet verder kan.",
+      "exact": true
+    },
+    {
+      "id": "1-t17",
+      "type": "type",
+      "section": "1.3",
+      "question": "Vereenvoudig zo ver mogelijk: 8/12",
+      "answers": [
+        "2/3"
+      ],
+      "explanation": "Deel teller en noemer door 4: 2/3.",
+      "simple": "Deel boven en onder door hetzelfde getal, tot het niet verder kan.",
+      "exact": true
+    },
+    {
+      "id": "1-t18",
+      "type": "type",
+      "section": "1.3",
+      "question": "Een dag heeft 24 uur. Sam slaapt 10 uur. Welk deel van de dag is dat? Vereenvoudig.",
+      "answers": [
+        "5/12"
+      ],
+      "explanation": "10/24, teller en noemer delen door 2: 5/12.",
+      "simple": "Schrijf eerst 10/24 en deel dan boven en onder door 2.",
+      "exact": true
+    },
+    {
+      "id": "1-t19",
+      "type": "sentence",
+      "section": "1.4",
+      "question": "Iemand noemde de Zijderoute 'het internet van de oude wereld'. Wat bedoelde diegene? Noem twee overeenkomsten en één verschil.",
+      "model": "Net als het internet verbond de Zijderoute plekken die ver uit elkaar lagen, en er reisden niet alleen spullen maar ook ideeën over. Niemand was de baas over het hele netwerk. Het grote verschil: over de Zijderoute duurde een bericht maanden, over het internet een seconde.",
+      "points": [
+        "het verbond plekken die ver uit elkaar lagen",
+        "ook ideeën en verhalen reisden mee",
+        "een verschil, bijvoorbeeld: maanden tegenover een seconde"
+      ]
+    },
+    {
+      "id": "1-t20",
+      "type": "type",
+      "section": "1.4",
+      "question": "Een handelaar loopt 's ochtends 3/8 van de weg en 's middags 2/8. Welk deel heeft hij gelopen?",
+      "answers": [
+        "5/8"
+      ],
+      "explanation": "3/8 + 2/8 = 5/8. Morgen nog 3/8.",
+      "simple": "Tel de tellers op, de noemer blijft 8.",
+      "exact": true
+    },
+    {
+      "id": "1-t21",
+      "type": "type",
+      "section": "1.4",
+      "question": "1/2 + 1/4 = ?",
+      "answers": [
+        "3/4"
+      ],
+      "explanation": "1/2 = 2/4, dus 2/4 + 1/4 = 3/4.",
+      "simple": "Maak eerst de noemers gelijk: 1/2 = ?/4.",
+      "exact": true
+    },
+    {
+      "id": "1-t22",
+      "type": "type",
+      "section": "1.4",
+      "question": "1/3 + 1/6 = ?",
+      "answers": [
+        "3/6",
+        "1/2"
+      ],
+      "explanation": "1/3 = 2/6, dus 2/6 + 1/6 = 3/6 = 1/2.",
+      "simple": "Maak eerst de noemers gelijk: 1/3 = ?/6.",
+      "exact": true
+    },
+    {
+      "id": "1-t23",
+      "type": "type",
+      "section": "1.5",
+      "question": "Een handelaar geeft in Samarkand de helft van zijn munten uit en in Bagdad een kwart van zijn beginbedrag. Hij heeft nog 10 munten. Met hoeveel begon hij?",
+      "answers": [
+        "40"
+      ],
+      "explanation": "De helft + een kwart = 3/4 is uitgegeven, dus 1/4 is over. 1/4 = 10, dus het geheel is 40.",
+      "simple": "Welk deel heeft hij nog? En als dat deel 10 is, hoeveel is het geheel?",
+      "exact": true
+    },
+    {
+      "id": "1-t24",
+      "type": "type",
+      "section": "1.5",
+      "question": "Een stuk Muur is 1 km. Om de 1/8 km staat een wachttoren, ook aan het begin en aan het eind. Hoeveel torens?",
+      "answers": [
+        "9"
+      ],
+      "explanation": "8 stukken, maar een toren aan beide kanten: één meer dan stukken, dus 9.",
+      "simple": "Denk aan een hek: 8 vakken, 9 palen.",
+      "exact": true
+    },
+    {
+      "id": "1-t25",
+      "type": "sentence",
+      "section": "1.5",
+      "question": "Schrijf in een paar zinnen wat je deze week het leukst vond, en waarom.",
+      "model": "Bijvoorbeeld: Ik vond de Zijderoute het leukst, omdat er niet alleen spullen maar ook ideeën overreisden. En ik heb geleerd hoe Cai Lun papier maakte.",
+      "points": [
+        "wat je het leukst vond",
+        "waarom",
+        "minstens één zin in de voltooide tijd"
+      ]
     }
   ],
   "puzzles": [
     {
       "id": "1-p0",
       "type": "fill",
-      "section": "1.2",
-      "question": "Vul in: vraag de gebruiker om zijn naam.",
-      "code": "naam = ___(\"Hoe heet je? \")",
+      "section": "1.1",
+      "question": "Vul in: Lucía komt uit Spanje.",
+      "code": "Lucía ___ de España.",
       "answers": [
-        "input"
+        "es"
       ],
-      "simple": "`input()` stelt een vraag in de terminal en geeft terug wat de gebruiker typt, altijd als tekst."
+      "simple": "Over iemand anders gebruik je es: Lucía es de España."
     },
     {
       "id": "1-p1",
       "type": "parsons",
       "section": "1.2",
-      "question": "Zet de regels in de goede volgorde.",
+      "question": "Zet de vijf stappen van Cai Lun op volgorde.",
       "lines": [
-        "naam = input(\"Naam? \")",
-        "groet = f\"Hoi {naam}\"",
-        "print(groet)"
+        "Weken in water",
+        "Stampen tot een pap van vezels",
+        "De pap opscheppen met een zeef",
+        "Het water eruit persen",
+        "Laten drogen"
       ],
-      "simple": "Je moet eerst iets hebben voordat je het kunt gebruiken: eerst de naam vragen, dan de groet maken, dan printen."
+      "simple": "Eerst nat maken, dan fijnstampen, opscheppen, uitpersen en drogen."
     },
     {
       "id": "1-p2",
-      "type": "fill",
-      "section": "1.2",
-      "question": "Vul in: check of een getal even is.",
-      "code": "if getal ___ 2 == 0:\n    print(\"even\")",
-      "answers": [
-        "%"
+      "type": "parsons",
+      "section": "1.3",
+      "question": "Bouw de timer van 30 seconden: zet de blokken op volgorde.",
+      "lines": [
+        "wanneer op groene vlag wordt geklikt",
+        "maak tijd 30",
+        "herhaal tot tijd = 0",
+        "wacht 1 seconden",
+        "verander tijd met -1",
+        "zeg Klaar! 2 seconden",
+        "stop alle"
       ],
-      "simple": "Een getal is even als er bij delen door 2 niets overblijft. De rest pak je met `%`."
+      "simple": "Eerst de tijd op 30, dan steeds 1 seconde wachten en 1 eraf, tot het 0 is. Daarna klaar."
     },
     {
       "id": "1-p3",
-      "type": "fill",
-      "section": "1.2",
-      "question": "Vul in: haal de spaties aan beide kanten weg.",
-      "code": "woord = \"  hoi  \"\nprint(woord.___())",
-      "answers": [
-        "strip"
+      "type": "parsons",
+      "section": "1.4",
+      "question": "Zet op volgorde van klein naar groot.",
+      "lines": [
+        "1/8",
+        "1/4",
+        "1/2",
+        "3/4"
       ],
-      "simple": "`strip()` knipt de spaties aan het begin en eind weg, zoals een korstje van een boterham."
+      "simple": "Hoe groter de noemer, hoe kleiner het stuk. 3/4 is drie van die kwarten."
     },
     {
       "id": "1-p4",
       "type": "parsons",
-      "section": "1.2",
-      "question": "Zet de regels in de goede volgorde.",
+      "section": "1.4",
+      "question": "How Cai Lun made paper. Zet de zinnen in de goede volgorde.",
       "lines": [
-        "tekst = \" Hallo Python \"",
-        "schoon = tekst.strip()",
-        "print(schoon.upper())"
+        "First, soak the bark and cloth in water.",
+        "Then, beat it into a thick paste.",
+        "Next, lift the paste with a screen.",
+        "After that, press the water out.",
+        "Finally, dry the paper in the sun."
       ],
-      "simple": "Eerst de tekst hebben, dan schoonmaken, dan pas in hoofdletters printen."
+      "simple": "First → Then → Next → After that → Finally."
     },
     {
       "id": "1-p5",
-      "type": "fill",
-      "section": "1.3",
-      "question": "Vul in: tel elke poging op.",
-      "code": "pogingen = 0\nwhile pogingen < 3:\n    pogingen ___ 1",
-      "answers": [
-        "+="
+      "type": "parsons",
+      "section": "1.4",
+      "question": "How to make tea. Zet de zinnen op volgorde.",
+      "lines": [
+        "First, boil the water.",
+        "Then, put the tea in a cup.",
+        "Next, pour the hot water on the tea.",
+        "After that, wait three minutes.",
+        "Finally, drink your tea!"
       ],
-      "simple": "`+= 1` betekent: neem wat er al is en doe er 1 bij."
+      "simple": "Volgorde-woordjes zijn als nummers, maar dan in woorden."
     },
     {
       "id": "1-p6",
-      "type": "parsons",
-      "section": "1.3",
-      "question": "Zet het if-blok in de goede volgorde.",
-      "lines": [
-        "if temp > 30:",
-        "    print(\"Heet\")",
-        "elif temp > 20:",
-        "    print(\"Lekker\")",
-        "else:",
-        "    print(\"Koud\")"
+      "type": "fill",
+      "section": "1.4",
+      "question": "Schrijf de som in het Spaans: 7 + 8 = 15",
+      "code": "siete más ocho son ___",
+      "answers": [
+        "quince"
       ],
-      "simple": "Eerst `if`, dan eventueel `elif`, en `else` altijd als laatste. Onder elke regel met een dubbele punt komt ingesprongen code."
+      "simple": "más = plus, son = is. 15 = quince."
+    },
+    {
+      "id": "1-p7",
+      "type": "fill",
+      "section": "1.4",
+      "question": "Schrijf de som in het Spaans: 4 + 5 = 9",
+      "code": "cuatro más cinco son ___",
+      "answers": [
+        "nueve"
+      ],
+      "simple": "9 = nueve."
+    },
+    {
+      "id": "1-p8",
+      "type": "fill",
+      "section": "1.4",
+      "question": "Schrijf de som in het Spaans: 10 + 2 = 12",
+      "code": "diez más dos son ___",
+      "answers": [
+        "doce"
+      ],
+      "simple": "12 = doce."
     }
   ]
 }

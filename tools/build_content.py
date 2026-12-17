@@ -1,4 +1,4 @@
-"""Bouwt frontend/js/data/content.js uit de weekbestanden in content/.
+"""Bouwt frontend/js/data/content.js (en de servercatalogus) uit de bestanden in content/.
 
 Gebruik:
     python tools/build_content.py           # controleren en content.js opnieuw schrijven
@@ -19,6 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
 OUTPUT = ROOT / "frontend" / "js" / "data" / "content.js"
+# De servercode (Supabase) krijgt dezelfde catalogus, met de doelen en veelgemaakte fouten per vaardigheid.
+CATALOG = ROOT / "supabase" / "functions" / "_shared" / "catalog.json"
+SKILLS_FILE = CONTENT_DIR / "skills.json"
+THEMES_FILE = CONTENT_DIR / "themes.json"
 
 HEADER = (
     "// Gegenereerd door tools/build_content.py uit content/w*.json.\n"
@@ -102,7 +106,37 @@ def check_question(q: dict, where: str) -> None:
         raise ContentError(f"{where}: onbekend type '{kind}'")
 
 
-def load_weeks() -> list[dict]:
+def load_catalog() -> dict:
+    """Vaardigheden en thema's. Elke vaardigheid heeft een vak, een titel, een doel en veelgemaakte fouten."""
+    skills_doc = json.loads(SKILLS_FILE.read_text(encoding="utf-8"))
+    subjects = skills_doc["subjects"]
+    skills: dict[str, dict] = {}
+    for sk in skills_doc["skills"]:
+        where = f"skills.json {sk.get('id', '?')}"
+        for field in ("id", "subject", "title", "goal"):
+            require(sk, field, str, where)
+        require(sk, "mistakes", list, where)
+        if not re.fullmatch(r"[a-z]+(?:\.[a-z0-9-]+)+", sk["id"]):
+            raise ContentError(f"{where}: id moet eruitzien als vak.onderwerp, bijvoorbeeld rek.breuk-van")
+        if sk["subject"] not in subjects or not sk["id"].startswith(sk["subject"] + "."):
+            raise ContentError(f"{where}: vak '{sk['subject']}' klopt niet met de id of bestaat niet")
+        if sk["id"] in skills:
+            raise ContentError(f"{where}: id komt dubbel voor")
+        skills[sk["id"]] = sk
+    themes = json.loads(THEMES_FILE.read_text(encoding="utf-8"))["themes"]
+    seen: set[str] = set()
+    for th in themes:
+        where = f"themes.json {th.get('id', '?')}"
+        for field in ("id", "area", "title", "summary"):
+            require(th, field, str, where)
+        require(th, "topics", list, where)
+        if th["id"] in seen:
+            raise ContentError(f"{where}: id komt dubbel voor")
+        seen.add(th["id"])
+    return {"subjects": subjects, "skills": skills, "themes": themes}
+
+
+def load_weeks(skills: dict[str, dict]) -> list[dict]:
     files = sorted(CONTENT_DIR.glob("w*.json"), key=lambda p: int(p.stem[1:]))
     if not files:
         raise ContentError(f"geen weekbestanden gevonden in {CONTENT_DIR}")
@@ -140,6 +174,8 @@ def load_weeks() -> list[dict]:
             check_section(item, week["week"], f"{name} {item.get('id', '?')}")
             if item["section"] not in known:
                 raise ContentError(f"{name} {item['id']}: sectie '{item['section']}' bestaat niet in de kennisbank")
+            if item.get("skill") not in skills:
+                raise ContentError(f"{name} {item['id']}: vaardigheid '{item.get('skill')}' ontbreekt of staat niet in skills.json")
             if item["id"] in seen_ids:
                 raise ContentError(f"{name}: id '{item['id']}' komt dubbel voor")
             seen_ids.add(item["id"])
@@ -148,9 +184,28 @@ def load_weeks() -> list[dict]:
     return weeks
 
 
-def render(weeks: list[dict]) -> str:
+def render(weeks: list[dict], catalog: dict) -> str:
     body = ",\n".join(json.dumps(week, ensure_ascii=False, separators=(",", ":")) for week in weeks)
-    return f"{HEADER}const CONTENT = [\n{body}\n];\n"
+    # De app heeft alleen de namen nodig; doelen en fouten blijven op de server.
+    skills = {k: {"subject": v["subject"], "title": v["title"]} for k, v in catalog["skills"].items()}
+    themes = [{k: t[k] for k in ("id", "area", "title", "summary") } | ({"world": t["world"]} if "world" in t else {}) for t in catalog["themes"]]
+    extra = (
+        "\n/** Vakken en vaardigheden, voor het ouderoverzicht. */\n"
+        f"const SUBJECTS = {json.dumps(catalog['subjects'], ensure_ascii=False)};\n"
+        f"const SKILLS = {json.dumps(skills, ensure_ascii=False, separators=(',', ':'))};\n"
+        f"const THEMES = {json.dumps(themes, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    return f"{HEADER}const CONTENT = [\n{body}\n];\n{extra}"
+
+
+def render_catalog(weeks: list[dict], catalog: dict) -> str:
+    """Catalogus voor de server: vaardigheden met doel en fouten, thema's, en de vaste oefenstof per vaardigheid als voorbeeld."""
+    examples: dict[str, list[dict]] = {}
+    for w in weeks:
+        for q in w["questions"] + w["typing"]:
+            examples.setdefault(q["skill"], []).append({k: v for k, v in q.items() if k != "section"})
+    doc = {"subjects": catalog["subjects"], "skills": list(catalog["skills"].values()), "themes": catalog["themes"], "examples": examples}
+    return json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
 
 
 def main() -> int:
@@ -159,12 +214,14 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        weeks = load_weeks()
+        catalog = load_catalog()
+        weeks = load_weeks(catalog["skills"])
     except ContentError as err:
         print(f"Fout in content: {err}", file=sys.stderr)
         return 1
 
-    output = render(weeks)
+    output = render(weeks, catalog)
+    catalog_out = render_catalog(weeks, catalog)
     counts = (
         f"{sum(len(w['questions']) for w in weeks)} vragen, "
         f"{sum(len(w['typing']) for w in weeks)} typvragen, "
@@ -174,14 +231,17 @@ def main() -> int:
 
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
-        if current != output:
-            print("content.js is niet up-to-date. Draai: python tools/build_content.py", file=sys.stderr)
+        current_catalog = CATALOG.read_text(encoding="utf-8") if CATALOG.exists() else ""
+        if current != output or current_catalog != catalog_out:
+            print("content.js of catalog.json is niet up-to-date. Draai: python tools/build_content.py", file=sys.stderr)
             return 1
         print(f"content.js is up-to-date ({counts}).")
         return 0
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(output, encoding="utf-8", newline="\n")
+    CATALOG.parent.mkdir(parents=True, exist_ok=True)
+    CATALOG.write_text(catalog_out, encoding="utf-8", newline="\n")
     print(f"{OUTPUT.relative_to(ROOT).as_posix()} geschreven ({counts}).")
     return 0
 

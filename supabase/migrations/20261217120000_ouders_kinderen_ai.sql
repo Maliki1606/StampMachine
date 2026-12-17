@@ -24,6 +24,8 @@ create table public.children (
   nickname text not null check (char_length(btrim(nickname)) between 1 and 20),
   avatar text not null default 'robot' check (avatar ~ '^[a-z-]{1,20}$'),
   pin_hash text,
+  -- Of er een plaatjescode is; de ouder ziet dit, de hash zelf niet.
+  has_pin boolean generated always as (pin_hash is not null) stored,
   -- Na een afgeronde themaweek maakt de AI vanzelf de volgende.
   auto_weeks boolean not null default true,
   created_at timestamptz not null default now()
@@ -149,7 +151,7 @@ grant select, delete on public.parents to authenticated;
 grant insert (id, display_name, consent_at) on public.parents to authenticated;
 grant update (display_name) on public.parents to authenticated;
 
-grant select (id, parent_id, nickname, avatar, auto_weeks, created_at), delete on public.children to authenticated;
+grant select (id, parent_id, nickname, avatar, auto_weeks, has_pin, created_at), delete on public.children to authenticated;
 grant insert (parent_id, nickname, avatar, auto_weeks) on public.children to authenticated;
 grant update (nickname, avatar, auto_weeks) on public.children to authenticated;
 

@@ -104,10 +104,10 @@ function editDistance(a, b) {
   return prev[b.length];
 }
 
-/** @typedef {'home' | 'map' | 'level' | 'boss' | 'oefenen' | 'profiel' | 'play' | 'cards' | 'result' | 'search' | 'kb'} ScreenId */
+/** @typedef {'home' | 'map' | 'level' | 'boss' | 'oefenen' | 'profiel' | 'play' | 'cards' | 'result' | 'search' | 'kb' | 'wie' | 'week' | 'ouder'} ScreenId */
 
 /** Alle schermen van de app; elk is een <section> met dat id. */
-const SCREENS = ['home', 'map', 'level', 'boss', 'oefenen', 'profiel', 'play', 'cards', 'result', 'search', 'kb'];
+const SCREENS = ['home', 'map', 'level', 'boss', 'oefenen', 'profiel', 'play', 'cards', 'result', 'search', 'kb', 'wie', 'week', 'ouder'];
 
 /** Toont één scherm en verbergt de rest. @param {ScreenId} id */
 function showScreen(id) {

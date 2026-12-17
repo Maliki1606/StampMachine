@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/map.css">
 <link rel="stylesheet" href="css/boss.css">
 <link rel="stylesheet" href="css/kb.css">
+<link rel="stylesheet" href="css/cloud.css">
 <!-- Thema meteen toepassen, vóór de pagina tekent, zodat er geen flits van het verkeerde thema is. -->
 <script src="js/theme.js"></script>
 </head>
@@ -31,6 +32,11 @@
   <section id="map" class="screen" aria-label="Kaart" hidden></section>
   <section id="oefenen" class="screen" aria-label="Oefenen" hidden></section>
   <section id="profiel" class="screen" aria-label="Profiel" hidden></section>
+
+  <!-- Gekoppeld apparaat: wie speelt er; themaweken van de AI; het ouderdeel. -->
+  <section id="wie" class="screen" aria-label="Wie speelt er?" hidden></section>
+  <section id="week" class="screen" aria-label="Themaweek" hidden></section>
+  <section id="ouder" class="screen" aria-label="Ouderdeel" hidden></section>
 
   <!-- Spelschermen van de kaart: een level en het gevecht met de draak. -->
   <section id="level" class="screen" aria-label="Level" hidden></section>
@@ -173,6 +179,8 @@
 <canvas id="confetti" width="0" height="0" aria-hidden="true"></canvas>
 
 <!-- Volgorde is belangrijk: latere scripts gebruiken wat eerdere scripts definiëren. -->
+<script src="js/config.js"></script>
+<script src="js/cloud/identity.js"></script>
 <script src="js/data/content.js"></script>
 <script src="js/core/utils.js"></script>
 <script src="js/core/content.js"></script>
@@ -197,6 +205,10 @@
 <script src="js/screens/profile.js"></script>
 <script src="js/kb/highlight.js"></script>
 <script src="js/kb/kb.js"></script>
+<script src="js/cloud/sync.js"></script>
+<script src="js/screens/ai.js"></script>
+<script src="js/screens/kids.js"></script>
+<script src="js/screens/ouder.js"></script>
 <script src="js/core/router.js"></script>
 <script src="js/main.js"></script>
 </body>

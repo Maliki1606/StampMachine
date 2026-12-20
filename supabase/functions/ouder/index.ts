@@ -8,12 +8,14 @@
      budget                            → { budget, spent, reserved, enabled } en lopende weken bijwerken
      start-week   { child, theme }     → nieuwe themaweek
      retry-set    { set }              → mislukte of gepauzeerde set opnieuw proberen
+     new-report   { child }            → nu een nieuw weekrapport laten maken (hooguit eens per 20 uur)
      export                            → al je gegevens als JSON
      delete-account                    → account en alle gegevens van je kinderen wissen */
 import { theme as themeById } from '../_shared/catalog.ts';
 import { admin, must, parentFrom } from '../_shared/db.ts';
 import { background, HttpError, serve } from '../_shared/http.ts';
 import { hashPin, newDeviceToken, sha256Hex, validPin } from '../_shared/tokens.ts';
+import { maybeQueueReport, REPORT_ON_REQUEST_MS } from '../_shared/report.ts';
 import { createWeek, pollWeeks, runSet } from '../_shared/week.ts';
 
 const MAX_DEVICES = 10;
@@ -76,14 +78,25 @@ async function retrySet(parentId: string, body: Record<string, unknown>) {
     { id: string; kind: string; status: string } | null;
   if (!set) throw new HttpError(404, 'Onbekende set');
   if (set.status !== 'failed' && set.status !== 'queued') throw new HttpError(409, 'Deze set hoeft niet opnieuw');
+  if (set.kind === 'hint' || set.kind === 'review') throw new HttpError(409, 'Dit gebeurt alleen als je kind erom vraagt');
   must(await db.from('ai_sets').update({ status: 'queued', error: null, step: null, batch_id: null, updated_at: new Date().toISOString() }).eq('id', set.id), 'opnieuw');
   background(runSet(set.id, set.kind));
   return { ok: true };
 }
 
+async function newReport(parentId: string, body: Record<string, unknown>) {
+  const child = await ownChild(parentId, body.child);
+  const id = await maybeQueueReport(parentId, child, true);
+  if (!id) {
+    throw new HttpError(409, `Een nieuw rapport kan pas ${Math.round(REPORT_ON_REQUEST_MS / 3_600_000)} uur na het vorige, en als je kind sindsdien heeft geoefend`);
+  }
+  background(runSet(id, 'report'));
+  return { set: id };
+}
+
 async function exportAll(parentId: string) {
   const db = admin();
-  const children = must(await db.from('children').select('id, nickname, avatar, auto_weeks, created_at').eq('parent_id', parentId), 'kinderen') as { id: string }[];
+  const children = must(await db.from('children').select('id, nickname, avatar, auto_weeks, interests, created_at').eq('parent_id', parentId), 'kinderen') as { id: string }[];
   const ids = children.map(c => c.id);
   const none = ['00000000-0000-0000-0000-000000000000'];
   return {
@@ -91,9 +104,9 @@ async function exportAll(parentId: string) {
     parent: must(await db.from('parents').select('display_name, consent_at, created_at').eq('id', parentId).single(), 'ouder'),
     children,
     devices: must(await db.from('devices').select('label, created_at, last_seen_at, revoked_at').eq('parent_id', parentId), 'apparaten'),
-    attempts: must(await db.from('attempts').select('child_id, item_id, skill, outcome, given, mode, answered_at').in('child_id', ids.length ? ids : none), 'antwoorden'),
+    attempts: must(await db.from('attempts').select('child_id, item_id, skill, outcome, given, mode, level, hints, answered_at').in('child_id', ids.length ? ids : none), 'antwoorden'),
     skill_state: must(await db.from('skill_state').select('*').in('child_id', ids.length ? ids : none), 'stand'),
-    ai_sets: must(await db.from('ai_sets').select('id, child_id, kind, skill, theme, round, status, items, lesson, diagnosis, dropped, cost_eur, created_at').eq('parent_id', parentId), 'sets'),
+    ai_sets: must(await db.from('ai_sets').select('id, child_id, kind, skill, theme, round, level, status, items, lesson, diagnosis, dropped, cost_eur, created_at').eq('parent_id', parentId), 'sets'),
     ai_flags: must(await db.from('ai_flags').select('set_id, item_id, reason, created_at').eq('parent_id', parentId), 'meldingen'),
   };
 }
@@ -114,6 +127,7 @@ serve(async (req, body) => {
     case 'budget': return budget(parentId);
     case 'start-week': return startWeek(parentId, body);
     case 'retry-set': return retrySet(parentId, body);
+    case 'new-report': return newReport(parentId, body);
     case 'export': return exportAll(parentId);
     case 'delete-account': return deleteAccount(parentId, body);
     default: throw new HttpError(400, 'Onbekende actie');

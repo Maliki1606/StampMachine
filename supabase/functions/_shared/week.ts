@@ -10,7 +10,8 @@ import { admin, must } from './db.ts';
 import { type AppItem, keepApproved, type Lesson, normalizeItems, normalizeLesson, type RawItem, WEEK_CHECK_SCHEMA, WEEK_DAY_SCHEMA } from './items.ts';
 import { mockResponse } from './mock.ts';
 import { runPracticeSet } from './practice.ts';
-import { type SkillInfo, SYSTEM_CHECKER, SYSTEM_MAKER, weekCheckPrompt, weekDayPrompt, type WeekTheme, weekTopic } from './prompts.ts';
+import { type LearnerProfile, type SkillInfo, SYSTEM_CHECKER, SYSTEM_MAKER, weekCheckPrompt, weekDayPrompt, type WeekTheme, weekTopic } from './prompts.ts';
+import { learnerProfile, runReport } from './report.ts';
 
 export const WEEK_DAYS = 5;
 const ITEMS_PER_DAY = 10;
@@ -24,7 +25,7 @@ const CHECK_INPUT_CHARS = 14_000;
 const POLL_EVERY_MS = Number(Deno.env.get('WEEK_POLL_MS') ?? 60_000);
 
 export interface WeekDay extends Lesson { day: number; topic: string; items: AppItem[] }
-interface Plan { skills: string[] }
+interface Plan { skills: string[]; profile?: LearnerProfile | null }
 interface WeekSet {
   id: string; child_id: string; theme: string; status: string; step: 'make' | 'check' | null;
   batch_id: string | null; lesson: { plan?: Plan; draft?: WeekDay[] } | null; cost_eur: number; updated_at: string;
@@ -70,10 +71,10 @@ async function practiceSkills(childId: string): Promise<SkillInfo[]> {
   return sorted.map(r => r.skill).filter(s => !s.startsWith('th.')).map(skillInfo).filter((s): s is SkillInfo => !!s).slice(0, EXTRA_SKILLS);
 }
 
-function dayCall(t: WeekTheme, day: number, skills: SkillInfo[]): JsonCall {
+function dayCall(t: WeekTheme, day: number, skills: SkillInfo[], profile?: LearnerProfile | null): JsonCall {
   return {
     task: 'week', system: SYSTEM_MAKER, schema: WEEK_DAY_SCHEMA, ...MAKER,
-    user: weekDayPrompt({ theme: t, day, themeSkill: themeSkill(t.id), skills, count: ITEMS_PER_DAY }),
+    user: weekDayPrompt({ theme: t, day, themeSkill: themeSkill(t.id), skills, count: ITEMS_PER_DAY, profile }),
   };
 }
 
@@ -104,7 +105,8 @@ export async function submitWeek(setId: string): Promise<'submitted' | 'budget' 
     return 'failed';
   }
   const skills = await practiceSkills(set.child_id);
-  const calls = Array.from({ length: WEEK_DAYS }, (_, i) => ({ id: `day-${i + 1}`, call: dayCall(t, i + 1, skills) }));
+  const profile = await learnerProfile(set.child_id);
+  const calls = Array.from({ length: WEEK_DAYS }, (_, i) => ({ id: `day-${i + 1}`, call: dayCall(t, i + 1, skills, profile) }));
 
   const budget = must(await db.rpc('ai_budget'), 'budget ophalen') as { eur_per_usd: number };
   const eurPerUsd = Number(budget.eur_per_usd) || 1;
@@ -114,7 +116,7 @@ export async function submitWeek(setId: string): Promise<'submitted' | 'budget' 
 
   try {
     const batchId = await submit(calls);
-    const plan: Plan = { skills: skills.map(s => s.id) };
+    const plan: Plan = { skills: skills.map(s => s.id), profile };
     must(await db.from('ai_sets').update({ batch_id: batchId, step: 'make', lesson: { plan }, updated_at: now() }).eq('id', setId), 'batch bewaren');
     return 'submitted';
   } catch (err) {
@@ -157,7 +159,7 @@ const dayOf = (customId: string) => Number(customId.replace('day-', ''));
 
 function makeCalls(t: WeekTheme, plan: Plan) {
   const skills = plan.skills.map(skillInfo).filter((s): s is SkillInfo => !!s);
-  return Array.from({ length: WEEK_DAYS }, (_, i) => ({ id: `day-${i + 1}`, call: dayCall(t, i + 1, skills) }));
+  return Array.from({ length: WEEK_DAYS }, (_, i) => ({ id: `day-${i + 1}`, call: dayCall(t, i + 1, skills, plan.profile) }));
 }
 
 function checkCalls(t: WeekTheme, days: WeekDay[]) {
@@ -261,5 +263,7 @@ export async function pollWeeks(scope: { childId?: string; parentId?: string }):
 /** Start het werk voor een set in de wachtrij, wat voor soort het ook is. */
 export async function runSet(setId: string, kind: string): Promise<unknown> {
   if (kind === 'week') return submitWeek(setId);
-  return runPracticeSet(setId);
+  if (kind === 'report') return runReport(setId);
+  if (kind === 'practice' || kind === 'challenge') return runPracticeSet(setId);
+  return 'skipped'; // hints en nakijken lopen meteen, nooit via de wachtrij
 }

@@ -1,4 +1,7 @@
-/* Een AI-oefenronde maken voor één vaardigheid waar een kind moeite mee heeft.
+/* Een AI-oefenronde maken voor één vaardigheid:
+   - 'practice': het kind loopt vast, dus gerichte oefening op precies die fouten (op het niveau waar het aan werkt);
+   - 'challenge': het kind beheerst een niveau, dus een uitdaging een stap hoger (zilver, goud, pro).
+   Het leerprofiel uit het weekrapport gaat mee, zodat de oefenstof op dit kind aansluit.
 
    queued → (budget vastleggen) working → Claude maakt items → controle → tweede Claude kijkt na → ready
    Lukt het niet, dan failed met de reden; de kosten die al gemaakt zijn tellen altijd mee. */
@@ -6,7 +9,8 @@ import { callJson, RefusalError, worstCaseUsd } from './ai.ts';
 import { examplesFor, expectedOf, fixedItem, skillInfo } from './catalog.ts';
 import { admin, must } from './db.ts';
 import { type AppItem, CHECK_SCHEMA, keepApproved, normalizeItems, PRACTICE_SCHEMA, type RawItem } from './items.ts';
-import { checkPrompt, type Mistake, practicePrompt, SYSTEM_CHECKER, SYSTEM_MAKER } from './prompts.ts';
+import { challengePrompt, checkPrompt, type Mistake, practicePrompt, SYSTEM_CHECKER, SYSTEM_MAKER } from './prompts.ts';
+import { learnerProfile } from './report.ts';
 
 export const PRACTICE_COUNT = 8;
 const MIN_ITEMS = 4;
@@ -15,7 +19,7 @@ const CHECKER = { effort: 'medium', maxTokens: 8_000 } as const;
 /** Ruime schatting van de lengte van de items in de nakijkopdracht. */
 const CHECK_INPUT_CHARS = 9_000;
 
-interface SetRow { id: string; child_id: string; skill: string; round: number; kind: string; status: string }
+interface SetRow { id: string; child_id: string; skill: string; round: number; kind: string; status: string; level: number }
 
 /** De fouten van het kind op deze vaardigheid, met de vraag erbij (vaste vraag of eerder AI-item). */
 async function recentMistakes(childId: string, skill: string): Promise<Mistake[]> {
@@ -47,8 +51,8 @@ async function recentMistakes(childId: string, skill: string): Promise<Mistake[]
   return out;
 }
 
-function makerCall(user: string) {
-  return { task: 'practice' as const, system: SYSTEM_MAKER, user, schema: PRACTICE_SCHEMA, ...MAKER };
+function makerCall(user: string, kind: string) {
+  return { task: kind === 'challenge' ? 'challenge' as const : 'practice' as const, system: SYSTEM_MAKER, user, schema: PRACTICE_SCHEMA, ...MAKER };
 }
 
 /** Bovengrens van de kosten van één oefenronde in euro, voor de budgetreservering. */
@@ -61,8 +65,8 @@ export function practiceMaxEur(makerUser: string, eurPerUsd: number): number {
 /** Maakt de set. Veilig om vaker aan te roepen: alleen een set in de wachtrij wordt opgepakt. */
 export async function runPracticeSet(setId: string): Promise<'ready' | 'failed' | 'budget' | 'skipped'> {
   const db = admin();
-  const set = must(await db.from('ai_sets').select('id, child_id, skill, round, kind, status').eq('id', setId).single(), 'set ophalen') as SetRow;
-  if (set.kind !== 'practice' || set.status !== 'queued') return 'skipped';
+  const set = must(await db.from('ai_sets').select('id, child_id, skill, round, kind, status, level').eq('id', setId).single(), 'set ophalen') as SetRow;
+  if ((set.kind !== 'practice' && set.kind !== 'challenge') || set.status !== 'queued') return 'skipped';
   const skill = skillInfo(set.skill);
   if (!skill) {
     must(await db.from('ai_sets').update({ status: 'failed', error: 'Onbekende vaardigheid', updated_at: new Date().toISOString() }).eq('id', setId), 'set afkeuren');
@@ -73,14 +77,19 @@ export async function runPracticeSet(setId: string): Promise<'ready' | 'failed' 
     await db.from('skill_state').select('diagnosis').eq('child_id', set.child_id).eq('skill', set.skill).maybeSingle(),
     'stand ophalen',
   ) as { diagnosis: string | null } | null;
-  const user = practicePrompt({
-    skill,
-    examples: examplesFor(set.skill),
-    mistakes: await recentMistakes(set.child_id, set.skill),
-    round: set.round,
-    previousDiagnosis: state?.diagnosis,
-    count: PRACTICE_COUNT,
-  });
+  const profile = await learnerProfile(set.child_id);
+  const user = set.kind === 'challenge'
+    ? challengePrompt({ skill, examples: examplesFor(set.skill), level: set.level, round: set.round, count: PRACTICE_COUNT, profile })
+    : practicePrompt({
+      skill,
+      examples: examplesFor(set.skill),
+      mistakes: await recentMistakes(set.child_id, set.skill),
+      round: set.round,
+      previousDiagnosis: state?.diagnosis,
+      count: PRACTICE_COUNT,
+      level: set.level,
+      profile,
+    });
 
   const budget = must(await db.rpc('ai_budget'), 'budget ophalen') as { eur_per_usd: number };
   const eurPerUsd = Number(budget.eur_per_usd) || 1;
@@ -90,13 +99,14 @@ export async function runPracticeSet(setId: string): Promise<'ready' | 'failed' 
 
   let usd = 0;
   try {
-    const made = await callJson<{ diagnosis: string; items: RawItem[] }>(makerCall(user));
+    const made = await callJson<{ diagnosis: string; items: RawItem[] }>(makerCall(user, set.kind));
     usd += made.usd;
-    const items = normalizeItems(made.data.items, `ai-${setId.slice(0, 8)}`, () => set.skill);
+    const items = normalizeItems(made.data.items, `ai-${setId.slice(0, 8)}`, () => set.skill)
+      .map(it => (set.level > 1 ? { ...it, level: set.level } : it));
     if (items.length < MIN_ITEMS) throw new Error(`Te weinig bruikbare items (${items.length})`);
 
     // De nakijker ziet de items zonder interne velden.
-    const forCheck = items.map(({ id: _id, ai: _ai, skill: _skill, ...rest }) => rest);
+    const forCheck = items.map(({ id: _id, ai: _ai, skill: _skill, level: _level, ...rest }) => rest);
     const checked = await callJson<{ results: { index: number; ok: boolean; problem: string }[] }>({
       task: 'check', system: SYSTEM_CHECKER, user: checkPrompt(skill, forCheck), schema: CHECK_SCHEMA, ...CHECKER,
     });
@@ -110,7 +120,8 @@ export async function runPracticeSet(setId: string): Promise<'ready' | 'failed' 
       status: 'ready', items: kept, diagnosis, dropped: items.length - kept.length,
       cost_eur: usd * eurPerUsd, reserved_eur: 0, error: null, updated_at: now,
     }).eq('id', setId), 'set opslaan');
-    must(await db.from('skill_state').update({ rounds: set.round, diagnosis, updated_at: now })
+    // De diagnose bij een vaardigheid gaat over wat het kind nog niet snapt; bij een uitdaging is er geen nieuwe.
+    must(await db.from('skill_state').update(set.kind === 'practice' ? { rounds: set.round, diagnosis, updated_at: now } : { rounds: set.round, updated_at: now })
       .eq('child_id', set.child_id).eq('skill', set.skill), 'stand bijwerken');
     return 'ready';
   } catch (err) {

@@ -5,7 +5,7 @@
    normalizeItem() zet dat om naar precies het formaat van de vaste vragen in content/w*.json, en gooit
    alles weg wat niet klopt: een kind krijgt nooit een half of dubbelzinnig item te zien. */
 
-export type ItemType = 'choice' | 'truefalse' | 'type';
+export type ItemType = 'choice' | 'truefalse' | 'type' | 'sentence';
 
 /** Zoals Claude het teruggeeft. */
 export interface RawItem {
@@ -17,6 +17,8 @@ export interface RawItem {
   answers: string[];
   explanation: string;
   simple: string;
+  /** Twee hints die het kind kan bekijken vóór het antwoordt: eerst een duwtje, dan een grotere hint. */
+  hints: string[];
   skill?: string;
 }
 
@@ -35,6 +37,12 @@ export interface AppItem {
   answer?: boolean;
   answers?: string[];
   exact?: boolean;
+  /** Uitlegvraag: het modelantwoord en de punten die een goed antwoord noemt. */
+  model?: string;
+  points?: string[];
+  hints?: string[];
+  /** Niveau van de vraag: 1 brons (lesmateriaal), 2 zilver, 3 goud, 4 pro. Zonder niveau: 1. */
+  level?: number;
 }
 
 const str = { type: 'string' } as const;
@@ -43,8 +51,8 @@ const strList = { type: 'array', items: str } as const;
 /** Eén item in het schema. Met skill alleen bij een themaweek, waar items verschillende vaardigheden oefenen. */
 function itemSchema(withSkill: boolean) {
   const properties: Record<string, unknown> = {
-    type: { type: 'string', enum: ['choice', 'truefalse', 'type'] },
-    question: str, correct: str, wrong: strList, why_wrong: strList, answers: strList, explanation: str, simple: str,
+    type: { type: 'string', enum: ['choice', 'truefalse', 'type', 'explain'] },
+    question: str, correct: str, wrong: strList, why_wrong: strList, answers: strList, explanation: str, simple: str, hints: strList,
   };
   if (withSkill) properties.skill = str;
   return { type: 'object', additionalProperties: false, required: Object.keys(properties), properties };
@@ -77,15 +85,28 @@ export const CHECK_SCHEMA = {
   },
 };
 
-const LIMITS = { question: 400, option: 120, explanation: 600, answer: 60 };
+const LIMITS = { question: 400, option: 120, explanation: 600, answer: 60, hint: 300, model: 600, point: 80 };
 const FORBIDDEN = [/https?:\/\//i, /www\./i, /<\s*\/?\s*[a-z]/i];
 
 const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
 const cleanList = (l: unknown) => (Array.isArray(l) ? l.map(clean).filter(Boolean) : []);
 const key = (s: string) => s.toLocaleLowerCase('nl').replace(/[.!?]+$/, '').trim();
 
-function safeText(...texts: string[]): boolean {
+export function safeText(...texts: string[]): boolean {
   return texts.every(t => !FORBIDDEN.some(re => re.test(t)));
+}
+
+/**
+ * Houdt hooguit twee bruikbare hints over. Een hint die het antwoord letterlijk noemt, valt af:
+ * dan is het geen hint meer maar het antwoord.
+ */
+export function cleanHints(raw: unknown, answers: string[]): string[] {
+  const words = (t: string) => ` ${key(t).replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim()} `;
+  const giveaways = answers.map(a => words(a).trim()).filter(a => a.length >= 2);
+  return cleanList(raw)
+    .filter(h => h.length <= LIMITS.hint && safeText(h))
+    .filter(h => !giveaways.some(a => words(h).includes(` ${a} `)))
+    .slice(0, 2);
 }
 
 /**
@@ -103,6 +124,18 @@ export function normalizeItem(raw: RawItem, id: string, skill: string): AppItem 
   if (explanation.length > LIMITS.explanation || simple.length > LIMITS.explanation) return null;
   if (!safeText(question, explanation, simple, correct)) return null;
   const base = { id, skill, ai: true as const, question, explanation, simple };
+  const withHints = <T extends AppItem>(item: T, answers: string[]): T => {
+    const hints = cleanHints(raw.hints, answers);
+    return hints.length ? { ...item, hints } : item;
+  };
+
+  if ((type as string) === 'explain') {
+    // Uitlegvraag: 'correct' is het modelantwoord, 'answers' de punten die een goed antwoord noemt.
+    const points = cleanList(raw.answers);
+    if (!correct || correct.length > LIMITS.model || points.length < 2 || points.length > 5) return null;
+    if (points.some(p => p.length > LIMITS.point) || !safeText(...points)) return null;
+    return withHints({ ...base, type: 'sentence', model: correct, points }, []);
+  }
 
   if (type === 'choice') {
     const wrong = cleanList(raw.wrong);
@@ -113,13 +146,13 @@ export function normalizeItem(raw: RawItem, id: string, skill: string): AppItem 
     const why = cleanList(raw.why_wrong);
     const item: AppItem = { ...base, type, correct, wrong };
     if (why.length === wrong.length && safeText(...why)) item.why_wrong = why;
-    return item;
+    return withHints(item, [correct]);
   }
 
   if (type === 'truefalse') {
     const c = key(correct);
     if (c !== 'waar' && c !== 'niet waar') return null;
-    return { ...base, type, answer: c === 'waar' };
+    return withHints({ ...base, type, answer: c === 'waar' }, []);
   }
 
   if (type === 'type') {
@@ -128,7 +161,7 @@ export function normalizeItem(raw: RawItem, id: string, skill: string): AppItem 
     // Bij taal, rekenen en talen is één letter vaak precies de fout (gebouwd of gebouwt), dus exact nakijken.
     // Alleen bij kennis over een thema (namen als Qin Shi Huang) mag één typfout.
     const exact = !/^(th|fil)\./.test(skill);
-    return { ...base, type, answers, ...(exact ? { exact: true } : {}) };
+    return withHints({ ...base, type, answers, ...(exact ? { exact: true } : {}) }, answers);
   }
 
   return null;

@@ -15,6 +15,7 @@ const SET_STATUS = {
   queued: 'In de wachtrij', working: 'Wordt gemaakt', ready: 'Klaar voor je kind', done: 'Gespeeld', failed: 'Mislukt',
 };
 const SKILL_STATUS = { nieuw: 'Nieuw', oefenen: 'Oefent', moeilijk: 'Lastig', beheerst: 'Beheerst' };
+const VERDICT_NL = { right: 'Goed', almost: 'Bijna', wrong: 'Nog niet' };
 
 /** @type {any} */
 let sb = null;
@@ -203,18 +204,21 @@ function renderNewPassword() {
 /** @param {{ id: string, display_name: string }} parent */
 async function loadParent(parent) {
   const q = (/** @type {any} */ r) => { if (r.error) throw r.error; return r.data; };
-  const [children, skills, attempts, sets, flags, devices] = await Promise.all([
-    sb.from('children').select('id, nickname, avatar, auto_weeks, has_pin, created_at').order('created_at').then(q),
-    sb.from('skill_state').select('child_id, skill, attempts, correct, status, rounds, diagnosis, updated_at').then(q),
-    sb.from('attempts').select('child_id, item_id, skill, outcome, given, mode, answered_at').order('answered_at', { ascending: false }).limit(500).then(q),
-    sb.from('ai_sets').select('id, child_id, kind, skill, theme, round, status, items, lesson, diagnosis, dropped, cost_eur, error, created_at')
-      .order('created_at', { ascending: false }).limit(60).then(q),
+  const [children, skills, attempts, sets, notes, flags, devices] = await Promise.all([
+    sb.from('children').select('id, nickname, avatar, auto_weeks, interests, has_pin, created_at').order('created_at').then(q),
+    sb.from('skill_state').select('child_id, skill, attempts, correct, status, level, rounds, diagnosis, updated_at').then(q),
+    sb.from('attempts').select('child_id, item_id, skill, outcome, given, mode, hints, answered_at').order('answered_at', { ascending: false }).limit(500).then(q),
+    sb.from('ai_sets').select('id, child_id, kind, skill, theme, round, level, status, items, lesson, diagnosis, dropped, cost_eur, error, created_at')
+      .in('kind', ['practice', 'challenge', 'week']).order('created_at', { ascending: false }).limit(60).then(q),
+    // Weekrapporten en nagekeken uitleg: wat de coach over je kind schreef.
+    sb.from('ai_sets').select('id, child_id, kind, status, lesson, error, created_at')
+      .in('kind', ['report', 'review']).order('created_at', { ascending: false }).limit(80).then(q),
     sb.from('ai_flags').select('set_id, item_id').then(q),
     sb.from('devices').select('id, label, created_at, last_seen_at, revoked_at').is('revoked_at', null).order('created_at').then(q),
   ]);
   let budget = null;
   try { budget = await ouderCall('budget'); } catch (e) { /* budget is bijzaak */ }
-  P = { parent, children, skills, attempts, sets, flags, devices, budget };
+  P = { parent, children, skills, attempts, sets, notes, flags, devices, budget };
 }
 
 async function refreshParent() {
@@ -242,6 +246,13 @@ function pAnswerOf(q) {
   if (q.correct) return q.correct;
   if (q.answers) return q.answers.join(' / ');
   return q.model || '';
+}
+
+/** Stand van een vaardigheid in woorden; na brons: waar het kind nu naartoe werkt. @param {any} s */
+function skillLabel(s) {
+  if (s.level >= 4) return s.status === 'moeilijk' ? 'Lastig' : 'Pro';
+  if (s.level >= 1 && s.status === 'oefenen') return `Op weg naar ${LEVELS[s.level + 1].name.toLowerCase()}`;
+  return SKILL_STATUS[s.status];
 }
 
 /* ---------- dashboard ---------- */
@@ -287,9 +298,12 @@ function renderDashboard() {
 
     <div class="sechead"><h2 class="sec-t">Zo werkt de AI</h2></div>
     <section class="p-card p-about">
-      <p>Antwoordt je kind bij een onderdeel vaker fout dan goed, dan maakt Claude (een AI van Anthropic) nieuwe oefenvragen die precies die fout aanpakken. Snapt je kind het daarna nog niet, dan volgt een nieuwe ronde met een andere aanpak, tot het lukt.</p>
-      <p>Daarnaast maakt de AI steeds een nieuwe themaweek: vijf dagen met een korte les en vragen. Een tweede AI-ronde kijkt alles na en gooit twijfelgevallen weg. Toch kan er een fout in staan: met <b>Weghalen</b> verdwijnt een vraag meteen bij je kind.</p>
-      <p>Naar de AI gaan alleen de vragen en de antwoorden van je kind, nooit een naam of andere persoonlijke gegevens.</p>
+      <p><b>Oefenen tot het lukt.</b> Antwoordt je kind bij een onderdeel vaker fout dan goed, dan maakt Claude (een AI van Anthropic) nieuwe oefenvragen die precies die fout aanpakken. Snapt je kind het daarna nog niet, dan volgt een nieuwe ronde met een andere aanpak.</p>
+      <p><b>Brons, zilver, goud, pro.</b> Beheerst je kind een onderdeel (goed op minstens twee verschillende dagen), dan haalt het brons en maakt de AI een uitdaging op het volgende niveau. Zo blijft je kind oefenen tot het een pro is.</p>
+      <p><b>Hints.</b> Zit je kind vast, dan kan het om een hint vragen: eerst een duwtje, dan een grotere hint, nooit het antwoord. Een antwoord met een hint telt niet mee voor een medaille.</p>
+      <p><b>Uitleggen.</b> Bij een uitlegvraag schrijft je kind een paar zinnen en kijkt de AI die vriendelijk na. Dat is de enige plek waar tekst van je kind naar de AI gaat: ingekort, zonder e-mailadressen, telefoonnummers of links. Je leest alles hieronder terug bij je kind.</p>
+      <p><b>Weekrapport.</b> Eén keer per week schrijft de AI hoe het gaat, met een tip voor thuis. Het leerprofiel dat daarbij hoort, gebruikt de AI om de oefenstof op je kind af te stemmen.</p>
+      <p>Alles wat de AI maakt, kijkt een tweede AI-ronde na. Toch kan er een fout in staan: met <b>Weghalen</b> verdwijnt een vraag meteen bij je kind. Naar de AI gaan nooit een naam of andere persoonlijke gegevens.</p>
     </section>
 
     <div class="sechead"><h2 class="sec-t">Privacy</h2></div>
@@ -326,7 +340,29 @@ function childCard(c) {
     .sort((/** @type {any} */ a, /** @type {any} */ b) => order[a.status] - order[b.status])
     .map((/** @type {any} */ s) => `<div class="p-skill"><span class="grow">${esc(skillTitle(s.skill))}
       ${s.diagnosis ? `<small class="p-diag">AI: ${esc(s.diagnosis)}</small>` : ''}</span>
-      <span class="p-num">${s.correct}/${s.attempts}</span><span class="chip st-${s.status}">${SKILL_STATUS[s.status]}</span></div>`).join('')}</div>`).join('');
+      <span class="p-num">${s.correct}/${s.attempts}</span>${s.level ? `<span class="chip lv" title="Gehaald niveau">${LEVELS[s.level].icon} ${LEVELS[s.level].name}</span>` : ''}
+      <span class="chip st-${s.status}">${skillLabel(s)}</span></div>`).join('')}</div>`).join('');
+
+  const notes = P.notes.filter((/** @type {any} */ n) => n.child_id === c.id);
+  const reports = notes.filter((/** @type {any} */ n) => n.kind === 'report');
+  const report = reports.find((/** @type {any} */ n) => n.status === 'ready');
+  const making = reports.some((/** @type {any} */ n) => n.status === 'queued' || n.status === 'working');
+  const list = (/** @type {string} */ label, /** @type {string[]} */ l) => (l && l.length ? `<div><b>${label}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
+  const reportHtml = report
+    ? `<div class="p-report"><small class="p-sub">Weekrapport van ${dateNl(report.created_at)} ${AI_BADGE}</small>
+        ${String(report.lesson.report).split(/\n\n+/).map(par => `<p>${esc(par)}</p>`).join('')}
+        ${report.lesson.tip ? `<p class="p-tip">Tip voor thuis: ${esc(report.lesson.tip)}</p>` : ''}
+        <details><summary>Leerprofiel dat de AI gebruikt</summary><div class="p-profile">
+          ${list('Sterk in', report.lesson.profile.strengths)}${list('Werkt aan', report.lesson.profile.working_on)}
+          ${list('Denkfouten', report.lesson.profile.misconceptions)}${list('Volgende stappen', report.lesson.profile.next_steps)}</div></details></div>`
+    : `<p class="p-sub">${making ? 'Het rapport wordt nu geschreven…' : 'Na ongeveer 15 antwoorden schrijft de AI het eerste weekrapport.'}</p>`;
+
+  const reviews = notes.filter((/** @type {any} */ n) => n.kind === 'review' && n.status === 'done').slice(0, 10);
+  const reviewHtml = reviews.map((/** @type {any} */ r) => `<li><span class="p-q">${fmt(r.lesson.question || '')}</span>
+      <span>Je kind schreef: <i>${esc(r.lesson.answer || '')}</i></span>
+      <span>AI: <b>${VERDICT_NL[r.lesson.verdict] || ''}</b> · ${esc(r.lesson.feedback || '')}</span>
+      ${r.lesson.concern ? '<span class="p-concern">Let op: de AI zag iets persoonlijks of zorgwekkends in dit antwoord en is er niet op ingegaan. Lees het even.</span>' : ''}
+      <small>${dateNl(r.created_at)}</small></li>`).join('');
 
   const misses = attempts.filter((/** @type {any} */ a) => a.outcome !== 'right').slice(0, 12).map((/** @type {any} */ a) => {
     const q = lookup.get(a.item_id);
@@ -349,10 +385,23 @@ function childCard(c) {
     <summary><span class="kid-av sm" aria-hidden="true">${avatarOf(c.avatar)}</span><span class="grow"><b>${esc(c.nickname)}</b>
       <small>${recent.length ? `${recent.length} antwoorden deze week · ${Math.round(good / recent.length * 100)}% goed` : 'Deze week nog niet gespeeld'}${hard.length ? ` · ${hard.length} lastig` : ''}</small></span></summary>
 
+    <h3>Weekrapport</h3>
+    ${reportHtml}
+    <div class="p-row"><button class="btn" type="button" data-report="${c.id}"${making ? ' disabled' : ''}>Nieuw rapport maken</button></div>
+
+    <h3>Waar houdt ${esc(c.nickname)} van?</h3>
+    <form class="p-interests" data-interests="${c.id}">
+      <input name="interests" maxlength="120" value="${esc(c.interests || '')}" placeholder="Bijv. voetbal, dinosaurussen, tekenen" aria-label="Interesses">
+      <button class="btn" type="submit">Opslaan</button>
+    </form>
+    <p class="p-sub">De AI gebruikt dit af en toe in voorbeelden. Vul geen namen of andere persoonlijke gegevens in.</p>
+
     <h3>Vaardigheden</h3>
     ${skillHtml || '<p class="p-sub">Nog geen antwoorden. Zodra je kind speelt op een gekoppeld apparaat, verschijnt hier de stand.</p>'}
 
     ${misses ? `<h3>Laatste fouten</h3><ul class="p-misses">${misses}</ul>` : ''}
+
+    ${reviewHtml ? `<h3>Uitleg die de AI nakeek</h3><ul class="p-reviews">${reviewHtml}</ul>` : ''}
 
     <h3>Oefenstof van de AI</h3>
     ${sets.length ? `<div class="p-sets">${sets.slice(0, 15).map(setCard).join('')}</div>` : '<p class="p-sub">Nog niets gemaakt.</p>'}
@@ -379,12 +428,15 @@ function childCard(c) {
 function setCard(s) {
   const flagged = new Set(P.flags.filter((/** @type {any} */ f) => f.set_id === s.id).map((/** @type {any} */ f) => f.item_id));
   const key = 's-' + s.id;
-  const title = s.kind === 'week' ? `Themaweek: ${skillTitle('th.' + s.theme)}` : `Oefenronde ${s.round}: ${skillTitle(s.skill)}`;
+  const title = s.kind === 'week' ? `Themaweek: ${skillTitle('th.' + s.theme)}`
+    : s.kind === 'challenge' ? `Uitdaging ${LEVELS[s.level || 2].name.toLowerCase()}: ${skillTitle(s.skill)}`
+    : `Oefenronde ${s.round}: ${skillTitle(s.skill)}${s.level > 1 ? ` (${LEVELS[s.level].name.toLowerCase()})` : ''}`;
   const status = s.status === 'queued' && s.error === 'budget' ? 'Wacht op budget' : SET_STATUS[s.status];
   const item = (/** @type {any} */ it) => `<li class="${flagged.has(it.id) ? 'flagged' : ''}">
     <span class="p-q">${fmt(it.question)}</span>
     <span class="p-ans">Goed: <b>${fmt(pAnswerOf(it))}</b>${it.type === 'choice' ? ` · fout: ${it.wrong.map(fmt).join(', ')}` : ''}</span>
     <small>${fmt(it.simple || '')}</small>
+    ${it.hints && it.hints.length ? `<small>Hints: ${it.hints.map(fmt).join(' · ')}</small>` : ''}
     ${flagged.has(it.id)
       ? `<button class="p-link" type="button" data-unflag="${s.id}|${it.id}">Weggehaald · terugzetten</button>`
       : `<button class="p-link" type="button" data-flag="${s.id}|${it.id}">Weghalen</button>`}</li>`;
@@ -466,6 +518,18 @@ function bindDashboard(el) {
     const child = /** @type {HTMLElement} */ (form).dataset.weekForm;
     const theme = String(new FormData(/** @type {HTMLFormElement} */ (form)).get('theme'));
     try { await ouderCall('start-week', { child, theme }); toast('De themaweek wordt gemaakt. Dat kan een paar minuten tot een uur duren.'); refreshParent(); } catch (err) { pFail(err); }
+  }));
+
+  el.querySelectorAll('[data-report]').forEach(b => b.addEventListener('click', async () => {
+    try { await ouderCall('new-report', { child: /** @type {HTMLElement} */ (b).dataset.report }); toast('Het rapport wordt geschreven. Kijk over een minuutje nog eens.'); refreshParent(); } catch (err) { pFail(err); }
+  }));
+
+  el.querySelectorAll('[data-interests]').forEach(form => form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const interests = String(new FormData(/** @type {HTMLFormElement} */ (form)).get('interests') || '').trim().slice(0, 120);
+    const { error } = await sb.from('children').update({ interests }).eq('id', /** @type {HTMLElement} */ (form).dataset.interests).select('id');
+    if (error) return pFail(new Error('Opslaan lukte niet.'));
+    toast('Opgeslagen. De AI houdt er voortaan rekening mee.');
   }));
 
   el.querySelectorAll('[data-auto]').forEach(box => box.addEventListener('change', async () => {

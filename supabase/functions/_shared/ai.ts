@@ -12,7 +12,7 @@ export class RefusalError extends Error {}
 
 export interface JsonCall {
   /** Naam van de opdracht, voor de nep-Claude en de logs. */
-  task: 'practice' | 'check' | 'week' | 'week-check';
+  task: 'practice' | 'challenge' | 'check' | 'week' | 'week-check' | 'hint' | 'hint-check' | 'review' | 'report';
   system: string;
   user: string;
   schema: Record<string, unknown>;

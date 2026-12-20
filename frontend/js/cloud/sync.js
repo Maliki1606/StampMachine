@@ -7,18 +7,28 @@
 /**
  * @typedef {Object} AiSet
  * @property {string} id
- * @property {'practice' | 'week'} kind
+ * @property {'practice' | 'challenge' | 'week'} kind
  * @property {string | null} skill
  * @property {string | null} theme
  * @property {number} round
+ * @property {number} [level]  1 brons ... 4 pro
  * @property {Question[]} items
  * @property {AiWeek | null} lesson
  * @property {string} created_at
  *
  * @typedef {{ theme: string, title: string, summary: string, days: AiDay[] }} AiWeek
  * @typedef {{ day: number, topic: string, title: string, intro: string, sections: { heading: string, text: string }[], funfact: string, items: Question[] }} AiDay
- * @typedef {{ skills: { skill: string, attempts: number, correct: number, status: string, rounds: number }[], sets: AiSet[], waiting: number, paused: boolean, at: number }} CloudCache
+ * @typedef {{ skills: { skill: string, attempts: number, correct: number, status: string, rounds: number, level?: number }[], sets: AiSet[], waiting: number, paused: boolean, at: number }} CloudCache
  */
+
+/** Medailles per niveau: 1 brons, 2 zilver, 3 goud, 4 pro. */
+const LEVELS = [
+  null,
+  { name: 'Brons', icon: '🥉' },
+  { name: 'Zilver', icon: '🥈' },
+  { name: 'Goud', icon: '🥇' },
+  { name: 'Pro', icon: '🏆' },
+];
 
 const SYNC_DELAY = 4000;
 const MAX_QUEUE = 2000;
@@ -53,6 +63,13 @@ function clientId() {
   return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
 }
 
+/** Niveau van de vraag en aantal bekeken hints, als het antwoord uit het spel komt. @param {string} id */
+function playMeta(id) {
+  const q = typeof G !== 'undefined' && G ? G.queue[G.idx] : null;
+  if (!q || q.id !== id) return { level: 1, hints: 0 };
+  return { level: /** @type {any} */ (q).level || 1, hints: Math.min(2, G.hintsUsed || 0) };
+}
+
 /** Huidige manier van spelen, voor de ouder ('quiz', 'kaart', 'draak', ...). */
 function playMode() {
   if (typeof G !== 'undefined' && G) return G.mode;
@@ -70,7 +87,7 @@ function cloudRecord(id, outcome, given) {
   if (!skill) return;
   const queue = readJson(cloudKey('queue'), []);
   queue.push({
-    client_id: clientId(), item_id: id, skill, outcome, mode: playMode(),
+    client_id: clientId(), item_id: id, skill, outcome, mode: playMode(), ...playMeta(id),
     given: typeof given === 'string' ? given.slice(0, 120) : null,
     answered_at: new Date().toISOString(),
   });
@@ -143,7 +160,15 @@ async function syncNow() {
 
     const known = new Set(before.sets.map(s => s.id));
     const fresh = cache.sets.filter(s => !known.has(s.id));
-    if (fresh.length && before.at) toast(fresh.some(s => s.kind === 'week') ? 'Stampy heeft een nieuwe themaweek voor je!' : 'Stampy heeft nieuwe oefening voor je gemaakt!');
+    const ups = Array.isArray(r.levelUps) ? r.levelUps : [];
+    if (ups.length) {
+      const up = ups[ups.length - 1];
+      const lv = LEVELS[up.level];
+      if (lv) toast(`${lv.icon} ${lv.name} voor ${skillTitle(up.skill)}!${up.level < 4 ? ' Stampy maakt een uitdaging voor het volgende niveau.' : ' Je bent een echte pro!'}`);
+    } else if (fresh.length && before.at) {
+      toast(fresh.some(s => s.kind === 'week') ? 'Stampy heeft een nieuwe themaweek voor je!'
+        : fresh.some(s => s.kind === 'challenge') ? 'Stampy heeft een nieuwe uitdaging voor je!' : 'Stampy heeft nieuwe oefening voor je gemaakt!');
+    }
     if (cache.waiting) scheduleSync(30_000); // er wordt nog iets gemaakt: straks nog eens kijken
     if (typeof onCloudUpdate === 'function') onCloudUpdate();
   } catch (err) {
@@ -158,6 +183,43 @@ async function syncNow() {
   } finally {
     syncing = false;
   }
+}
+
+/* ---------- coach: hints en nakijken ---------- */
+
+/** Kan de coach nu iets voor dit kind doen (gekoppeld, online, budget niet op)? */
+const coachOn = () => kidActive() && navigator.onLine && !cloudCache().paused;
+
+/** Hints bij vragen uit het lesmateriaal; die zijn voor iedereen hetzelfde, dus één bewaarplek. */
+const HINT_STORE = 'stampy-hints';
+
+/**
+ * Twee hints bij een vraag: uit de vraag zelf (AI-vragen), van dit apparaat, of van de server.
+ * @param {Question} q @returns {Promise<string[]>}
+ */
+async function hintsOf(q) {
+  const own = /** @type {any} */ (q).hints;
+  if (Array.isArray(own) && own.length) return own;
+  const saved = readJson(HINT_STORE, {});
+  if (saved[q.id]) return saved[q.id];
+  const kid = /** @type {Kid} */ (currentKid());
+  const r = await kidCall({ action: 'hint', session: kid.session, item: q.id });
+  const hints = Array.isArray(r.hints) ? r.hints.filter(h => typeof h === 'string').slice(0, 2) : [];
+  if (hints.length) {
+    saved[q.id] = hints;
+    writeJson(HINT_STORE, saved);
+  }
+  return hints;
+}
+
+/**
+ * Laat Stampy een uitleg van het kind nakijken.
+ * @param {string} itemId @param {string} text
+ * @returns {Promise<{ verdict: 'right' | 'almost' | 'wrong', feedback: string, points_found: string[] }>}
+ */
+async function reviewByAi(itemId, text) {
+  const kid = /** @type {Kid} */ (currentKid());
+  return kidCall({ action: 'review', session: kid.session, item: itemId, text: text.slice(0, 600) });
 }
 
 if (cloudOn()) {

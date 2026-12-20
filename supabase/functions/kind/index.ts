@@ -6,11 +6,16 @@
    Acties (POST, JSON { action, ... }):
      profiles                         → de kinderen van deze ouder (naam, plaatje, of er een code is)
      login   { child, pin? }          → { session }
-     sync    { session, attempts[], done_sets[] } → stand per vaardigheid en klaarstaande oefenstof */
+     sync    { session, attempts[], done_sets[] } → stand per vaardigheid, nieuwe niveaus en klaarstaande oefenstof
+     hint    { session, item }        → { hints } twee hints bij een vraag uit het lesmateriaal
+     review  { session, item, text }  → { verdict, feedback, points_found } de AI kijkt een uitleg van het kind na */
 import { knownSkill } from '../_shared/catalog.ts';
+import { hintsFor, reviewAnswer } from '../_shared/coach.ts';
 import { admin, must } from '../_shared/db.ts';
 import { background, HttpError, serve } from '../_shared/http.ts';
-import { applyAttempts, emptyState, needsPractice, type Recent, type SkillState } from '../_shared/mastery.ts';
+import { BudgetError } from '../_shared/job.ts';
+import { type Answer, applyAttempts, emptyState, needsChallenge, needsPractice, type SkillState, targetLevel } from '../_shared/mastery.ts';
+import { maybeQueueReport } from '../_shared/report.ts';
 import { checkPin, KID_SESSION_MS, sha256Hex, signKidSession, verifyKidSession } from '../_shared/tokens.ts';
 import { createWeek, nextTheme, pollWeeks, runSet } from '../_shared/week.ts';
 
@@ -20,6 +25,8 @@ const MAX_SETS_PER_DAY = 6;
 /** Hooguit zoveel nieuwe themaweken per kind per week. */
 const MAX_WEEKS_PER_WEEK = 2;
 const OPEN = ['queued', 'working', 'ready'];
+/** De soorten AI-werk die het kind zelf speelt (hints, nakijken en rapporten niet). */
+const PLAYABLE = ['practice', 'challenge', 'week'];
 
 function secret(): string {
   const s = Deno.env.get('KID_SESSION_SECRET');
@@ -81,7 +88,7 @@ async function login(dev: Device, body: Record<string, unknown>) {
 
 interface AttemptIn {
   client_id: string; item_id: string; skill: string; outcome: 'right' | 'almost' | 'wrong';
-  given: string | null; mode: string; answered_at: string;
+  given: string | null; mode: string; answered_at: string; level: number; hints: number;
 }
 
 /** Controleert één antwoord van het apparaat. Ongeldige antwoorden worden overgeslagen, niet bewaard. */
@@ -98,13 +105,22 @@ function cleanAttempt(a: unknown, now: number): AttemptIn | null {
   const t = Date.parse(s(r.answered_at));
   if (!Number.isFinite(t) || t > now + 5 * 60_000 || t < now - 90 * 86_400_000) return null;
   const given = s(r.given).slice(0, 120) || null;
-  return { client_id, item_id, skill, outcome: s(r.outcome) as AttemptIn['outcome'], given, mode, answered_at: new Date(t).toISOString() };
+  const int = (v: unknown, lo: number, hi: number, def: number) => (Number.isInteger(v) ? Math.min(hi, Math.max(lo, v as number)) : def);
+  return {
+    client_id, item_id, skill, outcome: s(r.outcome) as AttemptIn['outcome'], given, mode, answered_at: new Date(t).toISOString(),
+    level: int(r.level, 1, 4, 1), hints: int(r.hints, 0, 2, 0),
+  };
+}
+
+/** Het ingelogde kind bij dit verzoek. */
+async function kidFrom(dev: Device, body: Record<string, unknown>) {
+  const sess = await verifyKidSession(String(body.session || ''), secret());
+  if (!sess || sess.device !== dev.id) throw new HttpError(401, 'Log opnieuw in');
+  return childOf(dev, sess.child);
 }
 
 async function sync(dev: Device, body: Record<string, unknown>) {
-  const sess = await verifyKidSession(String(body.session || ''), secret());
-  if (!sess || sess.device !== dev.id) throw new HttpError(401, 'Log opnieuw in');
-  const child = await childOf(dev, sess.child);
+  const child = await kidFrom(dev, body);
   const db = admin();
   const now = Date.now();
 
@@ -116,7 +132,7 @@ async function sync(dev: Device, body: Record<string, unknown>) {
     inserted = must(
       await db.from('attempts')
         .upsert(clean.map(a => ({ ...a, child_id: child.id })), { onConflict: 'child_id,client_id', ignoreDuplicates: true })
-        .select('client_id, item_id, skill, outcome, given, mode, answered_at'),
+        .select('client_id, item_id, skill, outcome, given, mode, answered_at, level, hints'),
       'antwoorden bewaren',
     ) as AttemptIn[];
   }
@@ -125,9 +141,10 @@ async function sync(dev: Device, body: Record<string, unknown>) {
   const bySkill = new Map<string, AttemptIn[]>();
   for (const a of inserted) bySkill.set(a.skill, [...(bySkill.get(a.skill) || []), a]);
   const states = new Map<string, SkillState & { rounds: number }>();
+  const levelUps: { skill: string; level: number }[] = [];
   if (bySkill.size) {
     const rows = must(
-      await db.from('skill_state').select('skill, attempts, correct, recent, status, rounds')
+      await db.from('skill_state').select('skill, attempts, correct, recent, status, rounds, level')
         .eq('child_id', child.id).in('skill', [...bySkill.keys()]),
       'stand ophalen',
     ) as (SkillState & { skill: string; rounds: number })[];
@@ -135,9 +152,13 @@ async function sync(dev: Device, body: Record<string, unknown>) {
     const upserts = [];
     for (const [skill, list] of bySkill) {
       list.sort((x, y) => x.answered_at.localeCompare(y.answered_at));
-      const answers: Recent[] = list.map(a => ({ c: a.outcome === 'right', d: a.answered_at.slice(0, 10) }));
+      const answers: Answer[] = list.map(a => ({ c: a.outcome === 'right', d: a.answered_at.slice(0, 10), level: a.level, hints: a.hints }));
       const prev = old.get(skill);
-      const next = applyAttempts(prev ? { attempts: prev.attempts, correct: prev.correct, recent: prev.recent, status: prev.status } : emptyState(), answers);
+      const start: SkillState = prev
+        ? { attempts: prev.attempts, correct: prev.correct, recent: prev.recent, status: prev.status, level: prev.level }
+        : emptyState();
+      const next = applyAttempts(start, answers);
+      if (next.level > start.level) levelUps.push({ skill, level: next.level });
       states.set(skill, { ...next, rounds: prev?.rounds ?? 0 });
       upserts.push({ child_id: child.id, skill, ...next, updated_at: new Date().toISOString() });
     }
@@ -153,12 +174,12 @@ async function sync(dev: Device, body: Record<string, unknown>) {
       .eq('child_id', child.id).eq('status', 'ready').in('id', done), 'sets afronden');
   }
 
-  // 4. Nieuwe oefenrondes in de wachtrij zetten waar het kind vastloopt.
+  // 4. Nieuwe oefenrondes in de wachtrij: gerichte oefening waar het kind vastloopt, een uitdaging waar het een niveau beheerst.
   const open = must(
-    await db.from('ai_sets').select('id, kind, skill, status, error').eq('child_id', child.id).in('status', OPEN),
+    await db.from('ai_sets').select('id, kind, skill, status, error').eq('child_id', child.id).in('kind', PLAYABLE).in('status', OPEN),
     'open sets ophalen',
   ) as { id: string; kind: string; skill: string | null; status: string; error: string | null }[];
-  const openSkills = new Set(open.filter(s => s.kind === 'practice').map(s => s.skill));
+  const openSkills = new Set(open.filter(s => s.kind !== 'week').map(s => s.skill));
   const budget = must(await db.rpc('ai_budget'), 'budget ophalen') as { enabled: boolean; budget: number; spent: number; reserved: number };
   const budgetLeft = Number(budget.budget) - Number(budget.spent) - Number(budget.reserved);
   const paused = !budget.enabled || budgetLeft < 0.5;
@@ -167,19 +188,30 @@ async function sync(dev: Device, body: Record<string, unknown>) {
   if (!paused) {
     const since = new Date(now - 86_400_000).toISOString();
     const { count } = await db.from('ai_sets').select('id', { count: 'exact', head: true })
-      .eq('child_id', child.id).eq('kind', 'practice').gte('created_at', since);
+      .eq('child_id', child.id).in('kind', ['practice', 'challenge']).gte('created_at', since);
     let room = MAX_SETS_PER_DAY - (count ?? 0);
-    for (const [skill, st] of states) {
+    // Vastlopen gaat voor: eerst de oefenrondes, dan de uitdagingen.
+    const wanted = [...states].flatMap(([skill, st]) => {
+      const hasOpen = openSkills.has(skill);
+      if (needsPractice(st, hasOpen)) return [{ skill, st, kind: 'practice' }];
+      if (needsChallenge(skill, st, hasOpen)) return [{ skill, st, kind: 'challenge' }];
+      return [];
+    }).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'practice' ? -1 : 1));
+    for (const w of wanted) {
       if (room <= 0) break;
-      if (!needsPractice(st, openSkills.has(skill))) continue;
       const created = must(
-        await db.from('ai_sets').insert({ parent_id: dev.parent_id, child_id: child.id, kind: 'practice', skill, round: st.rounds + 1 })
-          .select('id').single(),
+        await db.from('ai_sets').insert({
+          parent_id: dev.parent_id, child_id: child.id, kind: w.kind, skill: w.skill, round: w.st.rounds + 1, level: targetLevel(w.st.level),
+        }).select('id').single(),
         'set aanmaken',
       ) as { id: string };
-      toRun.push({ id: created.id, kind: 'practice' });
+      toRun.push({ id: created.id, kind: w.kind });
       room--;
     }
+
+    // Het weekrapport voor de ouder (en het leerprofiel voor de AI), als het tijd is.
+    const report = await maybeQueueReport(dev.parent_id, child.id);
+    if (report) background(runSet(report, 'report'));
 
     // Steeds nieuwe stof: is er geen themaweek open, dan maakt de AI de volgende (als de ouder dat aan heeft staan).
     if (child.auto_weeks && !open.some(s => s.kind === 'week')) {
@@ -194,12 +226,12 @@ async function sync(dev: Device, body: Record<string, unknown>) {
 
   // 5. Antwoord: de stand per vaardigheid en de oefenstof die klaarstaat (zonder items die een ouder heeft weggehaald).
   const allStates = must(
-    await db.from('skill_state').select('skill, attempts, correct, status, rounds').eq('child_id', child.id),
+    await db.from('skill_state').select('skill, attempts, correct, status, rounds, level').eq('child_id', child.id),
     'stand ophalen',
   );
   const ready = must(
-    await db.from('ai_sets').select('id, kind, skill, theme, round, items, lesson, created_at')
-      .eq('child_id', child.id).eq('status', 'ready').order('created_at'),
+    await db.from('ai_sets').select('id, kind, skill, theme, round, level, items, lesson, created_at')
+      .eq('child_id', child.id).in('kind', PLAYABLE).eq('status', 'ready').order('created_at'),
     'sets ophalen',
   ) as { id: string; items: { id: string }[]; lesson: unknown }[];
   const flags = ready.length
@@ -219,11 +251,41 @@ async function sync(dev: Device, body: Record<string, unknown>) {
   return {
     accepted: clean.length,
     stored: inserted.length,
+    levelUps,
     skills: allStates,
     sets,
     waiting: open.filter(s => s.status !== 'ready').length + toRun.filter(t => !open.some(o => o.id === t.id)).length,
     paused,
   };
+}
+
+// ------------------------------------------------------------------ coach
+
+const itemId = (v: unknown) => {
+  if (typeof v !== 'string' || !/^[A-Za-z0-9_.:-]{1,80}$/.test(v)) throw new HttpError(400, 'Onbekende vraag');
+  return v;
+};
+
+/** Vertaalt een budget- of daglimiet naar een vriendelijk antwoord; de app valt dan terug op wat er al is. */
+function coachError(err: unknown): never {
+  if (err instanceof BudgetError) throw new HttpError(503, 'Stampy rust even uit. Probeer het later nog eens.');
+  if ((err as { limit?: boolean }).limit) throw new HttpError(429, (err as Error).message);
+  throw err;
+}
+
+async function hint(dev: Device, body: Record<string, unknown>) {
+  const child = await kidFrom(dev, body);
+  const hints = await hintsFor({ parentId: dev.parent_id, childId: child.id, itemId: itemId(body.item) }).catch(coachError);
+  if (!hints) throw new HttpError(404, 'Bij deze vraag zijn geen hints');
+  return { hints };
+}
+
+async function review(dev: Device, body: Record<string, unknown>) {
+  const child = await kidFrom(dev, body);
+  const text = typeof body.text === 'string' ? body.text : '';
+  const result = await reviewAnswer({ parentId: dev.parent_id, childId: child.id, itemId: itemId(body.item), text }).catch(coachError);
+  if (!result) throw new HttpError(404, 'Dit is geen uitlegvraag');
+  return result;
 }
 
 serve(async (req, body) => {
@@ -232,6 +294,8 @@ serve(async (req, body) => {
     case 'profiles': return profiles(dev);
     case 'login': return login(dev, body);
     case 'sync': return sync(dev, body);
+    case 'hint': return hint(dev, body);
+    case 'review': return review(dev, body);
     default: throw new HttpError(400, 'Onbekende actie');
   }
 });

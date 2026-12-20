@@ -37,6 +37,7 @@
  * @property {number} pausedAt      0 = loopt; anders het moment van pauzeren.
  * @property {Option[]} opts
  * @property {string} [given]     Wat het kind antwoordde (gekozen tegel of getypte tekst).
+ * @property {number} [hintsUsed] Hoeveel hints het kind bij deze vraag bekeek (0 tot 2).
  * @property {AiRound} [ai]       Bij AI-oefenstof: welke set (en welke dag van een themaweek).
  */
 
@@ -197,6 +198,7 @@ function renderQuestion() {
   const q = G.queue[G.idx];
   G.locked = false;
   G.revealed = false;
+  G.hintsUsed = 0;
   G.qStart = performance.now();
   G.opts = [];
 
@@ -213,6 +215,7 @@ function renderQuestion() {
   let h = `<div class="q-meta">${/** @type {any} */ (q).ai ? AI_BADGE : `<span class="wchip">Wereld ${q.week}</span>`}${isRetry ? '<span class="wchip retry">Herkansing</span>' : ''}<span class="qtype">${Q_LABEL[q.type] || ''}</span>${counter}</div>`;
   h += `<h2 class="qtitle" id="qTitle" tabindex="-1">${fmt(q.question)}</h2>`;
   if (q.code) h += `<pre class="code">${typeof playCode === 'function' ? playCode(q.code) : esc(q.code)}</pre>`;
+  if (canHint(q)) h += '<div class="hintbox" id="hintBox"><ol class="hintlist" id="hintList" aria-live="polite"></ol><button class="btn sm hint-btn" type="button" id="hintBtn">💡 Hint</button></div>';
   h += answerArea(q);
   h += '<div id="reveal"></div><div id="fb"></div>';
 
@@ -221,7 +224,56 @@ function renderQuestion() {
   card.style.setProperty('--wc', hue(q.week));
   if (playBot && playBot.expr !== 'neutral') playBot.set('neutral');
   bindAnswerArea(q, card);
+  const hintBtn = document.getElementById('hintBtn');
+  if (hintBtn) hintBtn.addEventListener('click', () => showHint(q));
 }
+
+/* ---------- hints van de coach ---------- */
+
+/**
+ * Mag het kind bij deze vraag om een hint vragen? Niet tegen de klok (speedrun, eindbaas) en niet bij uitlegvragen.
+ * AI-vragen hebben hun hints al; voor vragen uit het lesmateriaal moet de coach bereikbaar zijn.
+ * @param {Question} q
+ */
+function canHint(q) {
+  if (G.mode === 'speed' || G.mode === 'boss') return false;
+  if (!['choice', 'truefalse', 'type'].includes(q.type)) return false;
+  const own = /** @type {any} */ (q).hints;
+  if (Array.isArray(own) && own.length) return true;
+  return typeof coachOn === 'function' && coachOn() && /^\d+-/.test(q.id);
+}
+
+/** Toont de volgende hint. De eerste is een duwtje, de tweede helpt meer; een hint kost wat punten. @param {Question} q */
+async function showHint(q) {
+  if (!G || G.locked || G.queue[G.idx] !== q) return;
+  const btn = /** @type {HTMLButtonElement} */ ($('#hintBtn'));
+  const list = $('#hintList');
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.innerHTML = '<span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span> Stampy denkt na';
+  let hints = [];
+  try {
+    hints = await hintsOf(q);
+  } catch (err) {
+    if (!G || G.queue[G.idx] !== q) return;
+    btn.textContent = label;
+    btn.disabled = false;
+    toast(/** @type {any} */ (err).status === 429 ? 'Genoeg hints voor vandaag. Lees de vraag nog eens rustig!' : 'Stampy kan nu even geen hint geven.');
+    return;
+  }
+  if (!G || G.queue[G.idx] !== q || G.locked) return;
+  const n = G.hintsUsed || 0;
+  if (!hints[n]) { btn.hidden = true; return; }
+  G.hintsUsed = n + 1;
+  list.insertAdjacentHTML('beforeend', `<li><b>Hint ${n + 1}</b> ${fmt(hints[n])}</li>`);
+  cheer('think', n === 0 ? 'Hier is een duwtje.' : 'Nog een hint. Je kunt het!');
+  btn.textContent = '💡 Nog een hint';
+  btn.disabled = false;
+  if (G.hintsUsed >= Math.min(2, hints.length)) btn.hidden = true;
+}
+
+/** Punten met hints: zonder hint alles, met één hint 60%, met twee 30%. */
+const hintFactor = () => [1, 0.6, 0.3][Math.min(2, (G && G.hintsUsed) || 0)];
 
 /** Zelfde regel als op de kaart: code en symbolen in een monospace-letter. @param {string} text */
 const looksLikeCode = text => /`/.test(text) || /^[\[\]{}()'"0-9.\-]/.test(text);
@@ -240,11 +292,14 @@ function answerArea(q) {
     ).join('') + '</div>';
   }
   if (q.type === 'sentence') {
+    const ai = canReview(q);
     return `<form class="typein" id="typeForm">
-        <textarea class="field" id="typeIn" rows="4" enterkeyhint="done" placeholder="Schrijf je antwoord in een paar zinnen…" aria-label="Je antwoord"></textarea>
-        <button class="cta" type="submit">Vergelijk met modelantwoord</button>
+        <textarea class="field" id="typeIn" rows="4" maxlength="600" enterkeyhint="done" placeholder="Schrijf je antwoord in een paar zinnen…" aria-label="Je antwoord"></textarea>
+        <button class="cta" type="submit">${ai ? 'Laat Stampy nakijken' : 'Vergelijk met modelantwoord'}</button>
       </form>
-      <p class="hint typein-hint"><span class="kbd">Enter om te vergelijken, Shift+Enter voor een nieuwe regel. </span>Daarna beoordeel je zelf hoe het ging.</p>`;
+      <p class="hint typein-hint"><span class="kbd">Enter om ${ai ? 'te versturen' : 'te vergelijken'}, Shift+Enter voor een nieuwe regel. </span>${ai
+        ? 'Stampy leest je uitleg en geeft je tips. Schrijf alleen over de vraag, niet over jezelf.'
+        : 'Daarna beoordeel je zelf hoe het ging.'}</p>`;
   }
   return `<form class="typein" id="typeForm">
       <input class="field" id="typeIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Typ je antwoord…" aria-label="Je antwoord">
@@ -269,7 +324,7 @@ function bindAnswerArea(q, card) {
 
   form.addEventListener('submit', e => {
     e.preventDefault();
-    if (q.type === 'sentence') revealModel();
+    if (q.type === 'sentence') { if (canReview(q)) aiReview(q); else revealModel(); }
     else checkTyped();
   });
   if (field instanceof HTMLTextAreaElement) {
@@ -370,11 +425,51 @@ function revealModel() {
   reveal.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
+/** Kan Stampy deze uitleg nakijken? Alleen op een gekoppeld apparaat, en niet tegen de klok. @param {Question} q */
+function canReview(q) {
+  return q.type === 'sentence' && G.mode !== 'speed' && G.mode !== 'boss' && typeof coachOn === 'function' && coachOn();
+}
+
+const VERDICT_TITLE = { right: 'Stampy: goed uitgelegd!', almost: 'Stampy: bijna!', wrong: 'Stampy: nog niet helemaal.' };
+
+/** Laat de AI de uitleg nakijken. Lukt dat niet, dan beoordeelt het kind zichzelf zoals altijd. @param {Question} q */
+async function aiReview(q) {
+  if (G.locked || G.revealed) return;
+  const text = /** @type {HTMLTextAreaElement} */ ($('#typeIn')).value.trim();
+  if (text.length < 3) { toast('Schrijf eerst een paar woorden op.'); return; }
+  G.revealed = true;
+  disableTyping();
+  const reveal = $('#reveal');
+  reveal.innerHTML = '<p class="ai-wait"><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>Stampy leest je uitleg…</p>';
+  cheer('think', 'Even lezen…');
+  /** @type {any} */
+  let r;
+  try {
+    r = await reviewByAi(q.id, text);
+  } catch (err) {
+    if (!G || G.queue[G.idx] !== q) return;
+    G.revealed = false;
+    toast('Stampy kan nu niet nakijken. Vergelijk het zelf met het modelantwoord.');
+    revealModel();
+    return;
+  }
+  if (!G || G.queue[G.idx] !== q || G.locked) return;
+  const verdict = ['right', 'almost', 'wrong'].includes(r.verdict) ? r.verdict : 'almost';
+  const found = new Set(Array.isArray(r.points_found) ? r.points_found : []);
+  const points = q.points && q.points.length
+    ? `<span class="plabel">Een goed antwoord noemt</span><ul class="review-points">${q.points.map(p =>
+        `<li class="${found.has(p) ? 'got' : ''}">${found.has(p) ? '✓' : '○'} ${fmt(p)}</li>`).join('')}</ul>` : '';
+  reveal.innerHTML = `<div class="review rv-${verdict}"><b>${VERDICT_TITLE[verdict]}</b> ${AI_BADGE}<p>${fmt(String(r.feedback || ''))}</p></div>
+    <div class="model"><b>Zo kan het ook</b><p>${fmt(q.model)}</p>${points}</div>`;
+  answer(verdict);
+}
+
 /** @param {Outcome} outcome */
 function selfRate(outcome) {
   if (!G || G.locked || !G.revealed) return;
   const rate = document.querySelector('#selfRate');
-  if (rate) rate.remove();
+  if (!rate) return; // Stampy kijkt na: dan beoordeelt het kind zichzelf niet
+  rate.remove();
   answer(outcome);
 }
 
@@ -408,6 +503,8 @@ function answer(outcome, info = {}) {
   if (field && q.type !== 'sentence' && !field.classList.contains('ok')) field.classList.add('no');
   disableTyping();
 
+  const hintBtn = document.getElementById('hintBtn');
+  if (hintBtn) hintBtn.hidden = true;
   recordAnswer(q.id, outcome, G.given);
   G.given = undefined;
   markPlayed();
@@ -420,7 +517,7 @@ function answer(outcome, info = {}) {
     G.best = Math.max(G.best, G.streak);
     G.correct++;
     const bonus = usesSpeedBonus(G.mode, q) ? Math.max(0, Math.round(50 * (1 - (performance.now() - G.qStart) / Q_TIME))) : 0;
-    points = (100 + bonus) * mult();
+    points = Math.round((100 + bonus) * mult() * hintFactor());
     const combo = [3, 6, 10].includes(G.streak);
     sfx(combo ? 'combo' : 'ok');
     if (G.mode === 'boss') G.hp = Math.max(0, G.hp - (G.streak >= 5 ? 2 : 1));

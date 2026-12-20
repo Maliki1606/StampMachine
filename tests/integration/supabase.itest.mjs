@@ -204,3 +204,113 @@ test('ouder, kind, AI-oefenronde, themaweek, melding en afscherming', { skip }, 
 
   await ouder(B.token, { action: 'delete-account', confirm: 'WISSEN' });
 });
+
+test('coach: hints, uitleg nakijken, niveaus met uitdaging, en het weekrapport', { skip }, async t => {
+  await setBudget(10);
+  const C = await newParent('ouder-c');
+  const c = await rest('children?select=id', { method: 'POST', token: C.token, body: { parent_id: C.id, nickname: 'Coachkind', avatar: 'robot', interests: 'voetbal' } });
+  assert.equal(c.status, 201, JSON.stringify(c.data));
+  const child = c.data[0].id;
+  const device = (await ouder(C.token, { action: 'link-device', label: 'Laptop' })).data.token;
+  const session = (await kind(device, { action: 'login', child })).data.session;
+  const hintRows = async () => (await call(`/rest/v1/ai_sets?child_id=eq.${child}&kind=eq.hint&select=id,status,cost_eur`, { key: SECRET })).data;
+
+  await t.test('hints bij een vaste vraag: gemaakt, nagekeken en daarna bewaard voor iedereen', async () => {
+    const item = fixed.find(it => it.type !== 'sentence');
+    await call(`/rest/v1/item_hints?item_id=eq.${item.id}`, { method: 'DELETE', key: SECRET }); // vers beginnen
+    const h1 = await kind(device, { action: 'hint', session, item: item.id });
+    assert.equal(h1.status, 200, JSON.stringify(h1.data));
+    assert.equal(h1.data.hints.length, 2);
+    const h2 = await kind(device, { action: 'hint', session, item: item.id });
+    assert.deepEqual(h2.data.hints, h1.data.hints);
+    const rows = await hintRows();
+    assert.equal(rows.length, 1, 'de tweede keer kost niets');
+    assert.equal(rows[0].status, 'done');
+    assert.equal((await kind(device, { action: 'hint', session, item: 'bestaat-niet' })).status, 404);
+    assert.equal((await kind(device, { action: 'hint', session: 'nep', item: item.id })).status, 401);
+  });
+
+  await t.test('een uitleg wordt nagekeken, zonder e-mailadres, en de ouder leest het terug', async () => {
+    const sentence = Object.values(catalog.examples).flat().find(it => it.type === 'sentence');
+    const r = await kind(device, { action: 'review', session, item: sentence.id, text: `Door het water groeit er veel graan, mail juf@school.nl` });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.ok(['right', 'almost', 'wrong'].includes(r.data.verdict));
+    assert.match(r.data.feedback, /Testfeedback/);
+    assert.ok(!('concern' in r.data), 'het kind ziet de zorgvlag niet');
+    const log = await rest(`ai_sets?child_id=eq.${child}&kind=eq.review&select=lesson`, { token: C.token });
+    assert.equal(log.data.length, 1);
+    assert.doesNotMatch(log.data[0].lesson.answer, /@/);
+    assert.match(log.data[0].lesson.answer, /\[weggelaten\]/);
+    const worry = await kind(device, { action: 'review', session, item: sentence.id, text: 'Dit is een geheim over thuis' });
+    assert.equal(worry.status, 200);
+    const flagged = await rest(`ai_sets?child_id=eq.${child}&kind=eq.review&select=lesson&order=created_at.desc&limit=1`, { token: C.token });
+    assert.equal(flagged.data[0].lesson.concern, true, 'de ouder ziet de zorgvlag wel');
+    assert.equal((await kind(device, { action: 'review', session, item: fixed[0].id, text: 'iets' })).status, 404, 'geen uitlegvraag');
+  });
+
+  let challenge;
+  await t.test('brons op twee dagen geeft een uitdaging op zilver', async () => {
+    const good = [...fixed.slice(0, 5).map(it => attempt(it, 'right', it.correct, 2)), ...fixed.slice(0, 2).map(it => attempt(it, 'right', it.correct, 0))];
+    const s = await kind(device, { action: 'sync', session, attempts: good });
+    assert.equal(s.status, 200, JSON.stringify(s.data));
+    assert.deepEqual(s.data.levelUps, [{ skill: 'rek.breuk-van', level: 1 }]);
+    assert.equal(s.data.skills.find(x => x.skill === 'rek.breuk-van').level, 1);
+    for (let i = 0; i < 15 && !challenge; i++) {
+      await sleep(1000);
+      challenge = (await kind(device, { action: 'sync', session, attempts: [] })).data.sets.find(x => x.kind === 'challenge');
+    }
+    assert.ok(challenge, 'geen uitdaging klaar');
+    assert.equal(challenge.level, 2);
+    assert.ok(challenge.items.every(it => it.level === 2 && Array.isArray(it.hints) && it.hints.length === 2));
+    assert.ok(challenge.items.some(it => it.type === 'sentence' && it.model && it.points.length >= 2), 'met een uitlegvraag');
+  });
+
+  await t.test('goed met hints telt niet voor zilver, zonder hints wel', async () => {
+    const items = challenge.items.filter(it => it.type !== 'sentence');
+    const withHints = items.slice(0, 5).map(it => ({ ...attempt(it, 'right', 'x', 1), item_id: it.id, skill: it.skill, level: 2, hints: 2 }));
+    const s1 = await kind(device, { action: 'sync', session, attempts: withHints, done_sets: [challenge.id] });
+    assert.deepEqual(s1.data.levelUps, []);
+    assert.equal(s1.data.skills.find(x => x.skill === 'rek.breuk-van').status, 'moeilijk', 'steeds hulp nodig');
+    const clean = [...items.slice(0, 3).map(it => ({ ...attempt(it, 'right', 'x', 1), item_id: it.id, skill: it.skill, level: 2 })),
+      ...items.slice(3, 5).map(it => ({ ...attempt(it, 'right', 'x', 0), item_id: it.id, skill: it.skill, level: 2 }))];
+    const s2 = await kind(device, { action: 'sync', session, attempts: clean });
+    assert.deepEqual(s2.data.levelUps, [{ skill: 'rek.breuk-van', level: 2 }]);
+  });
+
+  await t.test('weekrapport vanzelf na 15 antwoorden, met leerprofiel; de ouder kan niet meteen nog een', async () => {
+    let report;
+    for (let i = 0; i < 15 && !report; i++) {
+      await sleep(1000);
+      await kind(device, { action: 'sync', session, attempts: [] });
+      report = (await rest(`ai_sets?child_id=eq.${child}&kind=eq.report&status=eq.ready&select=lesson`, { token: C.token })).data[0];
+    }
+    assert.ok(report, 'geen rapport klaar');
+    assert.match(report.lesson.report, /testrapport/);
+    assert.ok(report.lesson.profile.strengths.length > 0);
+    assert.ok(report.lesson.tip);
+    assert.equal((await ouder(C.token, { action: 'new-report', child })).status, 409, 'hooguit eens per 20 uur');
+    const kidView = await kind(device, { action: 'sync', session, attempts: [] });
+    assert.ok(kidView.data.sets.every(x => ['practice', 'challenge', 'week'].includes(x.kind)), 'het kind ziet geen rapporten of logboek');
+  });
+
+  await t.test('een ouder kan zelf om een rapport vragen als er nog geen is', async () => {
+    const D = await newParent('ouder-d');
+    const d = (await rest('children?select=id', { method: 'POST', token: D.token, body: { parent_id: D.id, nickname: 'Rapportkind' } })).data[0].id;
+    assert.equal((await ouder(D.token, { action: 'new-report', child: d })).status, 409, 'zonder antwoorden valt er niets te zeggen');
+    const dev = (await ouder(D.token, { action: 'link-device' })).data.token;
+    const sess = (await kind(dev, { action: 'login', child: d })).data.session;
+    await kind(dev, { action: 'sync', session: sess, attempts: [attempt(fixed[0], 'right')] });
+    assert.equal((await ouder(D.token, { action: 'new-report', child: d })).status, 200);
+    assert.equal((await ouder(C.token, { action: 'new-report', child: d })).status, 404, 'niet bij andermans kind');
+    await ouder(D.token, { action: 'delete-account', confirm: 'WISSEN' });
+  });
+
+  await t.test('interesses: ouder kan ze zetten, ouder A niet bij dit kind', async () => {
+    const up = await rest(`children?id=eq.${child}&select=interests`, { method: 'PATCH', token: C.token, body: { interests: 'dinosaurussen' } });
+    assert.equal(up.data[0].interests, 'dinosaurussen');
+    const long = await rest(`children?id=eq.${child}&select=id`, { method: 'PATCH', token: C.token, body: { interests: 'x'.repeat(200) } });
+    assert.ok(long.status >= 400, 'hooguit 120 tekens');
+  });
+
+  await ouder(C.token, { action: 'delete-account', confirm: 'WISSEN' });
+});

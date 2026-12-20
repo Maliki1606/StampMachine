@@ -1,6 +1,7 @@
 /* ---------- AI-oefenstof voor het kind ----------
-   Twee soorten, allebei gemaakt door Claude en nagekeken door een tweede Claude-ronde:
+   Drie soorten, allemaal gemaakt door Claude en nagekeken door een tweede Claude-ronde:
    - extra oefening voor een vaardigheid waar het kind moeite mee heeft (verschijnt vanzelf);
+   - uitdagingen: beheerst het kind een niveau, dan komt het volgende (zilver, goud, pro);
    - themaweken: vijf dagen met een korte les om te lezen en oefenvragen.
    Alles krijgt het label "Gemaakt door AI". Een ouder kan elk item zien en weghalen. */
 
@@ -34,7 +35,7 @@ const findAiSet = id => cloudCache().sets.find(s => s.id === id) || weekArchive(
 function aiSection() {
   if (!kidActive()) return '';
   const c = cloudCache();
-  const practice = c.sets.filter(s => s.kind === 'practice' && s.items.length);
+  const practice = c.sets.filter(s => (s.kind === 'practice' || s.kind === 'challenge') && s.items.length);
   const weeks = c.sets.filter(s => s.kind === 'week' && s.lesson);
   const older = Object.values(weekArchive()).filter(s => !weeks.some(w => w.id === s.id));
   const cards = [
@@ -46,18 +47,31 @@ function aiSection() {
         <span class="grow"><b>Themaweek: ${esc(/** @type {AiWeek} */ (s.lesson).title)}</b>
         <small>${done ? `Dag ${Math.min(done + 1, total)} van ${total}` : `${total} dagen met een les en vragen`}</small></span>${AI_BADGE}</a>`;
     }),
-    ...practice.map(s => `<button class="ai-card" type="button" data-ai-set="${s.id}">
+    ...practice.map(s => {
+      const lv = s.kind === 'challenge' ? LEVELS[s.level || 2] : null;
+      return lv
+        ? `<button class="ai-card challenge" type="button" data-ai-set="${s.id}">
+        <span class="ai-ic" aria-hidden="true">${lv.icon}</span>
+        <span class="grow"><b>Uitdaging ${lv.name.toLowerCase()}: ${esc(skillTitle(s.skill))}</b>
+        <small>${s.items.length} moeilijkere vragen. Haal je ${lv.name.toLowerCase()}?</small></span>${AI_BADGE}</button>`
+        : `<button class="ai-card" type="button" data-ai-set="${s.id}">
         <span class="ai-ic" aria-hidden="true">🎯</span>
         <span class="grow"><b>Extra oefening: ${esc(skillTitle(s.skill))}</b>
-        <small>${s.items.length} vragen, speciaal voor jou${s.round > 1 ? ` · ronde ${s.round}` : ''}</small></span>${AI_BADGE}</button>`),
+        <small>${s.items.length} vragen, speciaal voor jou${s.round > 1 ? ` · ronde ${s.round}` : ''}</small></span>${AI_BADGE}</button>`;
+    }),
   ];
+  const medals = c.skills.filter(s => (s.level || 0) >= 1).sort((a, b) => (b.level || 0) - (a.level || 0));
+  const medalHtml = medals.length
+    ? `<details class="ai-old ai-medals"><summary>Jouw medailles (${medals.length})</summary><ul>${medals.map(s =>
+        `<li><span aria-hidden="true">${LEVELS[s.level].icon}</span> <b>${LEVELS[s.level].name}</b> · ${esc(skillTitle(s.skill))}</li>`).join('')}</ul>
+        <small>Brons haal je met de lessen, zilver, goud en pro met de uitdagingen van Stampy.</small></details>` : '';
   const waiting = c.waiting && !c.paused
     ? '<p class="ai-wait"><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>Stampy maakt nieuwe oefenstof voor je…</p>' : '';
   const archive = older.length
     ? `<details class="ai-old"><summary>Eerdere themaweken (${older.length})</summary>${older.map(s =>
         `<a href="#/week/${s.id}">${esc(/** @type {AiWeek} */ (s.lesson).title)}</a>`).join('')}</details>` : '';
-  if (!cards.length && !waiting && !archive) return '';
-  return `<div class="sechead"><h2 class="sec-t">Speciaal voor jou</h2></div><div class="ai-list">${cards.join('')}</div>${waiting}${archive}`;
+  if (!cards.length && !waiting && !archive && !medalHtml) return '';
+  return `<div class="sechead"><h2 class="sec-t">Speciaal voor jou</h2></div><div class="ai-list">${cards.join('')}</div>${waiting}${medalHtml}${archive}`;
 }
 
 /** Na een AI-ronde: oefening afmelden, of de dag van de themaweek afvinken. @param {AiRound} ai */
@@ -70,7 +84,8 @@ function aiRoundDone(ai) {
 function startAiSet(id) {
   const s = findAiSet(id);
   if (!s || !s.items.length) return;
-  startGame('ai', 0, shuffle(s.items.slice()), { setId: s.id, title: `Extra oefening · ${skillTitle(s.skill)}` });
+  const lv = s.kind === 'challenge' ? LEVELS[s.level || 2] : null;
+  startGame('ai', 0, shuffle(s.items.slice()), { setId: s.id, title: `${lv ? `Uitdaging ${lv.name.toLowerCase()}` : 'Extra oefening'} · ${skillTitle(s.skill)}` });
 }
 
 /* ---------- themaweek ---------- */

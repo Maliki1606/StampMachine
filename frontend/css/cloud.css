@@ -130,3 +130,40 @@
   .pin-pad { grid-template-columns: repeat(3, 64px); }
   .pin-key { height: 64px; }
 }
+
+/* coach: hints, nakijken en medailles */
+.hintbox { display: grid; gap: 8px; margin: -2px 0 12px; justify-items: start; }
+.hintlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.hintlist:empty { display: none; }
+.hintlist li { padding: 9px 12px; border-radius: 14px; font-weight: 700; line-height: 1.45;
+  background: color-mix(in srgb, var(--violet) 10%, transparent); border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); }
+.hintlist li b { color: var(--violet); margin-right: 4px; }
+.hint-btn[hidden] { display: none; }
+.review { border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--stroke); background: var(--glass2); }
+.review > b { font-family: var(--f-display); font-weight: 600; margin-right: 6px; }
+.review p { margin: 6px 0 0; line-height: 1.5; }
+.review.rv-right { border-color: rgba(61,220,151,.5); }
+.review.rv-almost { border-color: color-mix(in srgb, var(--yellow, #f5b83d) 60%, transparent); }
+.review.rv-wrong { border-color: color-mix(in srgb, var(--red, #ff6b6b) 55%, transparent); }
+.review-points { list-style: none; padding: 0; margin: 4px 0 0; }
+.review-points li { color: var(--muted); font-weight: 700; }
+.review-points li.got { color: var(--green); }
+.ai-card.challenge { border-color: color-mix(in srgb, #f5b83d 55%, var(--stroke)); }
+.ai-medals ul { list-style: none; margin: 6px 0 4px; padding: 0 0 0 16px; display: grid; gap: 4px; }
+.ai-medals li { font-weight: 700; }
+.ai-medals small { display: block; padding-left: 16px; color: var(--muted); font-weight: 700; }
+
+/* ouderdeel: weekrapport, niveaus en nagekeken uitleg */
+.p-report { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--glass2); border: 1px solid var(--stroke); }
+.p-report p { margin: 0; line-height: 1.55; }
+.p-report .p-tip { padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--violet) 10%, transparent); font-weight: 700; }
+.p-profile { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.p-profile div { font-size: 14px; }
+.p-profile b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.p-profile ul { margin: 2px 0 0; padding-left: 18px; }
+.chip.lv { background: color-mix(in srgb, #f5b83d 18%, transparent); }
+.p-reviews { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.p-reviews li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--stroke); }
+.p-reviews .p-concern { color: var(--red, #ff6b6b); font-weight: 800; }
+.p-interests { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.p-interests input { flex: 1 1 200px; }
